@@ -85,12 +85,10 @@ filha é o que faz "faltar infraestrutura" no backlog.
 ### Automação
 
 - **Nativo** (Project → Workflows): *Auto-add sub-issues* e *Item closed → Concluído*.
-- **Workflow** `.github/workflows/sincroniza-status-feature.yml`: deriva o status da
-  **feature a partir das filhas** — todas fechadas → `Concluído`; feature em `Concluído`
-  com filha aberta → volta para `Em andamento`. A direção inversa (pai manda nas filhas)
-  não é usada: marcaria como "em andamento" trabalho que ninguém começou.
-- Requer o secret **`PROJECT_TOKEN`**: PAT clássico com escopos `repo` e `project`. Sem
-  ele, o workflow falha com mensagem explícita.
+- **Sem sincronização automática de status.** A feature é atualizada à mão, e só em dois
+  momentos: ao começar a primeira filha (`Em andamento`) e ao fechar a última
+  (`Concluído`). A direção inversa — pai mandar nas filhas — não é usada: marcaria como
+  "em andamento" trabalho que ninguém começou.
 
 ## Negócio
 
