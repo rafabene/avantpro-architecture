@@ -37,15 +37,19 @@ bypass, o caminho normal continua sendo PR.
 
 ## Checks obrigatórios
 
-Nome do check é sempre **`<workflow> / <job>`** — renomear job quebra a proteção.
+O contexto do check é o **nome do job**, não `<workflow> / <job>`. Duas consequências:
+
+1. **Nome de job é único no repositório** — dois jobs chamados `lint` viram o mesmo
+   contexto e a proteção fica ambígua.
+2. Renomear job quebra a proteção: o PR fica esperando um check que não existe mais.
 
 ### Repositório de documentação (este)
 
 | Check | Workflow |
 | --- | --- |
-| `Markdown Lint / lint` | `markdown-lint.yml` |
-| `Links / lychee` | `links.yml` |
-| `PR Title / lint` | `pr-title.yml` — valida Conventional Commits no título do PR |
+| `markdownlint` | `markdown-lint.yml` |
+| `lychee` | `links.yml` |
+| `pr-title` | `pr-title.yml` — valida Conventional Commits no título do PR |
 
 Os três rodam em **todo PR**, sem filtro de caminho: check que não reporta bloqueia merge.
 
@@ -131,9 +135,9 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
       "parameters": {
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
-          { "context": "Markdown Lint / lint" },
-          { "context": "Links / lychee" },
-          { "context": "PR Title / lint" }
+          { "context": "markdownlint" },
+          { "context": "lychee" },
+          { "context": "pr-title" }
         ]
       }
     }
