@@ -11,8 +11,7 @@ Marcadores: `[ESCOLA]` · `[NOME]` · `[NOME DO ALUNO]` · `[IDADE]` · `[MODALI
 `[NOME]` é o **responsável** (perfil do WhatsApp, quando for um nome de pessoa) e
 `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo.
 
-`[ESCOLA]` é o nome **com o artigo definido** que combina com ele — "o Ballet Cynthia
-Ramos", "a Escola X". Por isso o texto prefere "nossa escola" e "aqui" a repetir o
+`[ESCOLA]` é o nome **com o artigo definido** que combina com ele — "o Ballet Exemplo", "a Escola X". Por isso o texto prefere "nossa escola" e "aqui" a repetir o
 nome: artigo errado soa pior que nome omitido.
 
 Regra de categoria: `serviço` só vale dentro da janela de 24h; `utility` e `marketing`

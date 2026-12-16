@@ -269,7 +269,7 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
    orçamento com adolescente — pergunta quem decide e fala com essa pessoa.
 6. Emoji com moderação: 😊 e 💛 cabem na conversa com responsável; a variante teen usa
    menos, porque excesso de carinha faz a escola parecer de criança.
-7. **O nome da escola leva o artigo que combina com ele** ("o Ballet Cynthia Ramos"),
+7. **O nome da escola leva o artigo que combina com ele** ("o Ballet Exemplo"),
    e o texto prefere "nossa escola" e "aqui" a repetir o nome — artigo errado soa pior
    que nome omitido.
 
