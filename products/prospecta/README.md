@@ -60,15 +60,27 @@ O board vive no [Project Prospecta](https://github.com/users/rafabene/projects/3
 
 Campos: `Fase`, `Área`, `Tamanho`, `ADR`, `Alvo` (data, usada no roadmap).
 
+Filhas também vivem no board, com duas regras:
+
+1. **Status mora na filha; a feature é resumo.** Feature só sai de `Backlog` quando a
+   primeira filha começa.
+2. **Nada de item duplicado.** A filha aparece no board e na lista de sub-issues da pai;
+   não precisa de linha na descrição.
+
 Views (criadas na interface, não por API):
 
 | View | Layout | Filtro | Agrupamento |
 | --- | --- | --- | --- |
-| Backlog | Board | `is:issue status:Backlog` | `Fase` |
-| Agora | Board | `is:open -status:Backlog -status:Concluído` | `Status` |
-| Roadmap | Roadmap | `is:open` | `Fase`, data = `Alvo` |
-| Bugs | Tabela | `is:issue is:open label:bug` | `Área` |
+| **Agora** (padrão) | Board | `is:open -status:Backlog -status:Concluído -label:tipo/feature` | `Status` |
+| Backlog | Board | `is:issue status:Backlog -label:tipo/feature` | `Parent issue` |
+| **Features** | Tabela | `is:issue label:tipo/feature` | `Fase` |
+| Roadmap | Roadmap | `is:open label:tipo/feature` | `Fase`, data = `Alvo` |
 | Por área | Tabela | `is:open` | `Área` → `Fase` |
+| Bugs | Tabela | `is:issue is:open label:bug` | `Área` |
+| Feito | Tabela | `is:issue status:Concluído updated:>=@today-30` | — |
+
+Acima de ~60 itens, filtrar por `Fase` ou `Área` em vez de esconder sub-ticket: esconder
+filha é o que faz "faltar infraestrutura" no backlog.
 
 ## Negócio
 
