@@ -54,7 +54,8 @@ avantpro-prospecta/
 │   │   │   ├── conversation/ # máquina de estados, posse, handoff
 │   │   │   ├── followup/     # scheduler e worker
 │   │   │   ├── contact/      # normalização E.164
-│   │   │   └── api/          # handlers e camada HTTP
+│   │   │   ├── api/          # handlers e camada HTTP
+│   │   │   └── whatsapp/     # port.go + pilot/ + meta/ (ADR-017)
 │   │   └── migrations/
 │   └── web/                  # React + Vite (ADR-006)
 ├── packages/contracts/

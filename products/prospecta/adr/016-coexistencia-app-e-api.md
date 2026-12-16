@@ -44,7 +44,8 @@ Limites e requisitos confirmados na documentação oficial (consultada em 2026-1
 
 ## Decisão
 
-Adotamos **coexistência**.
+Adotamos **coexistência**, habilitada no piloto pelo agregador Pilot Status
+([ADR-017](./017-provedor-pilot-status.md)) e, depois, pelo app próprio.
 
 - O Prospecta usa a Cloud API para captação, bot, lembretes e inbox de texto.
 - O **app continua sendo** o lugar de grupos, chamadas e mídia pesada no piloto.

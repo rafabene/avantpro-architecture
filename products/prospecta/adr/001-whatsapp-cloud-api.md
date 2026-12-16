@@ -54,6 +54,8 @@ de conversa e o número são ativos que não se recuperam depois de um ban.
   decidir isso **antes** de tentar enviar, senão a falha vira log de erro recorrente.
 - A tabela de preços da Meta muda. Antes de fechar orçamento, validar a tabela
   vigente na documentação oficial; este ADR não fixa valores de propósito.
+- No piloto, as chamadas passam por um agregador que fala a Cloud API por nós
+  ([ADR-017](./017-provedor-pilot-status.md)); o adaptador é trocável sem mudar o negócio.
 - O número **não é exclusivo da API**: com coexistência ([ADR-016](./016-coexistencia-app-e-api.md)),
   o mesmo número segue no WhatsApp Business app para grupos e chamadas, e as conversas
   1:1 são espelhadas.

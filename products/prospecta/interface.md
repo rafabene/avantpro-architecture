@@ -132,6 +132,7 @@ chamado de suporte.
 | SLA estourado | destaque na conversa e alerta para o administrativo; a conversa **não** volta ao bot |
 | Fora do horário de atendimento | SLA pausado, aviso anexado na primeira resposta e alerta adiado para a abertura; nada de alerta de madrugada |
 | Presença não marcada após a aula | vira pendência no dia seguinte; reoferta e cadência **não** disparam enquanto ninguém registrar |
+| Webhook pausado ou número desconectado | faixa de alerta no topo da inbox: "canal instável, eventos podem estar atrasados", com o motivo |
 | Opt-out total | conversa encerrada, envio bloqueado, tentativa de envio explica o motivo |
 | Vaga tomada por outra conversa | mensagem clara de conflito, sem perder o que já foi digitado |
 

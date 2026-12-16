@@ -27,6 +27,35 @@ O `apps/api` (Go) é o único componente que fala com a Meta. Nenhum outro proce
 o token do canal, o que mantém a política de envio (janela de 24h, template, opt-in)
 em um só lugar. A inbox recebe atualizações por **SSE**; envio é `POST`.
 
+## Provedor de WhatsApp
+
+O acesso à Meta passa por uma **porta** (`internal/whatsapp/port.go`), com duas
+implementações: `pilot/` no piloto e `meta/` quando migrarmos
+([ADR-017](./adr/017-provedor-pilot-status.md)). Nenhum pacote de negócio importa
+cliente de provedor.
+
+```mermaid
+flowchart LR
+  W[Porta whatsapp] --> P[Adaptador pilot]
+  W --> M[Adaptador meta]
+  P --> PS[Pilot Status] --> META[Meta Cloud API]
+  M --> META
+```
+
+Regras que o adaptador garante, independentemente do provedor:
+
+| Regra | Detalhe |
+| --- | --- |
+| Identidade | guarda `internal_id`, `wamid` e `bsuid`; dedupe pelos dois primeiros |
+| Mídia | baixa do provedor e grava no nosso storage no mesmo evento |
+| Templates | catálogo nosso; `templateId` do provedor é ponteiro |
+| Janela | `service-window` do provedor, com fallback pela última mensagem inbound |
+| Status | `statuses[]` do envelope + varredura de falhas silenciosas |
+| Webhook | assinatura HMAC do corpo cru, dedupe e monitoramento de `circuitOpen` |
+
+Em número oficial o provedor encaminha o **envelope nativo da Meta** — o parser é o
+mesmo nas duas implementações, o que é justamente o que torna a migração barata.
+
 ## Automação e IA
 
 A conversa é conduzida por máquina de estados com texto do playbook
@@ -135,5 +164,6 @@ a definir com o cliente — ver `standards/lgpd.md` quando existir.
 | Troca de número do contato cria duplicata | Histórico dividido | Merge manual de contato — procedimento a detalhar quando ocorrer pela primeira vez |
 | Provedor de LLM indisponível ou lento | Bot trava no meio da qualificação | Timeout com fallback para pergunta fechada (ADR-009) |
 | Coexistência desconectada por inatividade do celular | Canal cai sem ninguém perceber | Monitorar `account_update`; alerta quando o app ficar dias sem uso (ADR-016) |
+| Webhook pausado pelo provedor após falhas | Eventos param de chegar e expiram em 48h | Monitorar `circuitOpen` e `heldCount`; alerta para o administrativo (ADR-017) |
 | Custo de IA somado ao de template | Custo por lead invisível | Medir por conversa, não por mês (ADR-009) |
 | Escalonamentos acima da capacidade da recepção | Fila cresce e SLA de 20 min estoura | Acompanhar taxa de fora do roteiro; revisar FAQ (ADR-011) |
