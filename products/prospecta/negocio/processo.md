@@ -76,9 +76,9 @@ flowchart TD
   P -- sim --> Q["MATRICULADO<br/>fim do processo"]
   P -- não --> R2["BOT · pergunta a objeção<br/>valor · horário · distância · timidez"]
   R2 --> R2b["BOT · responde a objeção<br/>no mesmo minuto"]
-  R2b --> R["BOT · follow-up 20h"]
-  R --> R4["BOT · follow-up 4d<br/>diferencial da escola"]
-  R4 --> T["BOT · follow-up 7d"]
+  R2b --> R["BOT · retomada em 20h<br/>só com janela aberta · grátis"]
+  R --> R4["BOT · valor em 4d<br/>diferencial · template pago"]
+  R4 --> T["BOT · último convite em 7d<br/>template pago"]
   T --> Z["PERDIDO · motivo registrado"]
 ```
 
