@@ -39,7 +39,7 @@ O webhook resolve o **papel do contato antes de qualquer resposta**:
 | `aluno` | contato com lead em estágio `matriculado` | conversa criada direto em `humano`, etiqueta "aluno"; bot só envia o aviso de horário, se for fora do expediente |
 | `ex_aluno` | matrícula encerrada no histórico | `humano`, fila de retorno |
 | `lead` | conversa ou lead ativo não matriculado | continua o playbook de onde parou |
-| `desconhecido` | sem registro | playbook de captação |
+| `desconhecido` | sem registro (por telefone ou BSUID) | playbook de captação |
 
 Regras:
 

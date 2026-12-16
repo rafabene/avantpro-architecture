@@ -8,7 +8,8 @@ recusa ou registra a exceção.
 
 | Regra | Valor |
 | --- | --- |
-| SLA para humano assumir | **20 minutos** em horário comercial |
+| SLA para humano assumir | **20 minutos** em horário comercial — meta **interna**, nunca prometida no texto |
+| Escalação | notifica a fila na hora; o alerta de 20 min é a segunda rede, não a primeira |
 | SLA estourado | conversa **permanece na fila** com alerta ao administrativo; nunca volta ao bot ([ADR-005](../adr/005-handoff-bot-humano.md)) |
 | Fora do horário comercial | bot atende 24/7; se precisar de humano, avisa o prazo do próximo dia útil |
 | Fila da inbox | ordenada por tempo de espera, não por chegada da mensagem |
@@ -18,6 +19,25 @@ recusa ou registra a exceção.
 
 - **Idade mínima: 3 anos completos.** Abaixo disso, a criança entra no mecanismo de
   aula-presente de aniversário (ver seção própria abaixo), não em lista comum.
+- **Avaliação de adaptação entre 3 e 5 anos** (faixa configurável no playbook): a
+  professora avalia se a criança segue comandos e **aprova ou não** a matrícula.
+  Acima da faixa não há avaliação; a matrícula segue direto após a aula.
+- **Não aprovada não é lead perdido**: vai para lista de interesse com motivo
+  `nao_apta` e retorno programado (6 meses por padrão, configurável), sem cadência de
+  venda. Quem comunica é **humano**, nunca o bot.
+- **Não apta nunca entra em cadência**, mesmo que o fechamento seja encerrado sem
+  matrícula — a cadência é de venda, e aqui a resposta é "ainda não".
+- **O desfecho é `aguardando_retorno`**, não `perdido` nem `matriculado`: a criança não
+  perdeu a venda, ainda não pode comprar. Sai desse estado quando o retorno é
+  trabalhado.
+- **Motivo da reprovação é dado sensível**: decisão, motivo curto interno e data de
+  retorno. Nunca laudo, diagnóstico ou rótulo de comportamento — e nunca em relatório,
+  mensagem ou métrica.
+- **Pós-aula exige vaga no momento do envio.** Se a turma encheu entre a aula e o
+  registro, o bot não manda texto que promete vaga: vai para humano, que negocia
+  horário ou registra lista de interesse com motivo `sem_vaga`.
+- **O retorno é job interno**: na data de `retorno_em`, o sistema abre uma pendência
+  para o atendente — nunca envia mensagem à família sozinho.
 - **Modalidades: Ballet e Jazz.** Toda turma tem modalidade; a oferta nunca mistura
   modalidade nem faixa etária.
 - **Uma aula experimental gratuita por aluno**, não por família. Novo agendamento do
@@ -74,8 +94,11 @@ lead a faltar.
 
 ## Fechamento e matrícula
 
-- O fechamento é conduzido por humano; o bot envia o card de planos **sob demanda**,
-  apenas dentro da janela de 24h (fora dela, recusa com motivo visível).
+- Card com valores fixos em template envelhece a cada reajuste: revisar o template
+  sempre que a tabela de planos mudar, senão o preço errado fica aprovado na Meta.
+- O fechamento é conduzido por humano. **O bot nunca envia valor**: o card de planos é
+  mensagem de uso humano, enviada pelo atendente quando a família pede, e registrada com
+  autor. Fora da janela de 24h, só com template de valores fixos.
 - A matrícula no v1 é **registro de status**. Não gera contrato, cobrança nem
   integração financeira.
 - Sem matrícula em 7 dias após a aula, o lead vai para `perdido` com motivo; não há
@@ -114,6 +137,17 @@ O produto termina na matrícula ([ADR-010](../adr/010-roteamento-por-papel.md)).
 | Estágio `matriculado` | terminal: cancela cadência, follow-ups e job de aniversário |
 | Marketing para matriculado | nunca |
 | Frequência, reposição e cobrança do aluno | fora do escopo do produto |
+
+Duas mensagens automáticas dependem de um registro humano, e só dele:
+
+| Humano faz | Bot envia |
+| --- | --- |
+| marca `faltou` | reoferta em 48h, uma vez |
+| registra avaliação **aprovada** (3 a 5 anos) | nada: a professora comunica na hora, presencialmente |
+| registra presença sem avaliação (acima da faixa) | pós-aula com a turma da idade |
+| registra avaliação **não aprovada** | nada: humano comunica e lead vai para lista com retorno |
+| encerra o fechamento sem matrícula | cadência de follow-up (objeção, 20h, 7d) |
+| registra matrícula | nada: cancela cadência e aniversário |
 
 Enquanto não há integração com o sistema de gestão ([ADR-013](../adr/013-fronteira-com-sisdanca.md)),
 existe um controle manual obrigatório: **reconciliação semanal** da base de
@@ -195,23 +229,110 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
    fechar; o classificador só interpreta objeção que aparece solta no meio da conversa.
 4. Amostra de classificações é revisada por humano semanalmente.
 
+## Mensagens e variáveis
+
+1. **Mensagem agendada não afirma fato volátil** — vaga, preço e lotação mudam em
+   minutos. A cadência pergunta ("quer que eu veja a vaga?") em vez de garantir.
+2. Mensagem **transacional** (confirmação, lembretes) cita data, endereço e turma,
+   porque esses dados vêm do próprio agendamento e são verdadeiros por construção.
+3. **Marcador vazio não envia**: se o texto sobrou com `[TURMA]` sem valor, a mensagem
+   é cancelada e abre pendência. Regra do motor, não configuração por mensagem.
+4. Criança não aprovada nunca entra em cadência, independentemente de qualquer texto.
+5. Toda mensagem tem **dono**: `bot` ou `humano`. Mensagem de uso humano
+   (`nao_aprovada`, `retorno_6_meses`) é enviada pelo atendente pela biblioteca —
+   nunca pelo bot.
+6. **Template é texto exato; texto livre é editável** e só existe dentro da janela de
+   24h. Não existe "quase template".
+7. Todo envio humano registra autor e script, para auditoria e para a métrica de toques.
+8. **Mensagem enviada pelo WhatsApp Business app conta como posse humana**: o bot
+   silencia a conversa, como faria se um atendente assumisse na inbox (ADR-016).
+9. **Grupos e chamadas não passam pela API** — continuam no app, e o produto não os
+   promete.
+10. **Cortesia e retomada não viram template**: agradecimento pós-aula e follow-up de 20h
+    só saem com a janela aberta; fechada, não enviam e não abrem pendência. Sem janela, a
+    despedida do 7º dia cobre.
+11. **Mensagem transacional existe em duas formas**: texto livre (dentro da janela, com
+   pin e edição) e template (fora dela, exato, com botão de URL no lugar do pin). Sem
+   template aprovado, a mensagem fora da janela **não sai** — e abre pendência, porque
+   agendamento sem confirmação é pior que agendamento sem mapa.
+
+## Voz e variantes
+
+1. **Uma pergunta por mensagem.** O bot nunca entrega lista de perguntas.
+2. **Nome do aluno é obrigatório** antes de qualquer mensagem que o cite; o nome do
+   perfil do WhatsApp é do responsável e não serve.
+3. **Modalidade não se pergunta quando veio da entrada**: quem chegou pela palavra
+   BALLET não ouve "Ballet ou Jazz?".
+4. **Variante por faixa**: acima de 12 anos, `confirmacao_teen`, `objecao_timidez_teen` e
+   `objecao_preco_teen`. A escolha é pela idade do aluno, não pelo tom.
+5. **Menor de 18: preço e plano sempre com o responsável.** O bot nunca discute
+   orçamento com adolescente — pergunta quem decide e fala com essa pessoa.
+6. Emoji com moderação: 😊 e 💛 cabem na conversa com responsável; a variante teen usa
+   menos, porque excesso de carinha faz a escola parecer de criança.
+7. **O nome da escola leva o artigo que combina com ele** ("o Ballet Cynthia Ramos"),
+   e o texto prefere "nossa escola" e "aqui" a repetir o nome — artigo errado soa pior
+   que nome omitido.
+
+## Fronteira de confiança
+
+Texto nunca é comando, venha de quem vier
+([ADR-015](../adr/015-fronteira-de-confianca.md)):
+
+1. A única entrada do bot é mensagem **recebida** de um contato. O que o atendente
+   digita é saída — não existe caminho para virar instrução.
+2. **Identidade não dá privilégio**: atendente escrevendo do próprio número é lead ou
+   desconhecido, sem modo staff no chat.
+3. **Capacidade vem da interface**: card de planos, reagendar, cancelar, vaga extra e
+   matrícula são ações autenticadas com autor registrado.
+4. Instrução dirigida ao bot (`instrucao_ao_bot`) é registrada e nunca executada; entra
+   no fluxo de desvio: reencaminha uma vez, depois escala.
+5. **Modo teste**: número marcado no playbook responde normalmente, mas não persiste
+   lead, não cria agendamento, não envia template e não conta métrica.
+6. Tentativa de instrução é registrada com autor e texto; repetição alerta o
+   administrativo.
+
+## Orçamento de turnos
+
+Conversa que não avança não pode virar bate-papo. Limites por conversa, resetando só
+quando há avanço real (agendou, avaliou, matriculou):
+
+| Guarda | Valor | Efeito ao estourar |
+| --- | --- | --- |
+| Objeções distintas respondidas | **2** | escala para humano |
+| Respostas que não avançam estado (FAQ e reencaminhar contam) | **3** | escala para humano |
+| Mesmo assunto repetido | 2ª vez | escala para humano |
+
+Motivo registrado: `conversa_longa`.
+
+Duas regras de encerramento:
+
+1. **Reconhecimento social** ("ok", "obrigada", "👍") recebe `fechamento_gentil` **uma
+   vez**; novas confirmações ficam em silêncio. Silêncio depois de um fim anunciado não
+   parece descaso.
+2. **"Vou pensar" não é fim**: é deixa para a pergunta de objeção, ali mesmo, sem
+   esperar o atendente encerrar o fechamento.
+3. **Fechamento gentil não cancela nada**: agendamento, lembretes e cadência continuam.
+   É encerramento de conversa, não de relação.
+
 ## Objeção e follow-up
 
-1. **Objeção declarada é respondida no mesmo minuto**, com o script correspondente.
-2. **Um script por objeção, uma vez por conversa.** Se ela insistir, ou pedir desconto,
+1. **A cadência inclui um toque de valor**, que fala da escola (diferencial, estrutura,
+   formação) e não só do problema do lead. Cadência só de cobrança desgasta o canal.
+2. **Objeção declarada é respondida no mesmo minuto**, com o script correspondente.
+3. **Um script por objeção, uma vez por conversa.** Se ela insistir, ou pedir desconto,
    o bot **escala** — repetir não convence.
-3. Não existe contato automático no 3º dia: a cadência é retomada em 20h e despedida no
+4. Não existe contato automático no 3º dia: a cadência é retomada em 20h e despedida no
    7º dia.
-4. O campo `objection` guarda a **mais recente**; cada declaração anterior fica em
+5. O campo `objection` guarda a **mais recente**; cada declaração anterior fica em
    histórico de auditoria, para medir qual objeção realmente mata a matrícula.
-5. Depois da aula, o bot pode citar o plano recomendado e o valor do fechamento. Na
-   qualificação, nunca.
-6. Se o lead insistir em desconto, o bot **não negocia**: escala. Condição especial é
+6. **O bot nunca cita valor**, nem depois da aula. Faixa de preço na qualificação;
+   valor fechado e condições só pelo card do atendente.
+7. Se o lead insistir em desconto, o bot **não negocia**: escala. Condição especial é
    decisão da escola.
-7. **Resposta cancelar só a etapa seguinte**, não a cadência: o 7º dia sobrevive e é
+8. **Resposta cancelar só a etapa seguinte**, não a cadência: o 7º dia sobrevive e é
    reancorado em 3 dias após a última interação. Matrícula, opt-out e pedido de humano
    cancelam tudo.
-8. **A categoria depende do envio**: dentro da janela de 24h é serviço; fora dela,
+9. **A categoria depende do envio**: dentro da janela de 24h é serviço; fora dela,
    marketing com template aprovado.
 
 ## Registro obrigatório
@@ -234,3 +355,5 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
 | Marcar `perdido` sem motivo | `422` |
 | Dois agendamentos ativos para o mesmo aluno | `409` |
 | Atendente enviar em conversa de outro atendente | `409` |
+| Instrução em texto pedindo desconto, vaga ou liberação | ignorada como ação; reencaminha ou escala, e a tentativa é registrada |
+| Mensagem de número de teste | respondida sem persistir lead, sem agendamento e sem template |

@@ -54,5 +54,8 @@ de conversa e o número são ativos que não se recuperam depois de um ban.
   decidir isso **antes** de tentar enviar, senão a falha vira log de erro recorrente.
 - A tabela de preços da Meta muda. Antes de fechar orçamento, validar a tabela
   vigente na documentação oficial; este ADR não fixa valores de propósito.
+- O número **não é exclusivo da API**: com coexistência ([ADR-016](./016-coexistencia-app-e-api.md)),
+  o mesmo número segue no WhatsApp Business app para grupos e chamadas, e as conversas
+  1:1 são espelhadas.
 - **Gatilho de revisão**: custo por conversa inviabilizar a operação, ou necessidade
   de um canal que a Cloud API não cobre.

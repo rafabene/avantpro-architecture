@@ -2,6 +2,10 @@
 
 > Copy das mensagens, com marcadores no lugar de dados do cliente: `[ESCOLA]`,
 > `[NOME]`, `[VALOR]`. Conteúdo real vive no banco, não no repositório.
+>
+> `[ESCOLA]` inclui o **artigo definido** que combina com o nome ("o Ballet X", "a
+> Escola Y"). Como o artigo muda com o nome, o texto prefere "nossa escola" e "aqui" a
+> repetir o nome próprio.
 
 ## <Etapa>
 

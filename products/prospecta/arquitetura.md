@@ -86,8 +86,8 @@ mensagem. Ver [ADR-005](./adr/005-handoff-bot-humano.md).
 
 | Entidade | Papel |
 | --- | --- |
-| `Contato` | responsável: chave E.164, nome, opt-in/opt-out com evidência, origem |
-| `Aluno` | quem faz a aula: nome, idade, data de nascimento quando aplicável |
+| `Contato` | responsável: E.164 quando disponível, **BSUID** como chave alternativa, nome, opt-in/opt-out com evidência, origem |
+| `Aluno` | quem faz a aula: nome (coletado na qualificação), idade, data de nascimento quando aplicável |
 | `Conversa` | contato, estado, dono atual, versão do playbook, última mensagem recebida em |
 | `Mensagem` | `wamid` único, direção, tipo, status de entrega, autor (bot ou usuário) |
 | `Lead` | contato, aluno, etapa do funil, objeção mais recente, dono, `referral` |
@@ -134,5 +134,6 @@ a definir com o cliente — ver `standards/lgpd.md` quando existir.
 | Bot e humano enviarem na mesma conversa | Lead recebe mensagem contraditória | Lock de posse (ADR-005) |
 | Troca de número do contato cria duplicata | Histórico dividido | Merge manual de contato — procedimento a detalhar quando ocorrer pela primeira vez |
 | Provedor de LLM indisponível ou lento | Bot trava no meio da qualificação | Timeout com fallback para pergunta fechada (ADR-009) |
+| Coexistência desconectada por inatividade do celular | Canal cai sem ninguém perceber | Monitorar `account_update`; alerta quando o app ficar dias sem uso (ADR-016) |
 | Custo de IA somado ao de template | Custo por lead invisível | Medir por conversa, não por mês (ADR-009) |
 | Escalonamentos acima da capacidade da recepção | Fila cresce e SLA de 20 min estoura | Acompanhar taxa de fora do roteiro; revisar FAQ (ADR-011) |

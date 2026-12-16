@@ -54,10 +54,20 @@ Antes de enviar, o worker revalida as condições que mudaram desde o agendament
 2. conversa **não** está em posse de humano;
 3. janela de 24h permite mensagem livre, ou existe template aprovado;
 4. lead **não** matriculou nesse meio-tempo;
-5. para script que cita turma, ainda existe vaga real.
+5. o caso continua **elegível para venda** — criança com avaliação de adaptação
+   reprovada nunca entra em cadência, mesmo que o fechamento tenha sido encerrado
+   sem matrícula.
 
 Job que não passa na revalidação é cancelado com motivo, não é "tentado de novo". A
-condição 5 importa porque entre agendar e enviar podem passar 7 dias.
+condição 5 existe porque a cadência é de venda: texto que promete vaga para quem não
+pode ser matriculado é pior que silêncio.
+
+Não há checagem de vaga na revalidação: os textos agendados **não afirmam** que existe
+vaga, apenas perguntam. É por isso que não é preciso um guarda para cada fato volátil.
+
+**Cancelar não pode significar perder.** Job cancelado sem substituto abre pendência
+para o atendente, ou leva o lead a um desfecho explícito. Sem isso, cada peça faz o
+certo e o lead desaparece do funil em silêncio.
 
 ## Consequências
 

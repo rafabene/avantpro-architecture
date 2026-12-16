@@ -55,6 +55,13 @@ Mecânica:
 - SLA estourado **não** devolve a conversa ao bot: ela permanece na fila e gera
   alerta. Devolver ao bot faria ele responder por cima de um atendente ocupado, que é
   exatamente o erro que esta ADR existe para evitar.
+- A **escalação notifica a fila na hora**; o alerta de 20 minutos é a segunda rede. Sem
+  notificação imediata, o lead espera em silêncio até o SLA estourar — e "deixei sua
+  conversa com a equipe" vira mentira.
+- **Resposta enviada pelo WhatsApp Business app também é posse humana.** Com coexistência
+  ([ADR-016](./016-coexistencia-app-e-api.md)), o webhook `smb_message_echoes` avisa que
+  alguém respondeu pelo celular; o bot silencia a conversa como faria ao assumir na inbox.
+- **O SLA é meta interna, nunca promessa no texto.** Nenhuma mensagem diz prazo ao lead.
 - Como a conversa pode ficar parada esperando humano, o alerta precisa de destino
   (administrativo) e de registro de tempo de espera; sem isso, o SLA de 20 minutos é
   só uma frase em `negocio/regras.md`.

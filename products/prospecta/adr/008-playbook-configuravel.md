@@ -28,9 +28,18 @@ roteiro em código. A pergunta é o custo de mudar depois.
 O playbook é **dado**: tabelas de configuração (`playbook`, `question`,
 `message_template`, mais `class` e `plan`). O conteúdo é palavra-chave de entrada,
 perguntas de qualificação em ordem, textos com categoria de template, turmas com
-capacidade, planos do fechamento e **horário de atendimento** (dias, faixas e fuso).
-O formato do payload será definido junto do contrato, no repositório de código; o que é
-decisão fica nesta ADR:
+capacidade, planos do fechamento, **horário de atendimento** (dias, faixas e fuso),
+**faixa etária da avaliação de adaptação**, **prazo de retorno** para criança não apta e
+**números de teste** (respondem sem persistir), **coordenadas e link do mapa** (pin de
+localização e botão "Ver no mapa" dos templates) e **nome da professora** que recebe a
+aula experimental.
+
+Cada mensagem declara apenas o que é estável: os **textos agendados não afirmam fato
+volátil** (vaga, preço, lotação) — perguntam. Mensagem transacional cita data, endereço
+e turma porque vêm do próprio agendamento.
+
+Regra do motor, não configuração: **marcador vazio não envia.** Se `[TURMA]` não
+resolve, a mensagem é cancelada e abre pendência, em vez de sair com lacuna.
 
 Regras:
 

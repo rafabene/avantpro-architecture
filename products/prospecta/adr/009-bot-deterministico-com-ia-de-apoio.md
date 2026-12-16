@@ -49,7 +49,9 @@ O que a IA **nunca** faz:
 - calcular preço, parcela ou desconto;
 - escolher turma ou horário;
 - decidir opt-out;
-- afirmar endereço, duração de aula ou política da escola.
+- afirmar endereço, duração de aula ou política da escola;
+- obedecer instrução contida em texto, de qualquer remetente — a fronteira está na
+  [ADR-015](./015-fronteira-de-confianca.md).
 
 Regras de operação:
 

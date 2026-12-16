@@ -11,12 +11,13 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 | Versão | Tela | Usuário | Para quê |
 | --- | --- | --- | --- |
 | v0.1 | **Inbox** | atendente | ver conversas, assumir, responder, ver papel do contato |
+| v0.1 | **Pendências** | atendente | o que o sistema espera de alguém: SLA estourando, fechamento pendente, interesse aguardando vaga |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
 | v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template; publicar versão |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
-| v0.75 | **Presença e avaliação** | atendente | marcar compareceu ou faltou, registrar nível e turma recomendada |
-| v0.75 | **Fechamento** | atendente | enviar card de planos, registrar objeção e matrícula |
-| v1.0 | **Métricas** | escola | funil, no-show, fora do roteiro, tempo de espera |
+| v0.75 | **Agenda do dia** | professora e atendente | aulas de hoje, com alunos agendados, para marcar presença e avaliação |
+| v0.75 | **Fechamento** | atendente | enviar card de planos (uso humano), registrar objeção e matrícula |
+| v1.0 | **Métricas** | escola | funil, no-show, fora do roteiro, toques humanos, tempo de espera |
 
 ## Operações por tela
 
@@ -27,7 +28,7 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 - Ver **papel do contato** (aluno, ex-aluno, lead, desconhecido) e o SLA correndo.
 - Ver resumo do que já foi qualificado, gerado pela IA no handoff.
 - Enviar mensagem de texto livre.
-- Pedir o **card de planos** (até 3, um destacado).
+- Enviar o **card de planos** pela biblioteca de uso humano (até 3, um destacado) — o bot não envia valor.
 - Marcar presença ou falta, registrar avaliação e matrícula.
 - Registrar objeção quando o bot não classificou.
 - Encerrar a conversa.
@@ -45,21 +46,59 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 - Publicar versão; conversa em andamento termina na versão com que começou.
 - Ver quais mensagens exigem template aprovado e quais ainda não foram aprovados.
 
+### Agenda do dia
+
+- Listar as aulas de hoje com os alunos agendados, por turma e horário.
+- Marcar `compareceu` ou `faltou` ali mesmo, sem abrir a conversa.
+- Registrar a **avaliação de adaptação** quando a idade está entre 3 e 5 anos:
+  aprovada ou não apta. Acima da faixa, a presença basta.
+- **Presença não marcada continua na lista no dia seguinte** — não desaparece nem é
+  inferida.
+
+### Pendências
+
+Lista derivada de eventos, **sem criação manual de tarefa**:
+
+| Pendência | Aparece quando |
+| --- | --- |
+| SLA estourando | conversa esperando humano além de 20 min em horário comercial |
+| Fechamento pendente | registro da aula concluído, sem matrícula nem encerramento |
+| Presença não marcada | aula de ontem sem `compareceu` ou `faltou` |
+| Não aprovada aguardando comunicação | avaliação de adaptação reprovada sem contato humano registrado |
+| Interesse aguardando vaga | turma aberta para faixa que tem gente na lista |
+| Retorno de criança não apta | chegou a data de `retorno_em`; o atendente decide se chama a família — e, se já saiu da faixa, o caminho é matrícula direta |
+| Follow-up cancelado sem substituto | job morreu por falta de vaga, elegibilidade ou variável; alguém precisa decidir o próximo passo |
+| Reconciliação semanal | desde a última conferência matriculados × leads |
+
+Não existe "criar tarefa" livre: o que já tem data vive na cadência, e o que depende de
+alguém vira pendência sozinho.
+
 ### Presença e avaliação
 
-- Marcar compareceu ou faltou.
-- Registrar nível, turma recomendada e observações da aula.
+- Marcar compareceu ou faltou. **Marcar falta dispara a reoferta em 48h** (automática,
+  uma vez).
+- Registrar a avaliação de adaptação (aprovada ou não apta). Aprovada **não gera mensagem**:
+  a professora comunica na hora, presencialmente.
 - **Remarcar aula**: cancelar os lembretes D-1 e D-0 antigos e criar os novos a partir
   da nova data — nunca deixar lembrete da data anterior.
 
 ### Fechamento e follow-up
 
-- Enviar o card de planos sob demanda (bloqueado fora da janela, com o motivo).
+- Enviar o card de planos pela biblioteca de uso humano; fora da janela, só com template de valores fixos.
+- **Biblioteca de mensagens aprovadas**: ver os textos marcados como *bot* e como
+  *humano*; os de uso humano são enviados por aqui, nunca pelo bot.
+- **Dentro da janela de 24h**: inserir o script no compositor e editar antes de enviar.
+- **Fora da janela**: escolher o template exato, com categoria e custo visíveis antes de
+  confirmar. Texto de template não é editável.
+- Todo envio humano registra **quem enviou e qual script** (alimenta os toques humanos e
+  a auditoria).
 - Registrar a objeção quando o bot não classificou.
 - **Ver a cadência agendada** da conversa: o que vai sair, quando e com qual script.
 - **Cancelar** um follow-up pendente (caso real: "estou viajando, me chama dia 20").
 - **Reagendar** um follow-up, respeitando a âncora do 7º dia.
 - Encerrar o fechamento sem matrícula, que é o que inicia a cadência.
+- **Nada disso por texto**: pedir ao bot em mensagem não executa ação; toda capacidade
+  é botão na tela, com autor registrado ([ADR-015](./adr/015-fronteira-de-confianca.md)).
 
 ## Recusas visíveis
 
@@ -72,6 +111,7 @@ chamado de suporte.
 | Turma lotada, atendente | permite vaga extra **somente** com registro de autorização e motivo; lotação aparece negativa, nunca escondida |
 | Só um horário com vaga | oferta mostra um único horário, sem opção fantasma |
 | Quarto plano | botão de adicionar desabilitado com "máximo 3 planos, 1 destacado" |
+| Matrícula de criança não aprovada | fechamento bloqueado com "avaliação de adaptação não aprovada"; caminho é comunicação humana e lista com retorno |
 | Enviar preço exato na qualificação | não existe campo de texto livre no bot; o playbook é o único caminho |
 | Contato sem opt-in | etiqueta "sem opt-in" e envio de marketing bloqueado |
 | Marketing para matriculado | etiqueta "aluno", automações desligadas, aviso de que quem responde é humano |
@@ -79,6 +119,7 @@ chamado de suporte.
 | Dois agendamentos ativos | mostra o agendamento existente e oferece cancelar para criar outro |
 | Envio em conversa de outro atendente | compositor desabilitado com "assumida por [nome]" |
 | Mensagem fora da janela de 24h | compositor bloqueado com "fora da janela: use o template [nome]" |
+| Editar template | campo bloqueado: template é texto exato; para personalizar, use texto livre dentro da janela |
 | Follow-up agendado para data que não interessa | lista de pendentes com cancelar e reagendar; cancelamento pede motivo |
 
 ## Estados de degradação
@@ -87,9 +128,10 @@ chamado de suporte.
 | --- | --- |
 | SSE desconectado | indicador visível de "tempo real desconectado", com reconexão e aviso de que a inbox pode estar desatualizada |
 | Provedor de IA indisponível | aviso discreto; classificação de objeção passa a ser manual, sem bloquear o atendimento |
-| Template não aprovado | card de planos e lembretes desabilitados, com o motivo |
+| Template não aprovado | card de planos e lembretes desabilitados, com o motivo; confirmação fora da janela vira pendência em vez de silêncio |
 | SLA estourado | destaque na conversa e alerta para o administrativo; a conversa **não** volta ao bot |
 | Fora do horário de atendimento | SLA pausado, aviso anexado na primeira resposta e alerta adiado para a abertura; nada de alerta de madrugada |
+| Presença não marcada após a aula | vira pendência no dia seguinte; reoferta e cadência **não** disparam enquanto ninguém registrar |
 | Opt-out total | conversa encerrada, envio bloqueado, tentativa de envio explica o motivo |
 | Vaga tomada por outra conversa | mensagem clara de conflito, sem perder o que já foi digitado |
 

@@ -35,7 +35,8 @@ Existe a entidade `Interesse`, separada de `Lead`:
 | `aluno_id` | criança (nome e idade) |
 | `modalidade` | Ballet ou Jazz |
 | `faixa_etaria` | derivada da idade, para filtrar quando abrir turma |
-| `motivo` | `faixa_inexistente` (não há turma) ou `sem_vaga` (turmas lotadas) |
+| `motivo` | `faixa_inexistente`, `sem_vaga` ou `nao_apta` (avaliação de adaptação reprovada) |
+| `retorno_em` | data sugerida de retorno; obrigatória quando `motivo = nao_apta` (6 meses por padrão) |
 | `origem` | palavra-chave, anúncio ou orgânico |
 | `criado_em`, `estado` | `ativo`, `atendido`, `descartado` |
 
@@ -52,7 +53,15 @@ Regras:
    escola abre turma, ela filtra quem espera aquela faixa.
 4. **Expira em 12 meses** sem vaga, com `estado = descartado` e motivo, para a lista não
    virar cemitério de interesse de dois anos atrás.
-5. A criança abaixo de 3 anos **não** entra aqui: segue o mecanismo de aula-presente,
+5. **`retorno_em` gera job interno.** Na data marcada, o sistema abre uma pendência
+   para o atendente decidir se chama a família. Nenhuma mensagem sai automaticamente:
+   contato com família que ouviu "ainda não" é assunto de gente.
+6. **No retorno, a idade é reconferida.** Se a criança já saiu da faixa de avaliação,
+   a pendência vira "matrícula direta", sem nova avaliação de adaptação.
+7. **O motivo da reprovação é dado sensível**: guarda-se decisão, motivo curto e
+   interno, e data de retorno. Nunca laudo, diagnóstico, rótulo de comportamento ou
+   texto que apareça em relatório, mensagem ou métrica.
+8. A criança abaixo de 3 anos **não** entra aqui: segue o mecanismo de aula-presente,
    com data de nascimento (ver `negocio/regras.md`).
 
 ## Consequências

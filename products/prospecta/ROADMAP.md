@@ -13,7 +13,9 @@ Uma conversa real entra, é classificada por papel e alguém consegue responder.
 | Ingestão | webhook idempotente por `wamid`, contato normalizado em E.164 |
 | Roteamento | papel do contato resolvido antes de responder: aluno vai para humano (ADR-010) |
 | Inbox | assumir conversa com posse atômica, fila por tempo de espera, alerta de SLA (ADR-005) |
+| Pendências | SLA estourando, fechamento pendente, presença não marcada, interesse aguardando vaga |
 | Ambiente | número de teste da Meta, túnel, simulador de webhook |
+| Coexistência | onboarding do número da escola com o app, sync de histórico e consumo de `smb_message_echoes` (ADR-016) |
 
 ## v0.5 — Qualificação e agenda
 
@@ -35,9 +37,9 @@ A aula acontece, é avaliada e o fechamento tem contexto.
 | Item | Entrega |
 | --- | --- |
 | Lembretes | D-1 às 18h e D-0 às 8h como templates `utility` |
-| Presença | atendente marca compareceu ou faltou; reoferta única em 48h |
-| Avaliação | nível e turma recomendada registrados no comparecimento |
-| Fechamento | card com até 3 planos, 1 destacado, enviado sob demanda |
+| Presença | agenda do dia; atendente marca compareceu ou faltou; reoferta única em 48h |
+| Avaliação | adaptação aprovada ou não apta (3 a 5 anos), com turma recomendada |
+| Fechamento | card com até 3 planos, 1 destacado, enviado pelo atendente (uso humano) |
 | Matrícula | registro de status; cadência encerrada e jobs cancelados (ADR-010) |
 
 ## v1.0 — Cadência e IA de apoio

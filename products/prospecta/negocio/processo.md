@@ -38,7 +38,7 @@ flowchart TD
   R -- "aluno ou ex-aluno" --> H0["ATENDENTE · atendimento de aluno<br/>bot não responde"]
   R -- "lead ou desconhecido" --> A["Captação · palavra BALLET<br/>ou anúncio click-to-WhatsApp"]
   A --> B["BOT · boas-vindas"]
-  B --> C["BOT · 3 perguntas<br/>idade · modalidade · experiência"]
+  B --> C["BOT · uma pergunta por vez<br/>idade → nome → modalidade → experiência"]
   C --> D0{"Já fez aula<br/>experimental?"}
   D0 -- sim --> H1["ATENDENTE · retomada<br/>sem nova aula gratuita"]
   D0 -- não --> D{"Idade e turma<br/>compatíveis?"}
@@ -55,15 +55,22 @@ flowchart TD
   H2 -- sim --> I
   H2 -- não --> X["PERDIDO · horário"]
   G -- sim --> I["AGENDAMENTO<br/>vaga reservada"]
-  I --> J["BOT · lembrete D-1 às 18h"]
+  I --> I2["BOT · localização com pin<br/>logo após a confirmação"]
+  I2 --> J["BOT · lembrete D-1 às 18h"]
   J --> K["BOT · lembrete D-0 às 8h"]
   K --> L{"Compareceu?"}
-  L -- faltou --> M["ATENDENTE · reoferta em 48h"]
+  L -- faltou --> M["BOT · reoferta em 48h"]
   M -- "1 reoferta" --> J
   M -- "já reofertou" --> Y["PERDIDO · no-show"]
-  L -- sim --> N["ATENDENTE · avaliação<br/>nível + turma ideal"]
-  N --> O["ATENDENTE · conduz o fechamento"]
-  O -.->|bot envia card: 3 planos, 1 destaque| O
+  L -- sim --> N["ATENDENTE · registro da aula"]
+  N --> N0{"Idade 3–5 anos?"}
+  N0 -- sim --> N1{"Avaliação de adaptação"}
+  N1 -- aprovada --> O["ATENDENTE · conduz o fechamento<br/>professora fala na hora"]
+  N1 -- "não aprovada" --> N3["ATENDENTE · comunica a família"]
+  N3 --> N4[("Lista de interesse<br/>motivo: não apta · retorno em 6 meses")]
+  N0 -- não --> N2b["BOT · pós-aula da turma da idade"]
+  N2b --> O
+  O -.->|atendente envia card: 3 planos, 1 destaque| O
   O --> P{"Matriculou?"}
   P -- sim --> Q["MATRICULADO<br/>fim do processo"]
   P -- não --> R2["BOT · pergunta a objeção<br/>valor · horário · distância · timidez"]
@@ -78,10 +85,11 @@ flowchart TD
 | Estado | Entra quando | Sai quando |
 | --- | --- | --- |
 | `lista_interesse` | não há turma para a idade | abre vaga para a faixa (aviso manual) |
-| `qualificado` | respondeu as 3 perguntas | agendou, ou foi para atendente |
+| `qualificado` | respondeu idade, nome, modalidade e experiência | agendou, ou foi para atendente |
 | `aula_agendada` | vaga reservada | compareceu, faltou, cancelou |
-| `compareceu` | atendente marca presença | avaliação registrada |
-| `em_fechamento` | avaliação registrada | matrícula ou início do follow-up |
+| `compareceu` | atendente marca presença | registro da aula concluído |
+| `em_fechamento` | registro da aula concluído | matrícula ou início do follow-up |
+| `aguardando_retorno` | avaliação de adaptação não aprovada | retorno trabalhado: matrícula, nova avaliação ou `perdido` |
 | `matriculado` | atendente marca matrícula | — |
 | `perdido` | horário, no-show, 7 dias sem fechar ou qualificação não concluída | nova conversa do mesmo contato |
 
@@ -95,13 +103,16 @@ flowchart TD
 | Humano assume a conversa | até 20 min em horário comercial | fora dele, promete o próximo dia útil |
 | Aviso fora do horário | anexado à primeira resposta fora do expediente | uma vez por conversa; não substitui a qualificação |
 | Relógio do SLA | pausado fora do horário comercial | conversa de madrugada começa a contar na abertura |
+| Agradecimento pós-aula | 2h após a aula, só com janela aberta | sem template; fechada, não envia nem abre pendência |
 | Lembrete D-1 | véspera às 18h, no fuso da escola | template `utility` |
-| Lembrete D-0 | dia da aula às 8h | template `utility` |
+| Lembrete D-0 | 2h antes da aula, com piso às 8h | template `utility` |
 | Reoferta após falta | 48h depois, **uma única vez** | segunda falta vai para `perdido` |
 | Retomada de abandono | 22h após a última mensagem, uma vez | dentro da janela, sem template |
 | Aniversário | mês do aniversário de criança abaixo de 3 anos | template `marketing`, job de até 12 meses |
-| Follow-up 20h | 20h após o `t0` | serviço, dentro da janela; 24h exatas exigiriam template |
-| Follow-up 7d | maior entre `t0 + 7d` e 3 dias após a última interação | marketing |
+| Retorno de não apta | na data de `retorno_em` (6 meses por padrão) | job **interno**: abre pendência, não envia mensagem à família |
+| Follow-up 20h | 20h após a **última mensagem do lead** | só com janela aberta; fechada, não envia nem abre pendência |
+| Follow-up 4d | `t0 + 4d` | marketing: diferencial da escola |
+| Follow-up 7d | maior entre `t0 + 7d` e 3 dias após a última interação | marketing: último convite |
 | Fim do fluxo | 7 dias sem fechar | `perdido`, sem automação de reativação |
 
 ## Mensagens e categoria
@@ -109,13 +120,15 @@ flowchart TD
 | Momento | Conteúdo | Categoria |
 | --- | --- | --- |
 | Boas-vindas | confirma interesse, explica as perguntas | serviço |
-| Qualificação | idade, modalidade, experiência | serviço |
-| Oferta | dois horários com vaga, como botões/lista | serviço |
-| Confirmação | turma, data, endereço | serviço |
+| Qualificação | uma pergunta por mensagem: idade, nome do aluno, modalidade, experiência | serviço |
+| Oferta | um ou dois horários com vaga, botões/lista | serviço |
+| Sem vaga ou sem turma | lista de interesse com motivo | serviço |
+| Confirmação | turma, data, o que levar; **localização com pin logo em seguida** | serviço |
+| Confirmação fora da janela | versão template com botão "Ver no mapa" | **utility** |
 | Lembrete D-1 e D-0 | endereço, o que levar, duração | **utility** |
-| Pós-aula | turma recomendada e próximo passo | serviço |
-| Fechamento | card com até 3 planos, 1 destacado | serviço (sob demanda do atendente) |
-| Follow-up 20h e 7d | retomada grátis e despedida paga | serviço / **marketing** |
+| Pós-aula | só acima da faixa: agradecimento, sem conteúdo comercial | serviço |
+| Fechamento | sem mensagem de bot; card enviado pelo atendente quando a família pede | uso humano |
+| Follow-up | 20h (retomada), 4d (diferencial) e 7d (último convite) | serviço / **marketing** |
 | Aniversário | aula-presente para quem tinha menos de 3 anos | **marketing** |
 
 Os textos completos estão em [roteiros.md](./roteiros.md); as políticas, em
@@ -128,6 +141,13 @@ Os textos completos estão em [roteiros.md](./roteiros.md); as políticas, em
 | Conversas geradas | contatos novos por origem, por período | `Contato.source` e `Lead.campaign_id` |
 | Taxa de qualificação | qualificados ÷ conversas de **lead** (exclui aluno) | `Lead.stage` |
 | **Demanda sem vaga** | interesses com motivo `sem_vaga` ÷ qualificados, por faixa e modalidade | `Interesse.motivo` |
+| **Aprovação na avaliação** | aprovadas ÷ avaliações realizadas, por faixa | registro de avaliação de adaptação |
+| **Tentativas de instrução** | eventos `instrucao_ao_bot` ÷ conversas de lead | registro de tentativas (ADR-015) |
+| **Aguardando retorno** | interesses ativos com motivo `nao_apta`, por faixa | `Interesse.motivo` |
+
+Criança não apta **não entra no denominador de conversão final** enquanto estiver
+aguardando retorno: ela não perdeu a venda, só não pode comprar agora. Contá-la como
+perda distorce a decisão de marketing.
 | Aulas agendadas | agendamentos criados | `Appointment` |
 | Taxa de comparecimento | compareceu ÷ agendados | `Appointment.state` |
 | **No-show** | faltou ÷ agendados | `Appointment.state` |
@@ -150,8 +170,9 @@ comparecido. `t0` é esse momento.
 | --- | --- | --- |
 | `t0` | pergunta a objeção (botões) | serviço |
 | `t0`, no mesmo minuto | resposta à objeção declarada | serviço |
-| `t0 + 20h` | follow-up de retomada | serviço, dentro da janela |
-| `t0 + 7d` | despedida com motivo | marketing |
+| 20h após a última mensagem do lead | follow-up de retomada | serviço, só com janela aberta |
+| `t0 + 4d` | diferencial da escola | marketing |
+| `t0 + 7d` | último convite, porta aberta | marketing |
 | depois | `perdido` com motivo | — |
 
 **Não existe contato no 3º dia.** A objeção é respondida quando aparece; repetir o
@@ -169,9 +190,28 @@ Regras:
 5. **Resposta do lead cancela só a etapa seguinte.** O 7º dia permanece e é reancorado:
    sai no maior entre `t0 + 7d` e 3 dias após a última interação. Matrícula, opt-out ou
    pedido de humano cancelam a cadência inteira.
-6. O envio de 20h existe para caber na janela de 24h e não exigir template pago.
+6. O envio de 20h conta da **última mensagem do lead**, não do `t0`: é a janela que
+   manda. Sem janela aberta, a retomada não sai e o 7º dia cobre.
 7. **A categoria é do envio, não do texto**: dentro da janela é serviço; fora dela,
    marketing com template aprovado.
+
+## O que a automação espera do humano
+
+A automação não substitui quatro registros; ela **depende** deles. Se um faltar, a
+corrente para em silêncio:
+
+| Human registra | Dispara |
+| --- | --- |
+| `compareceu` | acima da faixa: pós-aula com a turma da idade; 3–5 anos: abre o fechamento |
+| `faltou` | reoferta em 48h, uma única vez |
+| avaliação de adaptação aprovada | nada automático: professora fala na hora |
+| avaliação não aprovada | job de retorno interno e **nenhuma** mensagem à família |
+| encerramento sem matrícula | início da cadência de follow-up |
+| matrícula | cancelamento de toda a cadência e do aniversário |
+
+Por isso a interface tem **Agenda do dia** (marcar presença por aula) e **Pendências**
+(o que está esperando alguém) — sem isso, a automação fica esperando um dado que
+ninguém digitou.
 
 ## Desvios e abandono
 
@@ -184,9 +224,11 @@ Nem toda mensagem avança o fluxo ([ADR-011](../adr/011-desvio-do-roteiro.md)):
 | Segunda mensagem fora do roteiro | escala para humano, preservando o que já foi qualificado |
 | Pedido de humano, assunto sensível, mídia ou menção a pagamento | escala imediato, sem reencaminhar |
 | Lead para de responder | uma retomada às 22h; sem resposta, `perdido` por `nao_concluiu_qualificacao` |
+| Conversa que não avança | 2 objeções ou 3 respostas sem progresso → escala com motivo `conversa_longa` |
+| "Ok" / "obrigada" | `fechamento_gentil` uma vez; depois silêncio |
 
 Escalonamento registra motivo (`pedido_humano`, `fora_do_faq`, `midia`, `sensivel`,
-`desvio_repetido`). A soma disso é a taxa de fora do roteiro, que mede a qualidade do
+`desvio_repetido`, `conversa_longa`). A soma disso é a taxa de fora do roteiro, que mede a qualidade do
 playbook — não a dificuldade do lead.
 
 ## Regras do processo

@@ -52,5 +52,8 @@ Regras:
 - Como o telefone é a chave, um erro de normalização (`+55` ausente) cria contato
   fantasma. Por isso a normalização é uma função única, testada, e não `strings.Trim`
   espalhado.
+- **Coexistência pode omitir o telefone**: nos webhooks de coexistência a Meta usa
+  `user_id` (BSUID) e o número pode vir ausente. O `Contato` guarda o BSUID como chave
+  alternativa, com telefone quando disponível — nunca descartar por falta de número.
 - **Gatilho de revisão**: aparecer canal sem telefone (e-mail, Instagram) ou volume de
   duplicata que torne o merge manual inviável.

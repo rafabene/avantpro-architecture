@@ -63,6 +63,10 @@ Guardas:
   o humano vê o resumo. Não se recomeça a conversa.
 - **Injeção de instrução não move o fluxo**: o classificador devolve JSON validado por
   schema; intenção desconhecida nunca vira ação. Texto do lead não é instrução.
+- **Orçamento de turnos**: no máximo 2 objeções distintas e 3 respostas que não avançam
+  estado; ao estourar, escala com motivo `conversa_longa`. Reconhecimento social recebe
+  `fechamento_gentil` uma vez e depois silêncio; "vou pensar" dispara a pergunta de
+  objeção em vez de encerrar.
 - **Abandono**: lead que para no meio da qualificação recebe **uma retomada às 22h**
   (dentro da janela de 24h, para não exigir template). Sem resposta, vai para
   `perdido` com motivo `nao_concluiu_qualificacao`.

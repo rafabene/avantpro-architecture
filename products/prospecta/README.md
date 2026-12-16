@@ -71,6 +71,12 @@ vontade da escola, decisão de arquitetura muda por motivo técnico.
 | [012](./adr/012-lista-de-interesse.md) | Lista de interesse como entidade própria | Proposta |
 | [013](./adr/013-fronteira-com-sisdanca.md) | Fronteira com o SisDança; integração fora do v1 | Proposta |
 | [014](./adr/014-agenda-no-banco.md) | Agenda no banco, sem Cal.com e sem Google bidirecional | Proposta |
+| [015](./adr/015-fronteira-de-confianca.md) | Fronteira de confiança: texto nunca é comando | Proposta |
+| [016](./adr/016-coexistencia-app-e-api.md) | Coexistência: app e Cloud API no mesmo número | Proposta |
+
+## Operação
+
+- [Implantação do número (coexistência)](./runbooks/implantacao-numero.md)
 
 ## Contratos
 
