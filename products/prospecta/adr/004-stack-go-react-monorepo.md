@@ -89,7 +89,7 @@ Regras:
    e código gerado não podem divergir.
 2. Nenhum tipo de request/response é escrito à mão dos dois lados.
 3. `apps/api` é o único que fala com a Meta; o front nunca vê token.
-4. Tempo real: **SSE** do back para o front; envio por `POST /conversations/{id}/messages`.
+4. Tempo real: **SSE** do back para o front; envio por `POST /conversas/{id}/mensagens`.
 
 ## Consequências
 

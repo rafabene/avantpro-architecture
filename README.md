@@ -16,7 +16,7 @@ mover, dividir ou fundir repositórios de código sem quebrar a documentação.
 ## Estrutura
 
 ```text
-standards/    # padrões globais: documentação, git, API, testes
+standards/    # padrões globais: API, erros, dados, integração, IA, frontend, testes, git, segurança
 products/     # um diretório por produto
   _template/  # esqueleto para um produto novo (copiar, não editar)
   _archived/  # produtos descontinuados (criado sob demanda)

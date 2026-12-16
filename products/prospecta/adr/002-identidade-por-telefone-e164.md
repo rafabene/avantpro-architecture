@@ -45,7 +45,8 @@ Regras:
 ## Consequências
 
 - Telefone é dado pessoal e chave de busca ao mesmo tempo: precisa de índice e de
-  tratamento de LGPD no mesmo lugar. Ver `standards/lgpd.md` quando existir.
+  tratamento de LGPD no mesmo lugar. Ver
+  [ADR-019](./019-lgpd-retencao-e-eliminacao.md).
 - Cliente que troca de número gera histórico dividido. É dívida assumida: a
   unificação é operação manual registrada em auditoria, e resolver com identidade
   composta é o próximo passo natural.

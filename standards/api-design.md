@@ -1,0 +1,98 @@
+# Padrão de API REST
+
+## Versionamento e URL
+
+- Prefixo `/api/v1`; mudança que quebra compatibilidade abre `/api/v2`.
+- Recursos no **plural**, em **português**, **ASCII e sem acento**: `/contatos`,
+  `/conversas`, `/leads`, `/turmas`, `/agendamentos`, `/planos`, `/interesses`.
+- **Empréstimo naturalizado fica**: `/follow-ups`, não `/seguimentos`. Vale para `lead`,
+  `template`, `status`, `check-in`, `wamid`.
+- Compostos com hífen: `/aulas-experimentais`, `/cards-de-planos`.
+- Ação que não é CRUD entra como sub-recurso por `POST`: `/conversas/{id}/assumir`,
+  `/conversas/{id}/mensagens`, `/agendamentos/{id}/cancelar`.
+- **A regra vale para a nossa API, não para a de terceiros**: `/v1/messages` do provedor
+  continua exatamente como ele publica.
+
+## Formato de dados
+
+| Item | Regra |
+| --- | --- |
+| Campos | `snake_case`, português, ASCII sem acento (`nome_aluno`, `data_nascimento`) |
+| IDs | UUID (v7 quando gerado por nós) |
+| Datas | RFC 3339 com offset explícito |
+| Dinheiro | inteiro em centavos |
+| Enums | `snake_case`, português, ASCII, valores fechados e documentados (`aula_agendada`, `nao_apta`) |
+
+## Envelope
+
+```json
+{ "data": { "id": "..." } }
+```
+
+```json
+{ "data": [ { "id": "..." } ], "meta": { "page": 1, "per_page": 20, "total": 150 } }
+```
+
+- Recurso único: `data` é objeto.
+- Coleção: `data` é lista, com `meta`.
+- Sem retorno: `204`, sem corpo.
+- Erro: `application/problem+json` ([erros](./error-handling.md)), **nunca** dentro do
+  envelope `data`.
+
+## Status
+
+| Código | Uso |
+| --- | --- |
+| `200` | leitura e atualização com corpo |
+| `201` | criação, com `Location` |
+| `204` | delete e ação sem corpo |
+| `400` / `422` | estrutura × semântica |
+| `401` / `403` / `404` / `409` | ver [erros](./error-handling.md) |
+| `429` | limite de taxa, com `Retry-After` |
+| `503` | dependência indisponível |
+
+## Idempotência
+
+`POST` que cria ou dispara efeito externo aceita `Idempotency-Key`:
+
+- obrigatório em envio de mensagem e criação de follow-up;
+- a chave é derivada de dados estáveis (`conversa + regra + janela`);
+- repetição com a mesma chave e mesmo corpo devolve a resposta original;
+- mesma chave com corpo diferente → `409`.
+- `Idempotency-Key` do cliente é **diferente** da idempotência de webhook recebido.
+
+## Atualização
+
+- `PUT`: substituição completa.
+- `PATCH`: atualização parcial com JSON Merge Patch (`application/merge-patch+json`), usado
+  nas transições de estado (etapa do lead, presença, avaliação).
+
+## Paginação
+
+`page` e `per_page` (máximo 100, padrão 20), com `meta.page`, `meta.per_page`,
+`meta.total`. Cursor fica para quando houver volume que justifique.
+
+## Ordenação e filtro
+
+`sort` com `-` para descendente (`sort=-created_at`); filtros por campo explícito
+(`state`, `stage`, `owner_id`). Sem filtro livre em coluna arbitrária.
+
+## Autenticação e cabeçalhos
+
+- Sessão por cookie `__Host-`, CSRF por cabeçalho em métodos que mudam estado
+  ([segurança](./seguranca.md)).
+- Serviço (bot/worker) usa credencial própria, com escopo separado, e não acessa rotas de
+  sessão.
+- `X-Request-Id` aceito na entrada e sempre ecoado na resposta.
+
+## Tempo real
+
+- `GET /api/v1/eventos` (SSE) com `Last-Event-ID`, filtrado por papel, sem timeout de
+  escrita.
+- Envio continua `POST`; SSE só empurra `{tipo, id}`, e o cliente busca o objeto.
+
+## Contrato
+
+- A spec OpenAPI vive no repositório de código e é a fonte da verdade dos tipos.
+- O contrato é validado na CI: rota sem spec quebra o build.
+- Resposta de erro documentada em **todas** as rotas, não só nas felizes.

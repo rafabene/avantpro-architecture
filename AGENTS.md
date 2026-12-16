@@ -28,6 +28,16 @@ Instruções para qualquer pessoa ou agente que edite este repositório.
 - Um assunto por arquivo. Arquivo grande demais é sinal de que faltou uma ADR.
 - Diagramas em Mermaid dentro do markdown, não imagem binária.
 
+## Idioma dos identificadores
+
+- Domínio em **português**: rota, campo, enum, tabela e coluna.
+- **ASCII e sem acento** em identificador (`matricula`, `nao_apta`, `responsavel`); acento
+  só em texto de tela e prosa.
+- Recurso no **plural** (`/turmas`); campo no singular (`turma_id`).
+- Empréstimo naturalizado fica (`lead`, `follow-up`, `template`, `status`, `wamid`); termo
+  de plataforma de terceiro não se traduz.
+- Consulte [standards/glossario.md](./standards/glossario.md) antes de criar nome novo.
+
 ## Limites
 
 - Não copie descrição de ticket para cá: guarde o link do Jira.

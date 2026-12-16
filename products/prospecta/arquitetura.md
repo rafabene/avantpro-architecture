@@ -139,7 +139,7 @@ Duas consequências do escopo, registradas aqui para não se perderem:
 
 Dados pessoais: nome e telefone do responsável, nome e idade do aluno, e data de
 nascimento apenas quando necessária ao mecanismo de aniversário. Retenção e base legal
-a definir com o cliente — ver `standards/lgpd.md` quando existir.
+definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
 ## Integrações
 
