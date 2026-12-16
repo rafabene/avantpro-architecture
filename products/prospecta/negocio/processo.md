@@ -8,7 +8,8 @@ fonte da verdade do **comportamento**; as decisões de arquitetura ficam nas ADR
 | Ator | Responsabilidade |
 | --- | --- |
 | **Bot** | captação, qualificação, oferta de horário, confirmação, lembretes, follow-up |
-| **Atendente** | exceções, negociação de horário, aula experimental, avaliação, fechamento |
+| **Atendente** | exceções, negociação de horário, registro da aula, fechamento |
+| **Professora** | dá a aula experimental, avalia adaptação (3–5 anos) e fala com a família na hora |
 | **Escola** | abre e fecha vaga por turma |
 | **Responsável** | quem conversa e paga. O aluno é outra pessoa: criança ou adolescente |
 
@@ -76,7 +77,8 @@ flowchart TD
   P -- não --> R2["BOT · pergunta a objeção<br/>valor · horário · distância · timidez"]
   R2 --> R2b["BOT · responde a objeção<br/>no mesmo minuto"]
   R2b --> R["BOT · follow-up 20h"]
-  R --> T["BOT · follow-up 7d"]
+  R --> R4["BOT · follow-up 4d<br/>diferencial da escola"]
+  R4 --> T["BOT · follow-up 7d"]
   T --> Z["PERDIDO · motivo registrado"]
 ```
 
@@ -84,7 +86,7 @@ flowchart TD
 
 | Estado | Entra quando | Sai quando |
 | --- | --- | --- |
-| `lista_interesse` | não há turma para a idade | abre vaga para a faixa (aviso manual) |
+| `lista_interesse` | sem turma para a idade, turmas lotadas ou avaliação não aprovada | abriu vaga, ou o retorno é trabalhado |
 | `qualificado` | respondeu idade, nome, modalidade e experiência | agendou, ou foi para atendente |
 | `aula_agendada` | vaga reservada | compareceu, faltou, cancelou |
 | `compareceu` | atendente marca presença | registro da aula concluído |
@@ -125,6 +127,7 @@ flowchart TD
 | Sem vaga ou sem turma | lista de interesse com motivo | serviço |
 | Confirmação | turma, data, o que levar; **localização com pin logo em seguida** | serviço |
 | Confirmação fora da janela | versão template com botão "Ver no mapa" | **utility** |
+| Reagendamento fora da janela | versão template do convite de remarcação | **utility** |
 | Lembrete D-1 e D-0 | endereço, o que levar, duração | **utility** |
 | Pós-aula | só acima da faixa: agradecimento, sem conteúdo comercial | serviço |
 | Fechamento | sem mensagem de bot; card enviado pelo atendente quando a família pede | uso humano |
@@ -140,26 +143,31 @@ Os textos completos estão em [roteiros.md](./roteiros.md); as políticas, em
 | --- | --- | --- |
 | Conversas geradas | contatos novos por origem, por período | `Contato.source` e `Lead.campaign_id` |
 | Taxa de qualificação | qualificados ÷ conversas de **lead** (exclui aluno) | `Lead.stage` |
-| **Demanda sem vaga** | interesses com motivo `sem_vaga` ÷ qualificados, por faixa e modalidade | `Interesse.motivo` |
-| **Aprovação na avaliação** | aprovadas ÷ avaliações realizadas, por faixa | registro de avaliação de adaptação |
-| **Tentativas de instrução** | eventos `instrucao_ao_bot` ÷ conversas de lead | registro de tentativas (ADR-015) |
-| **Aguardando retorno** | interesses ativos com motivo `nao_apta`, por faixa | `Interesse.motivo` |
-
-Criança não apta **não entra no denominador de conversão final** enquanto estiver
-aguardando retorno: ela não perdeu a venda, só não pode comprar agora. Contá-la como
-perda distorce a decisão de marketing.
 | Aulas agendadas | agendamentos criados | `Appointment` |
 | Taxa de comparecimento | compareceu ÷ agendados | `Appointment.state` |
 | **No-show** | faltou ÷ agendados | `Appointment.state` |
 | Matrículas | matrículas no período | `Lead.stage = matriculado` |
 | Conversão final | matrículas ÷ conversas de lead | derivada |
-| Objeção dominante | perdas por objeção ÷ perdas (objeção mais recente; histórico permite cortar pela primeira) | `Lead.objection` + auditoria |
+| Objeção dominante | perdas por objeção ÷ perdas (mais recente; histórico corta pela primeira) | `Lead.objection` + auditoria |
+| **Demanda sem vaga** | interesses com motivo `sem_vaga` ÷ qualificados, por faixa e modalidade | `Interesse.motivo` |
+| **Aprovação na avaliação** | aprovadas ÷ avaliações realizadas, por faixa | registro de avaliação |
+| **Aguardando retorno** | interesses ativos com motivo `nao_apta`, por faixa | `Interesse.motivo` |
 | **Fora do roteiro** | escalonamentos ÷ conversas de lead | motivo do escalonamento (ADR-011) |
+| **Tentativas de instrução** | eventos `instrucao_ao_bot` ÷ conversas de lead | registro de tentativas (ADR-015) |
 | Tempo de espera | mediana entre fila e posse | timestamps da conversa |
+| **Toques humanos por matrícula** | ações humanas ÷ matrículas no período | eventos de ação (assumir, registrar aula, fechar) |
+| **Minutos humanos por matrícula** | tempo em ação humana ÷ matrículas | idem, com duração |
 
-Sem `no-show` separado de `matrícula`, o lembrete não tem como ser avaliado: é a
-métrica que mede o passo 3 do processo. A taxa de fora do roteiro mede o playbook, não
-o lead: se sobe, falta resposta no FAQ.
+Três leituras que essas métricas permitem:
+
+- **`no-show`** mede o lembrete: sem ele separado de matrícula, o passo de comparecimento
+  não tem como ser avaliado.
+- **Criança não apta não entra no denominador de conversão** enquanto aguarda retorno: ela
+  não perdeu a venda, só não pode comprar agora. Contá-la como perda distorce a decisão
+  de marketing.
+- **Toques e minutos humanos** medem a única coisa escassa: tempo de gente. Toque mede
+  fragmentação; minuto mede custo. Um lead pode ter três toques de 30 segundos ou um de
+  40 minutos, e as duas coisas doem de formas diferentes.
 
 ## Cadência de follow-up
 
@@ -223,9 +231,12 @@ Nem toda mensagem avança o fluxo ([ADR-011](../adr/011-desvio-do-roteiro.md)):
 | Pergunta fora do FAQ | reconhece e reencaminha **uma vez** |
 | Segunda mensagem fora do roteiro | escala para humano, preservando o que já foi qualificado |
 | Pedido de humano, assunto sensível, mídia ou menção a pagamento | escala imediato, sem reencaminhar |
+| Áudio, foto ou documento | o bot **não interpreta**: o atendente vê e ouve no WhatsApp Business app (coexistência) e responde por lá; a inbox exibe mídia a partir do v0.5 |
+| "Vou pensar" | não é fim: dispara a pergunta de objeção na hora |
 | Lead para de responder | uma retomada às 22h; sem resposta, `perdido` por `nao_concluiu_qualificacao` |
 | Conversa que não avança | 2 objeções ou 3 respostas sem progresso → escala com motivo `conversa_longa` |
 | "Ok" / "obrigada" | `fechamento_gentil` uma vez; depois silêncio |
+| "Vou pensar" | não é fim: dispara a pergunta de objeção na hora |
 
 Escalonamento registra motivo (`pedido_humano`, `fora_do_faq`, `midia`, `sensivel`,
 `desvio_repetido`, `conversa_longa`). A soma disso é a taxa de fora do roteiro, que mede a qualidade do
@@ -257,6 +268,9 @@ playbook — não a dificuldade do lead.
     hora, mesmo no meio da cadência.
 11. **Lista de interesse não promete aviso automático no v1.** O atendente consulta e
     avisa; automação exige nova decisão.
+12. **Mensagem enviada pelo WhatsApp Business app é posse humana**: o bot silencia a
+    conversa e a cadência é cancelada, como faria se alguém assumisse na inbox
+    ([ADR-016](../adr/016-coexistencia-app-e-api.md)).
 
 ## Fora deste processo
 
@@ -266,3 +280,6 @@ escola, e a conversa vai direto para humano ([ADR-010](../adr/010-roteamento-por
 
 Também fora: matrícula com formulário, contrato ou cobrança; reativação automática de
 perdidos; check-in na porta; lista de espera com posição; segundo canal de conversa.
+
+**Grupos e chamadas** de voz/vídeo não existem na API do WhatsApp: continuam no app da
+escola, junto com foto e áudio no piloto ([ADR-016](../adr/016-coexistencia-app-e-api.md)).
