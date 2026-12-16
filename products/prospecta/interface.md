@@ -10,7 +10,9 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 
 | Versão | Tela | Usuário | Para quê |
 | --- | --- | --- | --- |
+| v0.1 | **Acessos** | todos | login, troca de senha no primeiro acesso |
 | v0.1 | **Inbox** | atendente | ver conversas, assumir, responder, ver papel do contato |
+| v0.1 | **Usuários e auditoria** | admin | criar/desativar usuário, conceder papel, ver ações auditadas |
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém: SLA estourando, fechamento pendente, interesse aguardando vaga |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
 | v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template; publicar versão |
@@ -45,6 +47,13 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 - Editar perguntas, textos, opções e **categoria de template** de cada mensagem.
 - Publicar versão; conversa em andamento termina na versão com que começou.
 - Ver quais mensagens exigem template aprovado e quais ainda não foram aprovados.
+
+### Acessos e usuários
+
+- Entrar com e-mail e senha; troca obrigatória no primeiro acesso.
+- `admin` cria usuário com senha temporária e **desativa** em vez de apagar.
+- Ver auditoria: quem autorizou vaga extra, quem publicou playbook, quem enviou script.
+- Sessão expira por ociosidade; sair encerra a sessão na hora.
 
 ### Agenda do dia
 
@@ -118,6 +127,7 @@ chamado de suporte.
 | `perdido` sem motivo | modal exige motivo antes de confirmar |
 | Dois agendamentos ativos | mostra o agendamento existente e oferece cancelar para criar outro |
 | Envio em conversa de outro atendente | compositor desabilitado com "assumida por [nome]" |
+| Ação sem permissão para o papel | item não aparece; se forçada na API, `403` com o motivo |
 | Mensagem fora da janela de 24h | compositor bloqueado com "fora da janela: use o template [nome]" |
 | Editar template | campo bloqueado: template é texto exato; para personalizar, use texto livre dentro da janela |
 | Follow-up agendado para data que não interessa | lista de pendentes com cancelar e reagendar; cancelamento pede motivo |

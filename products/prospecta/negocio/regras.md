@@ -52,9 +52,10 @@ recusa ou registra a exceção.
    segunda opção para "parecer escolha".
 2. **Turmas compatíveis lotadas** → registra interesse com motivo `sem_vaga`; o bot não
    escala nem improvisa vaga.
-3. **Vaga extra**: o atendente pode autorizar acima da capacidade, com registro de quem
-   autorizou, quando e por quê. O bot nunca faz isso; enquanto houver vaga extra, a
-   turma continua fora da oferta automática ([ADR-007](../adr/007-reserva-atomica-de-vaga.md)).
+3. **Vaga extra**: atendente e admin podem autorizar acima da capacidade, com registro
+   de quem autorizou, quando e por quê ([ADR-018](../adr/018-autenticacao-e-papeis.md)).
+   O bot nunca faz isso; enquanto houver vaga extra, a turma continua fora da oferta
+   automática ([ADR-007](../adr/007-reserva-atomica-de-vaga.md)).
 4. Um aluno tem **no máximo um agendamento ativo**. Novo agendamento exige cancelar o
    anterior.
 5. A reserva é atômica: última vaga disputada por duas conversas resulta em uma
@@ -155,6 +156,9 @@ matriculados contra os leads ativos, para que aluno matriculado não continue re
 cadência. Sem esse controle, a derivação de papel por `Lead.stage` erra em silêncio.
 
 ## Dados pessoais e consentimento
+
+Retenção, base legal por finalidade e eliminação estão na
+[ADR-019](../adr/019-lgpd-retencao-e-eliminacao.md).
 
 - Cada contato tem **evidência de opt-in** (mensagem, data e origem). Sem evidência,
   não sai template de marketing.

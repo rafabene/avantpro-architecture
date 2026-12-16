@@ -74,6 +74,8 @@ vontade da escola, decisão de arquitetura muda por motivo técnico.
 | [015](./adr/015-fronteira-de-confianca.md) | Fronteira de confiança: texto nunca é comando | Proposta |
 | [016](./adr/016-coexistencia-app-e-api.md) | Coexistência: app e Cloud API no mesmo número | Proposta |
 | [017](./adr/017-provedor-pilot-status.md) | Provedor: agregador no piloto, API própria depois | Proposta |
+| [018](./adr/018-autenticacao-e-papeis.md) | Autenticação, autorização e papéis | Proposta |
+| [019](./adr/019-lgpd-retencao-e-eliminacao.md) | Dados pessoais, retenção e eliminação (LGPD) | Proposta |
 
 ## Operação
 

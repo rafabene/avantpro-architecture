@@ -1,0 +1,111 @@
+# Padrão de segurança
+
+Regras transversais que valem para todo o código do produto. Decisões que mudam estrutura
+ficam nas ADRs; aqui ficam os controles de implementação.
+
+## Cabeçalhos HTTP
+
+| Cabeçalho | Valor |
+| --- | --- |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `Content-Security-Policy` | `default-src 'self'; frame-ancestors 'none'; base-uri 'none'` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | só o necessário; nada de câmera/microfone por padrão |
+
+CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
+
+## Sessão e CSRF
+
+- Cookie de sessão `__Host-session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.
+- Token de 256 bits de CSPRNG, **hash** no banco, comparação em tempo constante.
+- Rotação em login, troca de senha e mudança de papel; revogação de todas as sessões nos
+  mesmos eventos ([ADR-018](../products/prospecta/adr/018-autenticacao-e-papeis.md)).
+- `expira_em` e `usuario.ativo` verificados **a cada requisição**, não no login.
+- CSRF por synchronizer token ligado ao hash da sessão, em todo método que muda estado.
+  **Mutação via GET é proibida** — sem `method-override`.
+- Ociosidade curta em terminal compartilhado; heartbeat de tela **não** estende sessão.
+
+## Senhas
+
+- `argon2id`: `m=64MiB, t=3, p=4`; rehash no login quando o parâmetro mudar.
+- Limite de 128 bytes na senha (hash de entrada gigante é DoS).
+- Blocklist local (senhas comuns + nome da escola); mínimo de 12 caracteres sem exigir
+  composição.
+- Erro de login **genérico** e hash dummy para e-mail inexistente: sem enumeração por
+  mensagem nem por tempo.
+- Backoff exponencial por conta **e** limite global por IP; sem lockout duro, com
+  auto-desbloqueio e alerta ao admin.
+
+## Renderização de conteúdo de terceiro
+
+- Mensagem recebida é **texto puro**. Zero HTML, zero markdown de entrada.
+- Linkify apenas `http`/`https`, com `rel="noopener noreferrer"`.
+- Nada de unfurl server-side (buscar URL do lead é SSRF de presente).
+- Resumo de IA e alerta de instrução também são texto puro.
+- Mídia é servida apenas por rota autenticada, com `Content-Type` validado,
+  `nosniff` e `Content-Disposition`, nunca direto do provedor.
+
+## Saída HTTP (cliente de terceiros)
+
+- Só `https`; **allowlist de host**; proibir redirect.
+- Resolver DNS e bloquear loopback, privado, link-local e CGNAT (anti-SSRF).
+- Timeout curto, limite de tamanho, sem repassar cookies ou credenciais.
+
+## Upload e mídia
+
+- Validar **magic bytes**, não extensão nem `Content-Type` declarado.
+- Allowlist: `jpeg`, `png`, `webp`, `ogg/opus`, `mp4`, `aac`.
+- Remover **EXIF** (foto de celular carrega GPS da escola).
+- Nome gerado por nós; nunca o nome original no caminho.
+- Sem SVG (script dentro de imagem).
+
+## Logs e erros
+
+- Log estruturado com **ids**: `request_id`, `conversation_id`, `message_id`.
+- **Nunca** logar corpo de mensagem, token, `mediaLink`, senha, e-mail completo ou nome de
+  criança.
+- Erro para o cliente em Problem Details, sem stack trace e sem detalhe interno.
+- Falha de autenticação e `403` são eventos auditados, não só log.
+
+## Segredos
+
+- Token do canal, api key do agregador, app secret e chave HMAC vivem em secret store por
+  ambiente — nunca em repositório, log, bundle ou variável commitada.
+- Credencial de **serviço** (bot/worker) tem escopo próprio e **não** acessa rotas de sessão.
+- Rotação com sobreposição: aceitar a chave HMAC antiga por uma janela antes de descartar.
+
+## Webhooks
+
+- HMAC-SHA256 do **corpo cru**, comparação em tempo constante.
+- Janela de tempo contra replay + dedupe por id estável.
+- Corpo inválido não vira erro 5xx (evita retry infinito); corpo não autenticado não é
+  processado.
+
+## Rate limit e abuso
+
+- Limite por usuário em ações caras: envio, template, download de mídia, conexões SSE.
+- Teto diário de mensagens de template, com `429` e `Retry-After`.
+- Limite de conexões SSE por usuário/IP.
+
+## Dependências e CI
+
+- Lockfile commitado; build reproduzível.
+- `govulncheck` e auditoria de dependências do front na CI.
+- Scan de segredo no pré-commit (bloqueia commit com token).
+- Teste que falha se uma rota nova não declarar permissão ([ADR-018](../products/prospecta/adr/018-autenticacao-e-papeis.md)).
+
+## Backup
+
+- Backup cifrado, com restore **ensaiado** antes do primeiro cliente.
+- Após restore, revogar todas as sessões e reconferir `ativo` antes de liberar o sistema.
+
+## Checklist de revisão de código
+
+1. A rota declara permissão? O ator vem da sessão, nunca do corpo?
+2. O objeto é autorizado (não só a ação)? `404` para objeto invisível?
+3. Entrada de terceiro é renderizada como texto puro?
+4. Erro vaza detalhe interno?
+5. Log inclui PII?
+6. Chamada externa tem allowlist e limite?
+7. Ação privilegiada grava auditoria com motivo?

@@ -10,6 +10,7 @@ Uma conversa real entra, é classificada por papel e alguém consegue responder.
 
 | Item | Entrega |
 | --- | --- |
+| Acesso | login por e-mail e senha, papéis e auditoria de ações (ADR-018) |
 | Ingestão | webhook idempotente por `wamid`, contato normalizado em E.164 |
 | Roteamento | papel do contato resolvido antes de responder: aluno vai para humano (ADR-010) |
 | Inbox | assumir conversa com posse atômica, fila por tempo de espera, alerta de SLA (ADR-005) |
