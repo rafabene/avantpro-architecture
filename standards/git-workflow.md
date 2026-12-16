@@ -59,6 +59,31 @@ feat(whatsapp)!: troca o adaptador do provedor
 BREAKING CHANGE: variável WA_PROVIDER passa a ser obrigatória.
 ```
 
+## Hooks locais
+
+Configurados em **`lefthook.yml` na raiz do repositório de código**, versionado e revisado
+como código. Hook editado à mão em `.git/hooks` não sobrevive a clone e não existe para o
+próximo dev.
+
+| Hook | Roda | Meta |
+| --- | --- | --- |
+| `pre-commit` | format + lint do que está **staged** + **secret scan** | < 5 s |
+| `commit-msg` | regex de Conventional Commits | instantâneo |
+| `pre-push` | `go vet` + unitário do pacote alterado | < 60 s |
+
+Regras:
+
+1. **Hook previne, CI garante.** Hook é local e ignorável (`--no-verify`); o que precisa
+   valer sempre está na CI. Nunca criar regra que só exista no hook.
+2. **Proibido no `pre-commit`**: teste de integração, e2e, migração e chamada de rede.
+   Passa de 5 s e o time aprende a commitar com `--no-verify`.
+3. **Hook não altera semântica.** Formatar e corrigir lint são seguros; reescrever código,
+   reordenar com efeito colateral ou aplicar migração não são.
+4. **`--no-verify` é permitido**, mas o PR continua obrigado a passar na CI, e o commit
+   feito com bypass é revisado antes do push.
+5. **`lefthook install`** é passo documentado no README do repositório de código: sem ele,
+   cada dev tem um conjunto diferente de hooks.
+
 ## Assinatura
 
 - Todo commit é assinado (`git commit -S`), inclusive os gerados pelo release-it: configure
