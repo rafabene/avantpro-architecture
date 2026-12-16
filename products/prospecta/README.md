@@ -16,6 +16,7 @@ entrega a conversa para um humano e executa cadência de follow-up.
 - [Interface](./interface.md) — telas, operações e recusas visíveis
 - [Arquitetura](./arquitetura.md) — como o sistema funciona
 - [Roadmap](./ROADMAP.md) — cadência de entregas
+- **Execução**: [Project Prospecta](https://github.com/users/rafabene/projects/3) — backlog, fases e status
 
 ## Estrutura
 
