@@ -44,6 +44,32 @@ vontade da escola, decisão de arquitetura muda por motivo técnico.
 | Opt-in / opt-out com evidência (LGPD) | Matrícula com contrato ou cobrança |
 | Roteamento por papel: aluno vai para humano | Atendimento de aluno matriculado (frequência, reposição) |
 
+## Execução
+
+O board vive no [Project Prospecta](https://github.com/users/rafabene/projects/3). Ele mostra
+**status**, não decisão: o porquê está nas ADRs e o o que entra em cada fase está no
+[ROADMAP](./ROADMAP.md).
+
+| Coluna | Significado |
+| --- | --- |
+| `Backlog` | não começou |
+| `Pronto` | especificado, sem bloqueio pendente |
+| `Em andamento` | em execução |
+| `Em revisão` | PR aberto |
+| `Concluído` | mergeado e verificado |
+
+Campos: `Fase`, `Área`, `Tamanho`, `ADR`, `Alvo` (data, usada no roadmap).
+
+Views (criadas na interface, não por API):
+
+| View | Layout | Filtro | Agrupamento |
+| --- | --- | --- | --- |
+| Backlog | Board | `is:issue status:Backlog` | `Fase` |
+| Agora | Board | `is:open -status:Backlog -status:Concluído` | `Status` |
+| Roadmap | Roadmap | `is:open` | `Fase`, data = `Alvo` |
+| Bugs | Tabela | `is:issue is:open label:bug` | `Área` |
+| Por área | Tabela | `is:open` | `Área` → `Fase` |
+
 ## Negócio
 
 - [Processo](./negocio/processo.md) — fluxo, estados, tempos e métricas
