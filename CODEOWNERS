@@ -1,0 +1,14 @@
+# CODEOWNERS — avantpro-architecture
+#
+# Um owner por produto mantém o repo único sustentável: o review de
+# products/<produto>/ não deve depender de uma pessoa só.
+# Adicione a linha do produto no mesmo PR que cria a pasta.
+
+*                          @rafabene
+
+/adr/                      @rafabene
+/standards/                @rafabene
+/products/_template/       @rafabene
+
+# /products/<produto>/     @<time-ou-usuario>
+/products/prospecta/       @rafabene

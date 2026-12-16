@@ -1,0 +1,138 @@
+# Prospecta — Arquitetura
+
+## Contexto
+
+A operação recebe leads por anúncio click-to-WhatsApp e por QR/formulário. Hoje a
+conversa acontece no aplicativo do WhatsApp, sem registro de quem atendeu, sem
+cadência e sem saber qual anúncio gerou o lead. O Prospecta existe para tornar a
+conversa um ativo: contato único, histórico auditável, qualificação padronizada e
+follow-up que não depende de memória humana.
+
+Fora de escopo no v1: multi-tenant, integração com ERP, canais além do WhatsApp.
+
+## Visão de componentes
+
+```mermaid
+flowchart LR
+  META[Meta Cloud API] -->|webhook| API[apps/api]
+  API --> DB[(PostgreSQL)]
+  API --> SCHED[Scheduler]
+  SCHED -->|template ou mensagem livre| META
+  WEB[apps/web inbox] --> API
+  BOT[Bot de qualificação] --> API
+  API <-->|extração e classificação| IA[Classificador / LLM]
+```
+
+O `apps/api` (Go) é o único componente que fala com a Meta. Nenhum outro processo tem
+o token do canal, o que mantém a política de envio (janela de 24h, template, opt-in)
+em um só lugar. A inbox recebe atualizações por **SSE**; envio é `POST`.
+
+## Automação e IA
+
+A conversa é conduzida por máquina de estados com texto do playbook
+([ADR-009](./adr/009-bot-deterministico-com-ia-de-apoio.md)). A IA não gera mensagem
+enviada ao lead: ela extrai campos do texto livre, classifica objeção e resume a
+conversa para o handoff.
+
+- Confiança baixa → conversa vai para humano.
+- Provedor indisponível ou timeout → o bot segue com a pergunta fechada.
+- O texto da conversa sai da nossa infraestrutura: retenção desabilitada no provedor e
+  só o trecho necessário é enviado.
+- Prompts versionados no código, com evals na CI; mudança de prompt que piore a
+  extração não passa.
+
+## Fluxo de entrada (captação)
+
+1. Meta entrega `POST /webhooks/whatsapp` com a mensagem.
+2. A API deduplica pelo `wamid`. Já processado → `200` e fim.
+3. Cria ou atualiza o `Contato` pela chave E.164.
+4. **Resolve o papel do contato** (`aluno`, `ex_aluno`, `lead`, `desconhecido`) antes
+   de qualquer resposta ([ADR-010](./adr/010-roteamento-por-papel.md)).
+5. Palavra de descadastro é processada aqui, para qualquer papel, e encerra o
+   processamento automático.
+6. Papel `aluno` ou `ex_aluno` → conversa em `humano`; o bot só envia o aviso de
+   horário, se a mensagem chegar fora do expediente.
+7. Se o payload trouxer `referral` (click-to-WhatsApp), grava origem e campanha no
+   contato e no primeiro lead.
+8. Papel `lead`/`desconhecido` → cria `Conversa` com `estado = bot` e enfileira a
+   resposta do bot.
+9. Responde `200` imediatamente; todo processamento pesado é assíncrono.
+
+## Fluxo de qualificação e handoff
+
+```mermaid
+stateDiagram-v2
+  [*] --> bot
+  bot --> aguardando_humano: respondeu os critérios
+  aguardando_humano --> humano: atendente assume
+  bot --> encerrada: opt-out ou abandono
+  humano --> encerrada: atendente encerra
+  aguardando_humano --> bot: SLA estourado sem atendente
+```
+
+Regra dura: **só o dono atual envia**. Se `estado = humano`, o bot não produz
+mensagem. Ver [ADR-005](./adr/005-handoff-bot-humano.md).
+
+## Fluxo de follow-up
+
+1. Regra cria `FollowUp` com `agendar_para` e `idempotency_key`.
+2. Worker reivindica o job vencido com claim atômico no banco.
+3. Antes de enviar, revalida: contato não pediu opt-out, conversa não está em
+   `humano`, janela de 24h aberta ou template aprovado disponível.
+4. Envio registrado com `wamid` e custo estimado por categoria.
+5. Falha → retry com backoff; após N tentativas, dead letter e alerta.
+
+## Dados
+
+| Entidade | Papel |
+| --- | --- |
+| `Contato` | responsável: chave E.164, nome, opt-in/opt-out com evidência, origem |
+| `Aluno` | quem faz a aula: nome, idade, data de nascimento quando aplicável |
+| `Conversa` | contato, estado, dono atual, versão do playbook, última mensagem recebida em |
+| `Mensagem` | `wamid` único, direção, tipo, status de entrega, autor (bot ou usuário) |
+| `Lead` | contato, aluno, etapa do funil, objeção mais recente, dono, `referral` |
+| `Interesse` | espera de vaga: aluno, modalidade, faixa etária, origem, estado, expira em 12 meses |
+| `Turma` | modalidade, dia, horário, faixa etária, capacidade, vagas derivadas |
+| `Agendamento` | aluno, turma, data, estado, avaliação pós-aula |
+| `Plano` | nome, valor em centavos, parcelas, destaque |
+| `FollowUp` | conversa, `agendar_para`, template, estado, `idempotency_key` |
+
+Duas consequências do escopo, registradas aqui para não se perderem:
+
+- **Nenhuma tabela tem `tenant_id`.** Single-tenant por decisão; a configuração de
+  canal (WABA, phone number id, token) fica isolada em um único ponto, para que uma
+  futura virada para SaaS seja contida.
+- **Sem ERP, "venda" é a etapa do funil marcada manualmente.** A matrícula é registro
+  de status; qualquer métrica de receita é aproximada e deve ser rotulada assim.
+
+Dados pessoais: nome e telefone do responsável, nome e idade do aluno, e data de
+nascimento apenas quando necessária ao mecanismo de aniversário. Retenção e base legal
+a definir com o cliente — ver `standards/lgpd.md` quando existir.
+
+## Integrações
+
+| Sistema | Direção | Protocolo | Contrato |
+| --- | --- | --- | --- |
+| Meta WhatsApp Cloud API — envio | saída | HTTPS REST | repo de código, `packages/contracts` |
+| Meta WhatsApp Cloud API — eventos | entrada | webhook HTTPS | repo de código, `packages/contracts` |
+| SisDança | nenhuma no v1 | exportação manual | [ADR-013](./adr/013-fronteira-com-sisdanca.md) |
+| Feed de agenda | saída, somente leitura | ICS a partir do v1.1 | [ADR-014](./adr/014-agenda-no-banco.md) |
+
+## Ambientes
+
+| Ambiente | URL | Observações |
+| --- | --- | --- |
+| local | `http://localhost:3000` | número de teste do app Meta |
+| homologação | TBD | número dedicado de homologação |
+
+## Riscos e dívidas conhecidas
+
+| Risco | Impacto | Gatilho de ação |
+| --- | --- | --- |
+| Custo por template de marketing fora da janela de 24h | Fatura cresce com o uso | Medir custo por conversa antes do piloto |
+| Qualidade do número cair por opt-out/denúncia | Canal bloqueado | Pausar templates de marketing; revisar evidência de opt-in |
+| Bot e humano enviarem na mesma conversa | Lead recebe mensagem contraditória | Lock de posse (ADR-005) |
+| Troca de número do contato cria duplicata | Histórico dividido | Merge manual de contato — procedimento a detalhar quando ocorrer pela primeira vez |
+| Provedor de LLM indisponível ou lento | Bot trava no meio da qualificação | Timeout com fallback para pergunta fechada (ADR-009) |
+| Custo de IA somado ao de template | Custo por lead invisível | Medir por conversa, não por mês (ADR-009) |
+| Escalonamentos acima da capacidade da recepção | Fila cresce e SLA de 20 min estoura | Acompanhar taxa de fora do roteiro; revisar FAQ (ADR-011) |

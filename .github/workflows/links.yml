@@ -1,0 +1,39 @@
+name: Links
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Falha em link interno quebrado (arquivo movido/removido).
+      # Link externo instável é reportado, mas não bloqueia o merge.
+      - name: Checar links internos
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline
+            --no-progress
+            --exclude-path products/_template
+            --exclude-path .github
+            "**/*.md"
+          fail: true
+
+      - name: Checar links externos
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --scheme https
+            --scheme http
+            --max-retries 2
+            "**/*.md"
+          fail: false

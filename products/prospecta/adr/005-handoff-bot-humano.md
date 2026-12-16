@@ -1,0 +1,62 @@
+# ADR-005: Handoff bot → humano com posse de conversa
+
+## Status
+
+Proposta
+
+Data: 2026-12-15
+
+## Contexto
+
+O bot qualifica e o humano assume. Isso significa que dois atores podem responder a
+mesma conversa. Sem regra explícita, o resultado conhecido é: o atendente assume, o
+bot não sabe, e o lead recebe o passo 3 da qualificação junto com a resposta humana.
+
+Também há o caso inverso: o lead qualifica de madrugada, ninguém assume, e ele fica
+sem resposta — que é exatamente o problema que o produto existe para resolver.
+
+## Alternativas consideradas
+
+1. **Bot e humano escrevem livremente** — simples, e produz mensagem contraditória.
+2. **Bot sempre responde, humano só observa** — elimina a autonomia do atendente, que
+   é o motivo de existir handoff.
+3. **Estado de conversa com posse única** — um dono por vez, troca explícita.
+
+## Decisão
+
+A `Conversa` tem `estado` e `dono`, e **só o dono atual pode enviar mensagem**:
+
+| Estado | Quem envia | Transição |
+| --- | --- | --- |
+| `bot` | bot | critérios atendidos → `aguardando_humano`; opt-out → `encerrada` |
+| `aguardando_humano` | bot (mensagem de espera, se configurado) | atendente assume → `humano`; SLA estourado → **alerta, sem voltar ao bot** |
+| `humano` | atendente com posse | atendente encerra → `encerrada` |
+| `encerrada` | ninguém, exceto nova campanha | novo lead reabre como `bot` |
+
+Mecânica:
+
+- Assumir é operação atômica com `UPDATE ... WHERE estado = 'aguardando_humano'`,
+  para que dois atendentes não assumam a mesma conversa.
+- A posse tem TTL e precisa de heartbeat da inbox aberta; sem heartbeat, a conversa
+  volta para a fila. Isso evita conversa presa com atendente que foi almoçar.
+- Todo envio grava `autor` (`bot` ou `usuario_id`) na `Mensagem`. Auditoria de quem
+  falou o quê não é opcional em atendimento.
+- O bot nunca envia se `estado = humano`, mesmo que a regra de cadência dispare.
+- Fila de espera visível na inbox, ordenada por tempo de espera, não por chegada.
+
+## Consequências
+
+- Duas máquinas de estado passam a existir: a do funil e a da conversa. Misturá-las
+  em um único campo `status` é a forma mais rápida de criar bug de transição
+  impossível. Ficam separadas.
+- Exige infraestrutura de tempo real para a inbox refletir posse e novas mensagens
+  sem `F5`. A decisão foi **SSE**, não WebSocket, por ser push unidirecional
+  servidor → cliente (ver [ADR-006](./006-frontend-react-spa.md)).
+- SLA estourado **não** devolve a conversa ao bot: ela permanece na fila e gera
+  alerta. Devolver ao bot faria ele responder por cima de um atendente ocupado, que é
+  exatamente o erro que esta ADR existe para evitar.
+- Como a conversa pode ficar parada esperando humano, o alerta precisa de destino
+  (administrativo) e de registro de tempo de espera; sem isso, o SLA de 20 minutos é
+  só uma frase em `negocio/regras.md`.
+- **Gatilho de revisão**: mais de um atendente precisando colaborar na mesma
+  conversa (aí o modelo de posse única precisa de co-dono ou nota interna).
