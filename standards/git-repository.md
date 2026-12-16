@@ -21,9 +21,9 @@ Resumindo o que se pede: **atualiza com rebase, entra com squash**.
 
 | Regra | Valor |
 | --- | --- |
-| Exigir pull request | sim, 1 aprovação |
+| Exigir pull request | sim; **0 aprovações enquanto solo**, 1 quando houver segunda pessoa |
 | Descartar aprovação em novo push | sim |
-| Exigir review de **CODEOWNERS** | sim |
+| Exigir review de **CODEOWNERS** | **não enquanto solo** — ninguém aprova o próprio PR; ligar junto com a segunda pessoa |
 | Exigir resolução de conversa | sim |
 | Exigir histórico linear | sim |
 | Bloquear force push | sim |
@@ -34,6 +34,10 @@ Resumindo o que se pede: **atualiza com rebase, entra com squash**.
 
 Sem bypass de admin, um check quebrado deixa o repositório sem saída de emergência. Com
 bypass, o caminho normal continua sendo PR.
+
+**Aprovação obrigatória em repositório solo não funciona**: o GitHub não permite aprovar o
+próprio PR, então todo merge exigiria bypass — e bypass em todo merge é o mesmo que não ter
+proteção. Por isso: `0` enquanto solo, `1` (com CODEOWNERS) a partir da segunda pessoa.
 
 ## Checks obrigatórios
 
