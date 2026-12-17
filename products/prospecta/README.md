@@ -13,6 +13,7 @@ entrega a conversa para um humano e executa cadência de follow-up.
 - [Processo](./negocio/processo.md) — fluxo, estados, tempos e métricas
 - [Regras](./negocio/regras.md) — políticas que o sistema faz cumprir
 - [Roteiros](./negocio/roteiros.md) — copy das mensagens, com marcadores
+- [Exemplos](./negocio/exemplos.md) — cenários de conversa como critério de aceite
 - [Interface](./interface.md) — telas, operações e recusas visíveis
 - [Arquitetura](./arquitetura.md) — como o sistema funciona
 - [Roadmap](./ROADMAP.md) — cadência de entregas
@@ -95,6 +96,7 @@ filha é o que faz "faltar infraestrutura" no backlog.
 - [Processo](./negocio/processo.md) — fluxo, estados, tempos e métricas
 - [Regras](./negocio/regras.md) — políticas que o sistema faz cumprir
 - [Roteiros](./negocio/roteiros.md) — copy das mensagens, com marcadores
+- [Exemplos](./negocio/exemplos.md) — cenários de conversa como critério de aceite
 
 ## Interface
 
