@@ -157,11 +157,17 @@ definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
 ## Ambientes
 
-| Ambiente | URL | Observações |
+| Ambiente | URL de entrada | Observações |
 | --- | --- | --- |
-| local — API | `http://localhost:8080` | número de teste do app Meta |
-| local — front em dev | `http://localhost:5173` | Vite com proxy para `/api`; em `make build` o front vai embutido |
+| local | `http://localhost:5173` | desenvolvimento: Vite com hot reload e proxy; número de teste do app Meta |
+| local (artefato) | `http://localhost:8080` | `make build` + `make start`: o binário serve front e API juntas |
 | homologação | TBD | número dedicado de homologação |
+
+No local são **duas portas porque são dois processos**: 5173 é o Vite, o endereço que se abre
+no navegador, e 8080 é a API, chamada pelo proxy em `/api` e `/health`. A linha do artefato
+existe para testar o que vai para produção, não para o dia a dia — lá o front vai embutido e
+sobrou uma origem só, sem CORS. É por isso que `ALLOWED_ORIGIN` só é necessário em
+desenvolvimento.
 
 ## Riscos e dívidas conhecidas
 
