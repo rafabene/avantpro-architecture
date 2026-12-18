@@ -5,7 +5,16 @@ mensagem**. Uma vez publicado, um código não é renomeado — nasce outro.
 
 ## Formato
 
-`DOMINIO_MOTIVO`, em maiúsculas, ASCII e português: `TURMA_SEM_VAGA`, `JANELA_FECHADA`.
+`DOMINIO_MOTIVO`, em maiúsculas e ASCII. O idioma segue a regra do
+[glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)):
+
+| Tipo de erro | Idioma | Exemplos |
+| --- | --- | --- |
+| regra de negócio | português | `TURMA_SEM_VAGA`, `JANELA_FECHADA`, `POSSE_DE_OUTRO` |
+| mecanismo | inglês | `UNAUTHENTICATED`, `NOT_FOUND`, `INVALID_SIGNATURE`, `VERSION_CONFLICT` |
+
+O código diz **o que o cliente deve fazer**, não onde o erro nasceu: `TURMA_SEM_VAGA` é
+negócio, `VERSION_CONFLICT` é protocolo.
 
 ## Catálogo
 
@@ -13,11 +22,11 @@ mensagem**. Uma vez publicado, um código não é renomeado — nasce outro.
 
 | Código | HTTP | Retry | Quando |
 | --- | --- | --- | --- |
-| `NAO_AUTENTICADO` | 401 | não | sem sessão ou expirada |
-| `SEM_PERMISSAO` | 403 | não | papel sem a ação |
-| `SENHA_TEMPORARIA_EXPIRADA` | 403 | não | primeiro acesso vencido |
-| `CSRF_INVALIDO` | 403 | não | token de formulário inválido |
-| `MUITAS_TENTATIVAS` | 429 | sim, após espera | limite de login |
+| `UNAUTHENTICATED` | 401 | não | sem sessão ou expirada |
+| `FORBIDDEN` | 403 | não | papel sem a ação |
+| `TEMPORARY_PASSWORD_EXPIRED` | 403 | não | primeiro acesso vencido |
+| `INVALID_CSRF` | 403 | não | token de formulário inválido |
+| `TOO_MANY_ATTEMPTS` | 429 | sim, após espera | limite de login |
 
 ### Conversa e atendimento
 
@@ -44,27 +53,27 @@ mensagem**. Uma vez publicado, um código não é renomeado — nasce outro.
 
 | Código | HTTP | Retry | Quando |
 | --- | --- | --- | --- |
-| `IDEMPOTENCIA_CONFLITO` | 409 | não | mesma chave, corpo diferente |
-| `JOB_JA_EXECUTADO` | 409 | não | follow-up já enviado |
+| `IDEMPOTENCY_CONFLICT` | 409 | não | mesma chave, corpo diferente |
+| `JOB_ALREADY_RUN` | 409 | não | follow-up já enviado |
 | `TETO_DE_TEMPLATE` | 429 | sim, próximo dia | limite diário de template |
 
 ### Integração
 
 | Código | HTTP | Retry | Quando |
 | --- | --- | --- | --- |
-| `CANAL_INDISPONIVEL` | 503 | sim | número desconectado ou bloqueado |
-| `PROVEDOR_INDISPONIVEL` | 503 | sim | timeout/5xx do provedor |
-| `ASSINATURA_INVALIDA` | 401 | não | HMAC do webhook não confere |
-| `MIDIA_INACESSIVEL` | 422 | não | download falhou ou tipo não permitido |
+| `CHANNEL_UNAVAILABLE` | 503 | sim | número desconectado ou bloqueado |
+| `PROVIDER_UNAVAILABLE` | 503 | sim | timeout/5xx do provedor |
+| `INVALID_SIGNATURE` | 401 | não | HMAC do webhook não confere |
+| `MEDIA_UNREACHABLE` | 422 | não | download falhou ou tipo não permitido |
 
 ### Dados e validação
 
 | Código | HTTP | Retry | Quando |
 | --- | --- | --- | --- |
-| `VALIDACAO` | 400 | não | JSON inválido, tipo errado |
-| `CAMPO_OBRIGATORIO` | 422 | não | falta campo exigido pelo domínio |
-| `NAO_ENCONTRADO` | 404 | não | inexistente **ou** invisível ao papel |
-| `CONFLITO_DE_VERSAO` | 409 | não | registro mudou desde a leitura |
+| `VALIDATION_FAILED` | 400 | não | JSON inválido, tipo errado |
+| `REQUIRED_FIELD` | 422 | não | falta campo exigido pelo domínio |
+| `NOT_FOUND` | 404 | não | inexistente **ou** invisível ao papel |
+| `VERSION_CONFLICT` | 409 | não | registro mudou desde a leitura |
 | `QUARTO_PLANO` | 422 | não | máximo de 3 planos |
 
 ## Regras
@@ -78,7 +87,8 @@ mensagem**. Uma vez publicado, um código não é renomeado — nasce outro.
 
 ## Como adicionar
 
-1. Escolher domínio e motivo (`AGENDA_*`, `CONVERSA_*`…).
+1. Escolher domínio e motivo (`AGENDA_*`, `CONVERSA_*`…) e o idioma pela regra do
+   glossário: regra de negócio em português, mecanismo em inglês.
 2. Definir HTTP e se é retryável.
 3. Adicionar a linha aqui.
 4. Criar a constante no código, com o mesmo nome.

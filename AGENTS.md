@@ -30,13 +30,19 @@ Instruções para qualquer pessoa ou agente que edite este repositório.
 
 ## Idioma dos identificadores
 
-- Domínio em **português**: rota, campo, enum, tabela e coluna.
+**Negócio em português, mecanismo em inglês**
+([ADR-021](./products/prospecta/adr/021-idioma-de-identificador.md)).
+
+- O teste é o [glossário](./standards/glossario.md): termo que está lá (ou em `negocio/`)
+  vira identificador em português; o resto é inglês.
 - **ASCII e sem acento** em identificador (`matricula`, `nao_apta`, `responsavel`); acento
   só em texto de tela e prosa.
 - Recurso no **plural** (`/turmas`); campo no singular (`turma_id`).
+- **Identificador meio a meio é bug**: `OrigemCORS` → `CORSOrigin`, `FusoEscola` →
+  `SchoolTimezone`.
 - Empréstimo naturalizado fica (`lead`, `follow-up`, `template`, `status`, `wamid`); termo
   de plataforma de terceiro não se traduz.
-- Consulte [standards/glossario.md](./standards/glossario.md) antes de criar nome novo.
+- Consulte o glossário **antes** de criar nome novo; termo novo entra lá no mesmo PR.
 
 ## Limites
 

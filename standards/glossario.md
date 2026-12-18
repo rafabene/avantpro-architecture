@@ -5,15 +5,42 @@ esta tabela** — o texto de tela e a prosa dos documentos usam a forma acentuad
 
 ## Regra de idioma
 
-- **Domínio em português.** Rota, campo, enum, tabela e coluna.
+**Negócio em português, mecanismo em inglês** ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
+
+O teste é este arquivo: **se o termo está na tabela de vocabulário canônico ou aparece em
+`negocio/`, o identificador é português**. Se não está, é inglês.
+
 - **ASCII, sem acento** em identificador: `matricula`, `nao_apta`, `responsavel`.
 - **Plural** no recurso: `/turmas`; singular no campo: `turma_id`.
+- **Identificador meio a meio é bug**: `FusoEscola` não vira `FusoTimezone`, vira
+  `SchoolTimezone`; `OrigemCORS` vira `CORSOrigin`.
 - **Empréstimo naturalizado fica**: `lead`, `follow-up`, `template`, `status`, `check-in`,
   `wamid`, `bsuid`, `opt-in`. Traduzir piora a leitura de quem trabalha com isso.
 - **Termo de plataforma de terceiro não se traduz** (`/v1/messages` do provedor continua
   igual).
 - **A UI nunca exibe o valor do enum**: exibe o rótulo do dicionário de interface
   (`nao_apta` → "Não apta"; `sem_vaga` → "Sem vaga").
+
+## Vocabulário técnico (inglês)
+
+O outro lado da fronteira. Termo aqui **nunca** entra em identificador de negócio, e é o
+que decide os casos que parecem domínio mas são mecanismo:
+
+| Conceito | Identificador | Não usar |
+| --- | --- | --- |
+| sessão de autenticação | `session`, `/sessions` | `sessao` |
+| usuário do sistema | `user` | `usuario` |
+| provedor do canal | `provider` | `provedor` |
+| segredo e token do canal | `WebhookSecret`, `ChannelToken` | `segredo`, `token_canal` |
+| fuso horário | `SchoolTimezone` | `fuso`, `timezone_escola` |
+| origem liberada no CORS | `CORSOrigin` | `origem` |
+| paginação | `page`, `per_page`, `total` | `pagina`, `por_pagina` |
+| erro RFC 9457 | `type`, `title`, `status`, `code`, `detail`, `instance` | — |
+| auditoria e log | `audit_log`, `request_id` | `auditoria`, `id_requisicao` |
+| marcação de tempo | `created_at`, `updated_at`, `deleted_at` | `criado_em`, `atualizado_em` |
+| worker e lote | `WorkerEnabled`, `WorkerBatch` | `worker_ligado`, `lote` |
+| IA como apoio | `LLMAPIKey`, `LLMModel` | `chave_ia`, `modelo_ia` |
+| métrica técnica | `http_requests_total`, `circuit_open` | `requisicoes_total` |
 
 ## Vocabulário canônico
 
@@ -51,11 +78,12 @@ esta tabela** — o texto de tela e a prosa dos documentos usam a forma acentuad
 
 ## Onde a regra se aplica
 
-| Camada | Exemplo |
-| --- | --- |
-| Rota | `/api/v1/turmas`, `/conversas/{id}/assumir` |
-| Campo JSON | `nome_aluno`, `data_nascimento`, `turma_id` |
-| Enum | `aula_agendada`, `nao_apta`, `sem_vaga` |
-| Código de erro | `TURMA_SEM_VAGA`, `JANELA_FECHADA` |
-| Tabela/coluna | `aluno`, `turma_id`, `criado_em` |
-| Texto de tela | "Não apta", "Sem vaga", "Aula experimental" (com acento) |
+| Camada | Negócio (português) | Mecanismo (inglês) |
+| --- | --- | --- |
+| Rota | `/api/v1/turmas`, `/conversas/{id}/assumir` | `/api/v1/sessions`, `/health/ready` |
+| Campo JSON | `nome_aluno`, `data_nascimento`, `turma_id` | `page`, `per_page`, `type`, `detail` |
+| Enum | `aula_agendada`, `nao_apta`, `sem_vaga` | `ok`, `falha` (relatório de prontidão) |
+| Código de erro | `TURMA_SEM_VAGA`, `JANELA_FECHADA` | `UNAUTHENTICATED`, `INVALID_SIGNATURE` |
+| Tabela/coluna | `aluno`, `turma_id`, `valor_centavos` | `session`, `audit_log`, `created_at` |
+| Métrica | `fila_pendentes`, `conversas_aguardando` | `http_requests_total`, `circuit_open` |
+| Texto de tela | "Não apta", "Sem vaga", "Aula experimental" (com acento) | — |

@@ -3,8 +3,10 @@
 ## Versionamento e URL
 
 - Prefixo `/api/v1`; mudança que quebra compatibilidade abre `/api/v2`.
-- Recursos no **plural**, em **português**, **ASCII e sem acento**: `/contatos`,
+- Recursos de negócio no **plural**, em **português**, **ASCII e sem acento**: `/contatos`,
   `/conversas`, `/leads`, `/turmas`, `/agendamentos`, `/planos`, `/interesses`.
+- Recurso de **mecanismo** fica em inglês: `/sessions`, `/health/ready`. A fronteira é o
+  [glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
 - **Empréstimo naturalizado fica**: `/follow-ups`, não `/seguimentos`. Vale para `lead`,
   `template`, `status`, `check-in`, `wamid`.
 - Compostos com hífen: `/aulas-experimentais`, `/cards-de-planos`.
@@ -17,11 +19,12 @@
 
 | Item | Regra |
 | --- | --- |
-| Campos | `snake_case`, português, ASCII sem acento (`nome_aluno`, `data_nascimento`) |
+| Campos de negócio | `snake_case`, português, ASCII sem acento (`nome_aluno`, `data_nascimento`, `dono_id`) |
+| Campos de mecanismo | `snake_case`, inglês (`page`, `per_page`, `total`, `created_at`) |
 | IDs | UUID (v7 quando gerado por nós) |
 | Datas | RFC 3339 com offset explícito |
 | Dinheiro | inteiro em centavos |
-| Enums | `snake_case`, português, ASCII, valores fechados e documentados (`aula_agendada`, `nao_apta`) |
+| Enums de negócio | `snake_case`, português, ASCII, valores fechados e documentados (`aula_agendada`, `nao_apta`) |
 
 ## Envelope
 
