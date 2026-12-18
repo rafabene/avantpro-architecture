@@ -14,6 +14,9 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | --- | --- | --- | --- |
 | `help` | lista de alvos; é o alvo default | — | — |
 | `setup` | dependências instaladas, `.env` criado, hooks instalados | rede | — |
+| `dev` | banco, API e front de pé em modo desenvolvimento | Docker | não |
+| `build` | binário único com o front embutido | Go e Node | sim, compila |
+| `start` | binário de `build` rodando | `.env` | não |
 | `generate` | código gerado a partir do contrato | rede | sim |
 | `generate-check` | falha se o gerado divergir do contrato | rede | sim |
 | `format` | escreve formatação e corrige lint | — | não |
@@ -59,6 +62,9 @@ nome de comando.
    entende o que a CI faz.
 10. **Alvo chama alvo** quando o encadeamento é semântico (`test-integration` pode depor
     sobre `db-up`), mas `make` não vira orquestrador de deploy.
+11. **Alvo de longa duração não deixa filho órfão.** `dev` sobe processos e precisa
+    derrubá-los no `Ctrl-C` (trap em `INT`/`TERM`); sem isso a porta fica ocupada e o
+    próximo `make dev` falha com erro que não aponta para a causa.
 
 ## `setup`
 
@@ -145,3 +151,5 @@ dívida registrada no board:
 | `migrate-up` aponta para `cmd/migrate`, que não existe | alvo documentado que falha |
 | `generate-check` inexistente | a checagem de deriva vive no YAML da CI |
 | `lint` do front roda comando diferente do hook | hook verde, CI vermelha |
+| `dev` inexistente; `run` e `web` em dois terminais | banco esquecido, porta ocupada |
+| `build` e `start` inexistentes | front embutido só existe no papel (ADR-020) |

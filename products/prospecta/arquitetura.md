@@ -27,6 +27,11 @@ O `apps/api` (Go) é o único componente que fala com a Meta. Nenhum outro proce
 o token do canal, o que mantém a política de envio (janela de 24h, template, opt-in)
 em um só lugar. A inbox recebe atualizações por **SSE**; envio é `POST`.
 
+Em produção, o binário da API também serve o front: o `dist` do `apps/web` é embutido com
+`go:embed`, numa origem só, sem CORS e sem proxy
+([ADR-020](./adr/020-front-embutido-no-binario.md)). Em desenvolvimento o Vite roda
+separado, com proxy para `/api`.
+
 ## Provedor de WhatsApp
 
 O acesso à Meta passa por uma **porta** (`internal/whatsapp/port.go`), com duas
@@ -152,10 +157,17 @@ definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
 ## Ambientes
 
-| Ambiente | URL | Observações |
+| Ambiente | URL de entrada | Observações |
 | --- | --- | --- |
-| local | `http://localhost:3000` | número de teste do app Meta |
+| local | `http://localhost:5173` | desenvolvimento: Vite com hot reload e proxy; número de teste do app Meta |
+| local (artefato) | `http://localhost:8080` | `make build` + `make start`: o binário serve front e API juntas |
 | homologação | TBD | número dedicado de homologação |
+
+No local são **duas portas porque são dois processos**: 5173 é o Vite, o endereço que se abre
+no navegador, e 8080 é a API, chamada pelo proxy em `/api` e `/health`. A linha do artefato
+existe para testar o que vai para produção, não para o dia a dia — lá o front vai embutido e
+sobrou uma origem só, sem CORS. É por isso que `ALLOWED_ORIGIN` só é necessário em
+desenvolvimento.
 
 ## Riscos e dívidas conhecidas
 
