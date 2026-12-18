@@ -109,7 +109,10 @@
 
 - **Visualizador não vai para produção**: schema exposto é mapa para quem procura rota
   esquecida. Em `production` a rota responde 404, não "desligada com mensagem".
-- **Sem CDN**: o visualizador é vendorizado com versão fixa no repositório, porque rede sem
-  saída para internet é justamente onde a documentação faz falta. Atualizar é PR.
+- **Tecnologia**: Swagger UI (`swagger-ui-dist`), vendorizado no repositório de código; a
+  versão vive em `docs.VersaoSwagger`, nunca em documento.
+- **Sem CDN**: vendorizado com versão fixa, porque rede sem saída para internet é justamente
+  onde a documentação faz falta. Atualizar é PR; o `LICENSE` (Apache 2.0) fica junto dos
+  arquivos.
 - **Rota de docs dentro de `/api`**: fora desse prefixo ela cai no fallback da SPA e o
   sintoma é página em branco, não 404.
