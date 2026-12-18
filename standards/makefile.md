@@ -147,18 +147,7 @@ Requisitos: Go 1.27, Node 22, Docker (testes de integração e banco)
 
 Makefile que começa a virar painel de operação é sinal de que faltou um runbook.
 
-## Estado atual no `avantpro-prospecta`
+## Conformidade
 
-O padrão é normativo; o repositório de código ainda diverge nestes pontos, e cada um é
-dívida registrada no board:
-
-| Desvio | Efeito |
-| --- | --- |
-| `oapi-codegen@latest` e `openapi-typescript` sem versão | gerado muda sem commit |
-| `setup` inexistente | instalar hooks depende de ler o README |
-| `format` inexistente | hook roda `gofmt` por conta própria e diverge do `lint` |
-| `migrate-up` aponta para `cmd/migrate`, que não existe | alvo documentado que falha |
-| `generate-check` inexistente | a checagem de deriva vive no YAML da CI |
-| `lint` do front roda comando diferente do hook | hook verde, CI vermelha |
-| `dev` inexistente; `run` e `web` em dois terminais | banco esquecido, porta ocupada |
-| `build` e `start` inexistentes | front embutido só existe no papel (ADR-020) |
+Divergência entre este padrão e o repositório de código é bug em um dos dois, e vive no
+board — não aqui. Tabela de dívida dentro do padrão envelhece, mente e ninguém atualiza.
