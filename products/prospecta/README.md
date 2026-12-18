@@ -127,6 +127,7 @@ filha é o que faz "faltar infraestrutura" no backlog.
 | [019](./adr/019-lgpd-retencao-e-eliminacao.md) | Dados pessoais, retenção e eliminação (LGPD) | Proposta |
 | [020](./adr/020-front-embutido-no-binario.md) | Front embutido no binário Go | Proposta |
 | [021](./adr/021-idioma-de-identificador.md) | Idioma do identificador: negócio em PT, mecanismo em EN | Proposta |
+| [022](./adr/022-default-de-configuracao.md) | Default de configuração no `.env.example`, sem fallback no código | Proposta |
 
 ## Operação
 

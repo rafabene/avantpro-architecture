@@ -17,6 +17,8 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `dev` | banco, API e front de pé em modo desenvolvimento | Docker | não |
 | `build` | binário único com o front embutido | Go e Node | sim, compila |
 | `start` | binário de `build` rodando | `.env` | não |
+| `config-check` | ambiente atual é válido; falha com todos os erros juntos | `.env` ou ambiente | sim |
+| `config-help` | contrato de cada variável: aceita, default de dev e valor em uso | — | não |
 | `generate` | código gerado a partir do contrato | rede | sim |
 | `generate-check` | falha se o gerado divergir do contrato | rede | sim |
 | `format` | escreve formatação e corrige lint | — | não |
@@ -71,6 +73,14 @@ mecanismo.
 11. **Alvo de longa duração não deixa filho órfão.** `dev` sobe processos e precisa
     derrubá-los no `Ctrl-C` (trap em `INT`/`TERM`); sem isso a porta fica ocupada e o
     próximo `make dev` falha com erro que não aponta para a causa.
+12. **Verificação falha, diagnóstico relata.** Alvo com sufixo `-check` (`config-check`,
+    `generate-check`) verifica e retorna código de erro: é o que a CI usa. Alvo `-help`
+    (`config-help`) imprime e retorna `0` **mesmo com ambiente inválido** — ele existe para
+    explicar o erro, não para repeti-lo.
+13. **Alvo de verificação novo entra em job existente.** Criar job é criar check
+    obrigatório: o nome do job vira contexto de proteção, e renomear depois quebra o merge
+    até alguém ajustar o ruleset ([git-repository](./git-repository.md)). `config-check`
+    roda no job que já valida a API.
 
 ## `setup`
 
@@ -79,7 +89,11 @@ Um alvo que deixa a máquina pronta, idempotente, sem surpresa:
 1. baixa dependências (`go mod download`, `npm ci`);
 2. copia `.env.example` para `.env` **só se `.env` não existir** — nunca sobrescreve;
 3. roda `lefthook install`;
-4. imprime o próximo passo (`make db-up`, `make run`).
+4. roda `config-check` para provar que a configuração copiada é válida;
+5. imprime o próximo passo (`make db-up`, `make run`).
+
+O passo 4 é o que transforma "copiei o exemplo" em "a cópia funciona". Sem ele, o erro
+aparece no primeiro `make dev`, longe da causa.
 
 `setup` **instala** hooks, não os executa: execução é do Git, no `pre-commit`, e as regras
 de hook estão em [git-workflow](./git-workflow.md). `setup` também não configura conta,
@@ -125,6 +139,10 @@ Níveis e o que cada um cobre estão em [testing](./testing.md).
 
 O `help` é documentação executável. Além dos alvos, imprime os pré-requisitos da máquina
 (versão de Go e Node, Docker, `gitleaks`) para que o primeiro erro seja legível.
+
+`help` indexa **alvos**; `config-help` descreve **configuração** (o que cada variável aceita
+e o valor em uso). São perguntas diferentes, e misturar as duas num alvo só faz o `help`
+virar despejo.
 
 ```console
 $ make
