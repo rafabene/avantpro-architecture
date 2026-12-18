@@ -10,7 +10,16 @@ Complementa [logging](./logging.md): aqui ficam métricas, saúde e alerta.
 | `/health/ready` | pode receber tráfego | banco, fila e presença de credencial |
 
 `ready` devolve só `ok`/`falha` por dependência — nunca versão de banco, host ou erro
-interno.
+interno:
+
+```json
+{"status": "ok", "dependencias": {"banco": "ok", "credencial": "ok"}}
+```
+
+`200` quando todas as dependências estão `ok`, `503` quando qualquer uma está `falha`.
+Dependência nova entra no objeto sem mudar o formato; dependência que ainda não existe no
+runtime **não** entra — check que responde `ok` sempre é mentira e esconde a falha que
+deveria pegar.
 
 ## Métricas mínimas
 
