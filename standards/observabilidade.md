@@ -6,7 +6,7 @@ Complementa [logging](./logging.md): aqui ficam métricas, saúde e alerta.
 
 | Rota | Responde | Conteúdo |
 | --- | --- | --- |
-| `/health/live` | o processo está vivo | `200` e nada mais |
+| `/health/live` | o processo está vivo | `200` com `{"status":"ok"}` |
 | `/health/ready` | pode receber tráfego | banco, fila e presença de credencial |
 
 `ready` devolve só `ok`/`falha` por dependência — nunca versão de banco, host ou erro
@@ -20,6 +20,10 @@ interno:
 Dependência nova entra no objeto sem mudar o formato; dependência que ainda não existe no
 runtime **não** entra — check que responde `ok` sempre é mentira e esconde a falha que
 deveria pegar.
+
+`live` responde **só** `status`, e essa restrição é regra: nada de dependência, versão,
+uptime ou commit. Campo novo ali vira contrato e, pior, motivo para o orquestrador
+reiniciar um processo saudável — liveness que depende de algo não é liveness.
 
 ## Métricas mínimas
 
