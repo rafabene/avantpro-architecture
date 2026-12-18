@@ -41,9 +41,10 @@ manter o sinal por área: o agregado (`lint`, `test`) continua existindo e não 
 Alvo de migração (`migrate-up`, `migrate-down`) só existe a partir da primeira migração;
 antes disso, a ausência é esperada e não é dívida.
 
-Alvos usam o vocabulário do Make (`test`, `lint`, `run`), não tradução: o padrão de
-identificadores em português vale para domínio — rota, campo, enum, tabela —, não para
-nome de comando.
+Alvos usam o vocabulário do Make (`test`, `lint`, `run`), não tradução: identificador de
+negócio fica em português, mecanismo fica em inglês
+([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)), e comando é
+mecanismo.
 
 ## Regras
 

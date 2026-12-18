@@ -29,12 +29,13 @@ deveria pegar.
 | Envio | `mensagens_enviadas_total{categoria}`, `mensagens_falhas_total{motivo}` | custo e saúde do canal |
 | Webhook | `webhooks_recebidos_total`, `webhooks_duplicados_total`, `webhook_atraso_segundos` | ingestão saudável |
 | Atendimento | `conversas_aguardando`, `espera_p95_segundos` | SLA real, não prometido |
-| Canal | `numero_desconectado_total`, `circuit_aberto` | canal caiu |
+| Canal | `numero_desconectado_total`, `circuit_open` | canal caiu |
 | Custo | `templates_enviados_total{categoria}` | fatura previsível |
 | Negócio | `agendamentos_total`, `comparecimentos_total`, `matriculas_total` | funil |
 
-Nome de métrica segue o [glossário](./glossario.md): português, ASCII, `_total` no
-acumulador. Rótulo nunca tem PII — id de conversa em métrica é proibido (alta cardinalidade
+Nome de métrica segue o [glossário](./glossario.md): métrica de negócio em português
+(`fila_pendentes`, `conversas_aguardando`), métrica técnica em inglês
+(`http_requests_total`, `circuit_open`), `_total` no acumulador. Rótulo nunca tem PII — id de conversa em métrica é proibido (alta cardinalidade
 e dado pessoal).
 
 ## Alertas (com limiar e dono)
@@ -43,7 +44,7 @@ e dado pessoal).
 | --- | --- | --- |
 | Dead letter | `> 0` por 5 min | dev |
 | Fila parada | mais antigo `> 10 min` | dev |
-| Webhook pausado | `circuit_aberto = 1` | dev |
+| Webhook pausado | `circuit_open = 1` | dev |
 | Número desconectado | evento recebido | dev + escola |
 | Falha de envio | `> 5%` em 15 min | dev |
 | Espera no atendimento | `p95 > 20 min` em horário comercial | escola |

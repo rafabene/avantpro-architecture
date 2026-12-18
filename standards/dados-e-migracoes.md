@@ -2,10 +2,13 @@
 
 ## Nomes
 
-- Tabela no **singular**, português, ASCII: `contato`, `aluno`, `turma`, `agendamento`,
-  `plano`, `interesse`, `conversa`, `mensagem`, `lead`, `follow_up`, `usuario`, `sessao`,
-  `auditoria`.
-- Coluna em `snake_case`: `turma_id`, `criado_em`, `valor_centavos`.
+- Tabela de negócio no **singular**, português, ASCII: `contato`, `aluno`, `turma`,
+  `agendamento`, `plano`, `interesse`, `conversa`, `mensagem`, `lead`, `follow_up`.
+- Tabela de mecanismo em inglês: `user`, `session`, `audit_log`, `migration`. A fronteira é
+  o [glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
+- Coluna de negócio em `snake_case`, português: `turma_id`, `valor_centavos`,
+  `data_nascimento`.
+- Coluna técnica em inglês: `created_at`, `updated_at`, `deleted_at`, `request_id`.
 - FK sempre `<tabela>_id`; índice `idx_<tabela>_<coluna>`; unique
   `uniq_<tabela>_<coluna>`.
 
