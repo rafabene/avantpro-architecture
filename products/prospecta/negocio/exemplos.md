@@ -27,14 +27,11 @@ o sistema faz, e vira teste de integração do worker e do classificador.
 | quarta 12h01 | "Ficou alguma dúvida?" | retomada, serviço |
 | quinta 09h20 | ela escreve: "achei caro pra gente agora" | classificador grava `preco` |
 | quinta 09h20 | "Se o investimento for o ponto agora, me conta o que caberia…" | responde na hora, serviço |
+| sábado 16h01 | toque de valor | `t0 + 4d`, marketing — **não** é cancelado pela resposta |
 | terça seguinte | convite final | `t0 + 7d`, marketing |
 
-**Resultado:** uma mensagem paga em vez de duas. **Testa:** dedupe por objeção, cancelamento
-da etapa seguinte e reancoragem do 7º dia.
-
-> **Ponto aberto:** pela regra atual, a resposta no dia 2 cancela a etapa **seguinte** — que
-> aqui é o toque de valor do 4º dia. Ou seja, quem responde recebe menos cadência que quem
-> fica em silêncio. A decisão pendente é se o toque de valor sobrevive à resposta.
+**Resultado:** 2 templates pagos. **Testa:** dedupe por objeção, cancelamento de etapa
+reativa (retomada de 20h) e permanência das etapas proativas (4d e 7d).
 
 ## 3. Volta no quarto dia e insiste no desconto
 
@@ -86,3 +83,6 @@ aviso de horário (ADR-010).
 - O que é verificável hoje é a orquestração (quem envia o quê, quando, com que categoria);
   o texto exato sai de `roteiros.md` e não deve ser duplicado no teste.
 - Divergência entre este arquivo e teste é bug em um dos dois — nunca "ajuste o teste".
+- **Reativa x proativa**: resposta do lead cancela etapa reativa (retomada de 20h, reenvio de
+  objeção) e **preserva** as proativas (toque de valor em 4d, convite em 7d). Sem isso, quem
+  responde recebe menos cadência que quem silencia.
