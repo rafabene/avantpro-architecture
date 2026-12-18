@@ -195,9 +195,10 @@ Regras:
    vozes.
 4. O campo `objection` guarda a **mais recente**; o histórico fica em auditoria, para a
    métrica não se perder quando ela muda de ideia.
-5. **Resposta do lead cancela só a etapa seguinte.** O 7º dia permanece e é reancorado:
-   sai no maior entre `t0 + 7d` e 3 dias após a última interação. Matrícula, opt-out ou
-   pedido de humano cancelam a cadência inteira.
+5. **Resposta do lead cancela só etapa reativa.** A retomada de 20h e o reenvio de objeção
+   caem; o **toque de valor (4d)** e o **convite final (7d)** permanecem, com o 7º dia
+   reancorado no maior entre `t0 + 7d` e 3 dias após a última interação. Matrícula, opt-out
+   ou pedido de humano cancelam a cadência inteira.
 6. O envio de 20h conta da **última mensagem do lead**, não do `t0`: é a janela que
    manda. Sem janela aberta, a retomada não sai e o 7º dia cobre.
 7. **A categoria é do envio, não do texto**: dentro da janela é serviço; fora dela,

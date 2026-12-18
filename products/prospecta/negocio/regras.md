@@ -333,9 +333,9 @@ Duas regras de encerramento:
    valor fechado e condições só pelo card do atendente.
 7. Se o lead insistir em desconto, o bot **não negocia**: escala. Condição especial é
    decisão da escola.
-8. **Resposta cancelar só a etapa seguinte**, não a cadência: o 7º dia sobrevive e é
-   reancorado em 3 dias após a última interação. Matrícula, opt-out e pedido de humano
-   cancelam tudo.
+8. **Resposta cancela só etapa reativa** (retomada de 20h, reenvio de objeção). O toque
+   de valor (4d) e o convite final (7d) sobrevivem, com o 7º dia reancorado em 3 dias após
+   a última interação. Matrícula, opt-out e pedido de humano cancelam tudo.
 9. **A categoria depende do envio**: dentro da janela de 24h é serviço; fora dela,
    marketing com template aprovado.
 

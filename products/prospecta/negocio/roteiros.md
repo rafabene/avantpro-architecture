@@ -421,9 +421,10 @@ da escola, não só do problema do lead — sem ela, a cadência vira cobrança.
    nova objeção é enviado — o da anterior não se repete.
 5. **Se ela insistir na mesma objeção**, ou pedir desconto, o bot **escala**: repetir não
    convence, e quem tem margem para negociar é a escola.
-6. **Resposta do lead cancela apenas a etapa seguinte**, não a cadência. O 7º dia
-   permanece e é reancorado: sai no maior entre `t0 + 7d` e **3 dias após a última
-   interação**. Matrícula, opt-out ou pedido de humano cancelam a cadência inteira.
+6. **Resposta do lead cancela só etapa reativa**: retomada de 20h e reenvio de objeção.
+   O toque de valor (4d) e o convite final (7d) permanecem, com o 7º dia reancorado no
+   maior entre `t0 + 7d` e **3 dias após a última interação**. Matrícula, opt-out ou pedido
+   de humano cancelam a cadência inteira.
 7. Nenhuma mensagem desta cadência oferece segunda aula experimental gratuita nem
    promete vaga reservada — o sistema não cumpre nenhuma das duas.
 8. **O bot nunca cita valor**, nem depois da aula. Faixa de preço na qualificação;
