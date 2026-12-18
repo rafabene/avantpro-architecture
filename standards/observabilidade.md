@@ -13,10 +13,10 @@ Complementa [logging](./logging.md): aqui ficam métricas, saúde e alerta.
 interno:
 
 ```json
-{"status": "ok", "dependencias": {"banco": "ok", "credencial": "ok"}}
+{"status": "ok", "dependencies": {"database": "ok", "credential": "ok"}}
 ```
 
-`200` quando todas as dependências estão `ok`, `503` quando qualquer uma está `falha`.
+`200` quando todas as dependências estão `ok`, `503` quando qualquer uma está `fail`.
 Dependência nova entra no objeto sem mudar o formato; dependência que ainda não existe no
 runtime **não** entra — check que responde `ok` sempre é mentira e esconde a falha que
 deveria pegar.
