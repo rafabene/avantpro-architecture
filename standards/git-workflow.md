@@ -81,8 +81,9 @@ Regras:
    reordenar com efeito colateral ou aplicar migração não são.
 4. **`--no-verify` é permitido**, mas o PR continua obrigado a passar na CI, e o commit
    feito com bypass é revisado antes do push.
-5. **`lefthook install`** é passo documentado no README do repositório de código: sem ele,
-   cada dev tem um conjunto diferente de hooks.
+5. **`lefthook install`** é passo de setup do repositório de código, exposto como
+   `make setup` ([makefile](./makefile.md)): sem ele, cada dev tem um conjunto diferente de
+   hooks.
 
 ## Assinatura
 

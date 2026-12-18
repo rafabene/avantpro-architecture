@@ -1,0 +1,147 @@
+# Padrão de Makefile do monorepo
+
+O Makefile é a **interface de execução** do repositório de código: o que a pessoa digita e
+o que a CI executa são o mesmo comando. Sem isso, o comando documentado e o comando da CI
+divergem em silêncio — foi assim que `pnpm test:e2e` sobreviveu num repositório que usa npm.
+
+Regra que sustenta o resto: **a CI chama alvo do Makefile, nunca comando cru.**
+
+## Contrato de alvos
+
+Nomes estáveis, porque documentação e pipeline passam a depender deles.
+
+| Alvo | Garante | Requer | Usado pela CI |
+| --- | --- | --- | --- |
+| `help` | lista de alvos; é o alvo default | — | — |
+| `setup` | dependências instaladas, `.env` criado, hooks instalados | rede | — |
+| `generate` | código gerado a partir do contrato | rede | sim |
+| `generate-check` | falha se o gerado divergir do contrato | rede | sim |
+| `format` | escreve formatação e corrige lint | — | não |
+| `lint` | verifica estilo, tipos e análise estática, sem escrever | — | sim |
+| `test` | teste unitário de todos os apps | — | sim |
+| `test-integration` | banco, fila e migração reais | Docker | sim |
+| `e2e` | jornada no navegador | stack de pé | sim, em PR de fluxo crítico |
+| `run` | processo de desenvolvimento da API | `.env` | não |
+| `web` | processo de desenvolvimento do front | — | não |
+| `db-up` | Postgres local pronto para uso | Docker | como serviço do job |
+| `db-down` | Postgres local derrubado | Docker | — |
+| `db-reset` | banco local recriado do zero | Docker | — |
+| `migrate-up` | schema aplicado | banco | — |
+| `migrate-down` | última migração revertida | banco | — |
+| `clean` | artefato gerado e baixado removido | — | — |
+
+Alvo fora dessa lista é permitido; alvo dessa lista que não existe é dívida, e alvo que
+existe e não faz o que a tabela promete é bug.
+
+Alvos usam o vocabulário do Make (`test`, `lint`, `run`), não tradução: o padrão de
+identificadores em português vale para domínio — rota, campo, enum, tabela —, não para
+nome de comando.
+
+## Regras
+
+1. **`make` sem argumento roda `help`.** `.DEFAULT_GOAL := help` e uma descrição `##` por
+   alvo; o `help` é a lista autoritativa. Alvo novo entra com descrição no mesmo commit.
+2. **Todo alvo é não interativo.** Nunca espera `y/n`, nunca abre editor, nunca pede dado.
+   O que precisa de decisão humana é outro alvo, com nome explícito.
+3. **Exit code propaga.** Nada de `|| true`, nada de `;` engolindo falha. Cada linha de
+   receita é um shell separado: encadeie com `&&` ou use `.ONESHELL`.
+4. **Sem instalação global e sem `sudo`.** Ferramenta vem de `go run tool@versao` ou
+   `npx tool@versao`; a máquina de quem clona não é alterada.
+5. **Versão de ferramenta pinada.** `@latest` é proibido: transforma o build em algo não
+   reproduzível e deixa a CI vermelha sem commit nenhum. Versão mora no `Makefile` ou em
+   `tools/`, e é atualizada por PR.
+6. **Pré-requisito declarado.** Alvo que precisa de Docker, `gitleaks` ou `.env` falha com
+   mensagem dizendo o que falta, não com erro de conexão três camadas abaixo.
+7. **Alvo destrutivo avisa o que apaga.** `db-reset` e `clean` dizem o escopo na descrição
+   do `help`; alvo destrutivo nunca aceita host remoto por variável.
+8. **Nenhum segredo no Makefile.** Configuração vem do ambiente e do `.env`, que é local.
+9. **Receita é curta e legível.** Uma linha por app, sem laço esperto: quem lê o `Makefile`
+   entende o que a CI faz.
+10. **Alvo chama alvo** quando o encadeamento é semântico (`test-integration` pode depor
+    sobre `db-up`), mas `make` não vira orquestrador de deploy.
+
+## `setup`
+
+Um alvo que deixa a máquina pronta, idempotente, sem surpresa:
+
+1. baixa dependências (`go mod download`, `npm ci`);
+2. copia `.env.example` para `.env` **só se `.env` não existir** — nunca sobrescreve;
+3. roda `lefthook install`;
+4. imprime o próximo passo (`make db-up`, `make run`).
+
+`setup` **instala** hooks, não os executa: execução é do Git, no `pre-commit`, e as regras
+de hook estão em [git-workflow](./git-workflow.md). `setup` também não configura conta,
+chave ou credencial — isso não é papel do repositório.
+
+## `format` e `lint`
+
+São dois alvos porque têm contratos opostos:
+
+| | `format` | `lint` |
+| --- | --- | --- |
+| Efeito | escreve no arquivo | só lê |
+| Quem chama | hook de `pre-commit` | CI |
+| Pode falhar? | por erro de ferramenta | por violação de regra |
+
+`lint` que reescreve arquivo esconde violação e faz a CI passar num diff que ninguém viu.
+Hook que só verifica obriga a pessoa a rodar dois comandos para commitar.
+
+## Testes
+
+- `test` roda o unitário de **todos** os apps, sem Docker, sem rede e sem serviço externo;
+  se passa só na máquina de quem escreveu, não é unitário. Meta: menos de 60 s.
+- `test-integration` exige Docker e pode ser lento; nunca entra em `pre-push`.
+- `e2e` exige a stack de pé e é o mais frágil dos três; roda em PR que toca fluxo crítico.
+- App sem teste não ganha alvo próprio: o alvo é do monorepo e falha se um app ficar sem
+  cobertura de unitário.
+
+Níveis e o que cada um cobre estão em [testing](./testing.md).
+
+## Geração e contrato
+
+- `generate` é **determinístico e idempotente**: rodar duas vezes sem mudar o contrato
+  produz o mesmo byte, e o resultado é commitado junto com a mudança do contrato.
+- `generate-check` roda `generate` e falha se sobrar diff. A CI usa esse alvo em vez de
+  escrever `git diff --exit-code` no YAML: a regra fica num lugar, testável localmente.
+- Código gerado nunca é editado à mão, e o cabeçalho do arquivo diz de onde ele vem.
+
+## `help`
+
+O `help` é documentação executável. Além dos alvos, imprime os pré-requisitos da máquina
+(versão de Go e Node, Docker, `gitleaks`) para que o primeiro erro seja legível.
+
+```console
+$ make
+Alvos:
+  help               Lista os alvos
+  setup              Instala dependências, cria .env e instala os hooks
+  ...
+Requisitos: Go 1.27, Node 22, Docker (testes de integração e banco)
+```
+
+## O que não entra no Makefile
+
+| Não entra | Onde fica |
+| --- | --- |
+| Executar hook | Git, via `lefthook` — ver [git-workflow](./git-workflow.md) |
+| `git push`, `git tag`, abrir PR | pessoa ou agente, com `git`/`gh` |
+| Deploy e operação de produção | runbook do produto |
+| Release, versão e changelog | `release-it`, a partir dos títulos de PR |
+| Segredo, token, conta | ambiente da pessoa, nunca o repositório |
+| Comando destrutivo em alvo remoto | proibido |
+
+Makefile que começa a virar painel de operação é sinal de que faltou um runbook.
+
+## Estado atual no `avantpro-prospecta`
+
+O padrão é normativo; o repositório de código ainda diverge nestes pontos, e cada um é
+dívida registrada no board:
+
+| Desvio | Efeito |
+| --- | --- |
+| `oapi-codegen@latest` e `openapi-typescript` sem versão | gerado muda sem commit |
+| `setup` inexistente | instalar hooks depende de ler o README |
+| `format` inexistente | hook roda `gofmt` por conta própria e diverge do `lint` |
+| `migrate-up` aponta para `cmd/migrate`, que não existe | alvo documentado que falha |
+| `generate-check` inexistente | a checagem de deriva vive no YAML da CI |
+| `lint` do front roda comando diferente do hook | hook verde, CI vermelha |
