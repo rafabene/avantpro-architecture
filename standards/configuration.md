@@ -6,10 +6,54 @@ Seguindo [12-factor](https://12factor.net/config):
 
 1. variável de ambiente do sistema (produção e homologação);
 2. `.env` **apenas em desenvolvimento**, carregado por biblioteca;
-3. padrão no código, só para valores não sensíveis.
+3. **o default de desenvolvimento vive no `.env.example`**, não no código
+   ([ADR-022](../products/prospecta/adr/022-default-de-configuracao.md)).
 
-`.env` nunca é commitado; `.env.example` **é** commitado, com todas as variáveis e valores
-inócuos (ADR-019, [segurança](./seguranca.md)).
+`.env` nunca é commitado; `.env.example` **é** commitado, completo e válido (ADR-019,
+[segurança](./seguranca.md)).
+
+## Sem default no código
+
+Não existe fallback: variável ausente é erro de subida. O motivo não é purismo — é que
+default silencioso não gera erro, gera diagnóstico errado. Um processo que sobe como
+`development` em produção loga texto em vez de JSON, libera CORS de `localhost` e liga o
+worker de follow-up sem ninguém ter decidido nada.
+
+```go
+// proibido
+cfg.Port = get("PORT", "8080")
+
+// correto
+cfg.Port, err = required("PORT")
+```
+
+## `.env.example` como contrato
+
+Arquivo commitado, que responde "o que o produto precisa para subir":
+
+- **todas** as variáveis, inclusive as que ainda não têm uso no v1;
+- **valor válido** em cada uma: o que está ali é o default de desenvolvimento;
+- comentário curto por grupo, dizendo o efeito, não o formato;
+- segredo **sem valor** (`WA_TOKEN=`), com o recurso que o exige desligado;
+- nenhuma linha comentada sem motivo: `#` significa "desligado de propósito", não "exemplo".
+
+```dotenv
+# Base
+ENVIRONMENT=development
+PORT=8080
+LOG_LEVEL=debug
+SCHOOL_TIMEZONE=America/Sao_Paulo
+
+# Canal: desligado por padrão; ao definir WA_PROVIDER, WA_TOKEN e
+# WA_HMAC_SECRET passam a ser obrigatórios.
+WA_PROVIDER=
+WA_TOKEN=
+WA_HMAC_SECRET=
+```
+
+`make setup` copia o exemplo para `.env` (só se `.env` não existir). `make config-check`
+valida o ambiente atual — é assim que o exemplo prova que é válido, no desenvolvimento e
+na CI.
 
 ## Validação na startup
 
@@ -19,44 +63,50 @@ agrupados:
 ```text
 configuração inválida:
 - DATABASE_URL: obrigatória
-- WA_HMAC_SECRET: obrigatória
-- SCHOOL_TIMEZONE: "America/Sao_Paulo" esperado no formato IANA, recebido "BRT"
+- SCHOOL_TIMEZONE: "BRT" não é identificador IANA, ex. America/Sao_Paulo
 - FOLLOWUP_WORKER_ENABLED: "sim" não é booleano
+- LOG_LEVEL: "verbose" não é debug, info, warn ou error
 ```
 
 Regras:
 
 - Nada de `os.Getenv` espalhado: um pacote `config` carrega, valida e expõe struct tipada.
-- Campo obrigatório **quando** outro estiver definido (ex.: provider exige token).
-- Enum validado na fronteira (`log_level`, `environment`).
-- Duração e inteiro convertidos e checados, com o valor ofensor na mensagem.
+- Toda variável é obrigatória; campo dependente é obrigatório **quando** o que o exige
+  estiver definido (ex.: `WA_PROVIDER` exige token e segredo).
+- Presença não basta: enum, booleano, inteiro, duração, fuso IANA e URL são validados no
+  tipo, com o valor ofensor na mensagem.
+- A mensagem cita o **nome** da variável e o valor recebido; nunca o valor de segredo.
 
 ## Variáveis previstas
 
-| Grupo | Variáveis |
-| --- | --- |
-| Base | `ENVIRONMENT`, `PORT`, `LOG_LEVEL`, `SCHOOL_TIMEZONE` |
-| Banco | `DATABASE_URL` |
-| Canal | `WA_PROVIDER`, `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_HMAC_SECRET` |
-| Templates | `WA_TEMPLATE_*` (nomes por chave do playbook) |
-| Bot/worker | `FOLLOWUP_WORKER_ENABLED`, `FOLLOWUP_BATCH_SIZE` |
-| IA | `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS` |
-| Mídia | `MEDIA_BUCKET`, `MEDIA_MAX_BYTES` |
-| Acesso | `SESSION_TTL_IDLE`, `SESSION_TTL_ABSOLUTE`, `ALLOWED_ORIGIN` |
+| Grupo | Variáveis | Obrigatória sempre? |
+| --- | --- | --- |
+| Base | `ENVIRONMENT`, `PORT`, `LOG_LEVEL`, `SCHOOL_TIMEZONE` | sim |
+| Banco | `DATABASE_URL` | sim |
+| Canal | `WA_PROVIDER`, `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_HMAC_SECRET` | só com `WA_PROVIDER` definido |
+| Templates | `WA_TEMPLATE_*` (nomes por chave do playbook) | só com canal ativo |
+| Bot/worker | `FOLLOWUP_WORKER_ENABLED`, `FOLLOWUP_BATCH_SIZE` | sim |
+| IA | `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS` | chave e modelo só com IA ligada |
+| Mídia | `MEDIA_BUCKET`, `MEDIA_MAX_BYTES` | só com mídia ativa |
+| Acesso | `SESSION_TTL_IDLE`, `SESSION_TTL_ABSOLUTE`, `ALLOWED_ORIGIN` | sim |
+
+Variável nova entra no `.env.example` e na tabela no mesmo PR; `make config-check` prova que
+o exemplo continua válido.
 
 ## Segredos
 
 - Mascarados em qualquer log, sempre: `***` para valor curto, `***` + últimos 4 para longo.
 - Proibidos em repositório, bundle, log, mensagem de erro e resposta de health.
+- No `.env.example`, o nome aparece e o valor não.
 - Rotação com sobreposição: aceitar o segredo antigo por uma janela antes de descartar.
 
 ## Ambientes
 
 | Ambiente | Regras |
 | --- | --- |
-| dev | `.env`, worker ligado, LLM pode ser desligado, números de teste |
+| dev | `.env` criado por `make setup`, worker ligado, IA pode estar desligada, números de teste |
 | homologação | variáveis do orquestrador, número dedicado de homologação |
-| produção | variáveis do orquestrador, sem debug, alertas ligados |
+| produção | variáveis do orquestrador, sem debug, alertas ligados, **nenhum default aplicado** |
 
 **Número de teste** é configuração, não código (ADR-015): responde sem persistir e sem
 enviar template.
