@@ -99,3 +99,17 @@
 - A spec OpenAPI vive no repositório de código e é a fonte da verdade dos tipos.
 - O contrato é validado na CI: rota sem spec quebra o build.
 - Resposta de erro documentada em **todas** as rotas, não só nas felizes.
+
+### Documentação exposta pela API
+
+| Rota | Regra |
+| --- | --- |
+| `GET /api/openapi.json` | serve a spec embutida no binário; como ela é a mesma que gera o código, não há como divergir |
+| `GET /api/docs` | visualizador, **registrado apenas em desenvolvimento** |
+
+- **Visualizador não vai para produção**: schema exposto é mapa para quem procura rota
+  esquecida. Em `production` a rota responde 404, não "desligada com mensagem".
+- **Sem CDN**: o visualizador é vendorizado com versão fixa no repositório, porque rede sem
+  saída para internet é justamente onde a documentação faz falta. Atualizar é PR.
+- **Rota de docs dentro de `/api`**: fora desse prefixo ela cai no fallback da SPA e o
+  sintoma é página em branco, não 404.
