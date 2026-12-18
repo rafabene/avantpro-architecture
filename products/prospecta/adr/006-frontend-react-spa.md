@@ -72,3 +72,7 @@ Detalhes de desenho que não são opcionais:
   em lote.
 - **Gatilho de revisão**: se a inbox passar a exigir colaboração em tempo real de
   várias pessoas na mesma tela (cursores, edição simultânea), reavaliar WebSocket.
+
+> **Atualização:** o empacotamento e a origem ficam decididos na
+> [ADR-020](./020-front-embutido-no-binario.md) — front embutido no binário Go, com caminho
+> relativo em vez de base URL configurável.

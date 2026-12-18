@@ -27,6 +27,11 @@ O `apps/api` (Go) é o único componente que fala com a Meta. Nenhum outro proce
 o token do canal, o que mantém a política de envio (janela de 24h, template, opt-in)
 em um só lugar. A inbox recebe atualizações por **SSE**; envio é `POST`.
 
+Em produção, o binário da API também serve o front: o `dist` do `apps/web` é embutido com
+`go:embed`, numa origem só, sem CORS e sem proxy
+([ADR-020](./adr/020-front-embutido-no-binario.md)). Em desenvolvimento o Vite roda
+separado, com proxy para `/api`.
+
 ## Provedor de WhatsApp
 
 O acesso à Meta passa por uma **porta** (`internal/whatsapp/port.go`), com duas
@@ -154,7 +159,8 @@ definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
 | Ambiente | URL | Observações |
 | --- | --- | --- |
-| local | `http://localhost:3000` | número de teste do app Meta |
+| local — API | `http://localhost:8080` | número de teste do app Meta |
+| local — front em dev | `http://localhost:5173` | Vite com proxy para `/api`; em `make build` o front vai embutido |
 | homologação | TBD | número dedicado de homologação |
 
 ## Riscos e dívidas conhecidas

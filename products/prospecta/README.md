@@ -125,6 +125,7 @@ filha é o que faz "faltar infraestrutura" no backlog.
 | [017](./adr/017-provedor-pilot-status.md) | Provedor: agregador no piloto, API própria depois | Proposta |
 | [018](./adr/018-autenticacao-e-papeis.md) | Autenticação, autorização e papéis | Proposta |
 | [019](./adr/019-lgpd-retencao-e-eliminacao.md) | Dados pessoais, retenção e eliminação (LGPD) | Proposta |
+| [020](./adr/020-front-embutido-no-binario.md) | Front embutido no binário Go | Proposta |
 
 ## Operação
 
