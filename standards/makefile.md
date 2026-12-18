@@ -36,6 +36,11 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 Alvo fora dessa lista é permitido; alvo dessa lista que não existe é dívida, e alvo que
 existe e não faz o que a tabela promete é bug.
 
+Derivados por app (`lint-api`, `lint-web`, `test-api`, `test-web`) são bem-vindos para a CI
+manter o sinal por área: o agregado (`lint`, `test`) continua existindo e não muda de nome.
+Alvo de migração (`migrate-up`, `migrate-down`) só existe a partir da primeira migração;
+antes disso, a ausência é esperada e não é dívida.
+
 Alvos usam o vocabulário do Make (`test`, `lint`, `run`), não tradução: o padrão de
 identificadores em português vale para domínio — rota, campo, enum, tabela —, não para
 nome de comando.
@@ -91,6 +96,10 @@ São dois alvos porque têm contratos opostos:
 
 `lint` que reescreve arquivo esconde violação e faz a CI passar num diff que ninguém viu.
 Hook que só verifica obriga a pessoa a rodar dois comandos para commitar.
+
+Exceção deliberada: o hook pode chamar a ferramenta **por arquivo staged** em vez do alvo,
+porque precisa restagear o que corrigiu (`stage_fixed`). Nesse caso, o comando do hook e o
+comando do alvo são os mesmos, só muda o escopo — divergir de ferramenta continua proibido.
 
 ## Testes
 
