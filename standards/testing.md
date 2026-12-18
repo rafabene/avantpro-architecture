@@ -4,9 +4,13 @@
 
 | Nível | O que cobre | Dependência | Comando |
 | --- | --- | --- | --- |
-| unitário | domínio, regra, cálculo de tempo, mapeamento de erro | nenhuma | `go test ./...` |
-| integração | repositório, fila, reserva atômica, migração | Postgres via testcontainers | `go test -tags=integration ./...` |
-| e2e | jornada no navegador: assumir conversa, agendar, registrar aula | stack de pé | `pnpm test:e2e` (Playwright) |
+| unitário | domínio, regra, cálculo de tempo, mapeamento de erro | nenhuma | `make test` |
+| integração | repositório, fila, reserva atômica, migração | Postgres via testcontainers | `make test-integration` |
+| e2e | jornada no navegador: assumir conversa, agendar, registrar aula | stack de pé | `make e2e` (Playwright) |
+
+O comando é sempre o alvo do Makefile: dentro dele está `go test`, `go test -tags=integration`
+e Playwright. Comando de ferramenta em documento diverge em silêncio quando o gerenciador de
+pacotes muda — alvo não. Regras do Makefile em [makefile](./makefile.md).
 
 A separação por build tag existe para que o teste rápido não dependa de Docker.
 
