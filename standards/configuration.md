@@ -55,6 +55,39 @@ WA_HMAC_SECRET=
 valida o ambiente atual — é assim que o exemplo prova que é válido, no desenvolvimento e
 na CI.
 
+## Descobrir os valores aceitos
+
+O exemplo mostra **um** valor válido; o domínio de cada variável vem do spec em
+`internal/config/spec.go`, que descreve nome, obrigatoriedade, tipo, valores aceitos e
+ajuda. Validação e `make config-help` leem a mesma tabela — não existe help que diga
+`debug|info` enquanto o validador aceita `verbose`.
+
+```text
+$ make config-help
+
+Variável                  Obrigatória  Aceita                            Exemplo (dev)      Atual
+ENVIRONMENT               sempre       development|staging|production    development        development
+PORT                      sempre       inteiro 1-65535                   8080               8080
+LOG_LEVEL                 sempre       debug|info|warn|error             debug              debug
+SCHOOL_TIMEZONE           sempre       IANA, ex. America/Sao_Paulo       America/Sao_Paulo  ok
+DATABASE_URL              sempre       postgres://…                      postgres://…       ok
+WA_PROVIDER               com canal    pilot|meta                        (vazio)            (vazio)
+WA_TOKEN                  com canal    segredo                           (vazio)            ***
+FOLLOWUP_WORKER_ENABLED   sempre       true|false                        true               true
+SESSION_TTL_IDLE          sempre       duração (30m, 2h)                 30m                30m
+```
+
+A coluna `Atual` é diagnóstico: mostra o valor do ambiente em uso, **validado** e com
+segredo mascarado. Dá para ver o que falta ou está inválido sem subir o servidor.
+
+Dois testes fecham o ciclo e rodam na CI:
+
+1. toda variável do spec aparece no `.env.example`;
+2. todo valor do `.env.example` é válido segundo o spec, e nenhuma variável do arquivo está
+   fora do spec.
+
+Sem esses dois, o exemplo apodrece na primeira variável nova e o help passa a mentir.
+
 ## Validação na startup
 
 Configuração inválida **derruba o processo antes de servir tráfego**, com todos os erros

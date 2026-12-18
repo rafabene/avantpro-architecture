@@ -74,6 +74,11 @@ Regras:
    fuso IANA e URL, com o valor ofensor na mensagem.
 7. **Precedência mantida** (12-factor): ambiente do sistema → `.env` em desenvolvimento.
    A mudança é só onde mora o default.
+8. **O contrato de cada variável é dado, não prosa.** `internal/config/spec.go` descreve
+   nome, obrigatoriedade, tipo, valores aceitos e ajuda. Validação e `make config-help`
+   saem da mesma tabela; dois testes garantem que o `.env.example` cobre o spec e que todo
+   valor do exemplo é válido. Sem isso, o exemplo mostra *um* valor e ninguém descobre que
+   `LOG_LEVEL=verbose` é inválido sem errar antes.
 
 ## Consequências
 
@@ -85,6 +90,12 @@ Regras:
   configuração precisam de ambiente completo (helper de teste resolve).
 - **Gate novo**: campo de configuração só entra com linha no `.env.example` e `config-check`
   verde. PR que adiciona variável sem o exemplo quebra a CI.
+- **Descoberta de valor deixa de ser tentativa e erro**: `make config-help` imprime, por
+  variável, o que ela aceita, o valor de desenvolvimento e o valor em uso — este último já
+  validado e com segredo mascarado. É diagnóstico sem subir servidor.
+- **Uma tabela a manter em vez de três**: spec, validação e help não podem divergir, porque
+  saem do mesmo dado; o risco residual é o spec ficar incompleto, e aí a variável nova
+  simplesmente não é conhecida pelo código.
 - **Gatilho de revisão**: quando a hospedagem for decidida (spike aberto), se o orquestrador
   passar a ser a fonte dos valores, o `.env.example` volta a ser só ferramenta de
   desenvolvimento — e a regra "sem default no código" continua valendo.
