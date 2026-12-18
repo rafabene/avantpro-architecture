@@ -80,9 +80,9 @@ Escopo por camada:
 | Documento, ADR, regra de negócio | português | `negocio/processo.md` |
 | Commit, PR, issue | português | `feat: assume conversa` |
 
-Nota sobre enum de estado de saúde: `ok`/`falha` está em português porque é o vocabulário
-do relatório de prontidão, que é operação e não mecanismo de biblioteca — e já está
-publicado no padrão de observabilidade. Consistência com o publicado vence preferência.
+O relatório de prontidão é mecanismo e vai inteiro em inglês:
+`{"status": "ok", "dependencies": {"database": "ok", "credential": "ok"}}`. O padrão de
+observabilidade foi ajustado no mesmo movimento — não há exceção.
 
 Regras que continuam valendo do glossário: ASCII sem acento em identificador, plural no
 recurso e singular no campo, empréstimo naturalizado preservado (`lead`, `follow-up`,
