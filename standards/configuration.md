@@ -133,6 +133,20 @@ o exemplo continua válido.
 - No `.env.example`, o nome aparece e o valor não.
 - Rotação com sobreposição: aceitar o segredo antigo por uma janela antes de descartar.
 
+### Gerar segredo local
+
+Segredo de desenvolvimento é aleatório e descartável; nunca reaproveite o de outro ambiente:
+
+```bash
+openssl rand -hex 32      # 32 bytes em hex: bom para WA_HMAC_SECRET e WA_TOKEN de teste
+```
+
+- Cole o valor no `.env`, que é local e ignorado pelo Git — nunca no `.env.example`.
+- `WA_HMAC_SECRET` assina o webhook; usar um valor curto ou previsível faz a assinatura ser
+  adivinhável, que é o mesmo que não ter validação.
+- Segredo de verdade (homologação e produção) vem do secret store, não de comando na
+  máquina ([segurança](./seguranca.md)).
+
 ## Ambientes
 
 | Ambiente | Regras |
