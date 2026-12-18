@@ -87,6 +87,22 @@ filtro e briga com o direito de eliminação.
 
 ## Migrações
 
+### Ferramenta e fluxo
+
+- **goose** (`pressly/goose`), SQL com `-- +goose Up` / `-- +goose Down`.
+- Migrações **embutidas** no binário (`go:embed`) e executadas por `apps/api/cmd/migrate`:
+  não existe CLI externa nem passo de "instalar ferramenta".
+- `make migrate-up`, `make migrate-down`, `make migrate-status`; o comando carrega a mesma
+  configuração validada da aplicação, sem default.
+- Nome `NNNN_descricao.sql`, numeração sequencial — a ordem é o prefixo.
+- Diretório vazio é válido: sem migração, `up`/`down` é no-op e diz isso. A primeira
+  migração entra junto com a primeira tabela; ferramenta não se testa inventando schema de
+  negócio.
+- Teste de integração usa **migração de fixture** em container descartável e prova
+  `up` → `up` repetido (no-op) → `down`.
+
+### Regras
+
 - **Forward-only**, numeradas (`0001_cria_contato.sql`), uma por PR, nunca editadas depois
   de aplicadas — correção é migração nova.
 - `up` e `down` **testados** na CI: aplicar, reverter, reaplicar.
