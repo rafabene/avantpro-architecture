@@ -54,6 +54,10 @@
 | `429` | limite de taxa, com `Retry-After` |
 | `503` | dependência indisponível |
 
+Método errado em rota de API responde **`404`**, não `405`: confirmar que o caminho existe
+com outro verbo é enumerar recurso — a mesma razão do `404` para objeto invisível
+([error-handling](./error-handling.md)).
+
 ## Idempotência
 
 `POST` que cria ou dispara efeito externo aceita `Idempotency-Key`:
