@@ -26,7 +26,7 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `test` | teste unitário de todos os apps | — | sim |
 | `test-integration` | banco, fila e migração reais | Docker | sim |
 | `e2e` | jornada no navegador | stack de pé | sim, em PR de fluxo crítico |
-| `run` | processo de desenvolvimento da API | `.env` | não |
+| `run` | processo de desenvolvimento da API, com recarregamento | `.env` | não |
 | `web` | processo de desenvolvimento do front | — | não |
 | `db-up` | Postgres local pronto para uso | Docker | como serviço do job |
 | `db-down` | Postgres local derrubado | Docker | — |
