@@ -73,9 +73,13 @@ mecanismo.
 11. **Alvo de longa duração não deixa filho órfão.** `dev` sobe processos e precisa
     derrubá-los no `Ctrl-C` (trap em `INT`/`TERM`); sem isso a porta fica ocupada e o
     próximo `make dev` falha com erro que não aponta para a causa. Ferramenta de
-    recarregamento que cria processo filho próprio entra na mesma conta — e o alvo de
-    desenvolvimento **migra o banco** antes de subir, para schema velho com código novo
-    não virar erro longe da causa.
+    recarregamento que cria processo filho próprio entra na mesma conta: ela pode pôr o
+    filho num grupo à parte, e aí matar o grupo não basta — a limpeza precisa alcançar o
+    processo por outro critério. Se ela **sobrevive ao processo que a lançou**, sinal
+    nenhum chega (não há `PDEATHSIG` para todos os sistemas) e o sintoma seguinte é `porta
+    ocupada`; encerrar pelo terminal é o caminho. E o alvo de desenvolvimento **migra o
+    banco** antes de subir, para schema velho com código novo não virar erro longe da
+    causa.
 12. **Verificação falha, diagnóstico relata.** Alvo com sufixo `-check` (`config-check`,
     `generate-check`) verifica e retorna código de erro: é o que a CI usa. Alvo `-help`
     (`config-help`) imprime e retorna `0` **mesmo com ambiente inválido** — ele existe para
