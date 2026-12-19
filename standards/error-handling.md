@@ -39,7 +39,26 @@ Regras:
 - `code` é **estável e legível por máquina** — é nele que o front faz `switch`, nunca no
   texto.
 - `detail` não contém dado pessoal nem detalhe interno (SQL, stack, nome de tabela).
-- `errors[]` só para validação de campo.
+- `errors[]` só para validação de campo, e com **todos** os erros de uma vez: parar no
+  primeiro obriga o cliente a reenviar só para descobrir o próximo. JSON malformado não
+  tem campo para apontar — aí é `400` sem `errors[]`.
+- `errors[].field` é o nome do campo como está no contrato. `errors[].code` é
+  **sub-código de campo** e **não** entra no catálogo de erros: o catálogo governa só o
+  `code` de topo. O sub-código sai do vocabulário abaixo, não da cabeça de quem escreve o
+  handler.
+- A validação de campo é **nossa**, não do gerador de código: ver
+  [api-design](./api-design.md).
+
+### Sub-códigos de campo
+
+| Sub-código | Quando |
+| --- | --- |
+| `REQUIRED` | campo obrigatório ausente ou vazio |
+| `INVALID_FORMAT` | forma não confere (e-mail, uuid, telefone) |
+| `INVALID_VALUE` | forma ok, valor fora do permitido (enum, faixa) |
+| `TOO_SHORT` / `TOO_LONG` | tamanho fora do limite do contrato |
+
+Sub-código novo entra aqui no mesmo PR que o usa.
 
 ## Erro de terceiro
 
