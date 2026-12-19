@@ -28,7 +28,8 @@ que decide os casos que parecem domínio mas são mecanismo:
 
 | Conceito | Identificador | Não usar |
 | --- | --- | --- |
-| sessão de autenticação | `session`, `/sessions` | `sessao` |
+| sessão de autenticação | `session`, `/login`, `/logout` | `sessao` |
+| o próprio ator | `me` | `eu` |
 | usuário do sistema | `user` | `usuario` |
 | provedor do canal | `provider` | `provedor` |
 | segredo e token do canal | `WebhookSecret`, `ChannelToken` | `segredo`, `token_canal` |
@@ -80,7 +81,7 @@ que decide os casos que parecem domínio mas são mecanismo:
 
 | Camada | Negócio (português) | Mecanismo (inglês) |
 | --- | --- | --- |
-| Rota | `/api/v1/turmas`, `/conversas/{id}/assumir` | `/api/v1/sessions`, `/health/ready` |
+| Rota | `/api/v1/turmas`, `/conversas/{id}/assumir` | `/api/v1/login`, `/health/ready` |
 | Campo JSON | `nome_aluno`, `data_nascimento`, `turma_id` | `page`, `per_page`, `type`, `detail` |
 | Enum | `aula_agendada`, `nao_apta`, `sem_vaga` | `ok`, `falha` (relatório de prontidão) |
 | Código de erro | `TURMA_SEM_VAGA`, `JANELA_FECHADA` | `UNAUTHENTICATED`, `INVALID_SIGNATURE` |

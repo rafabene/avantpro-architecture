@@ -5,8 +5,12 @@
 - Prefixo `/api/v1`; mudança que quebra compatibilidade abre `/api/v2`.
 - Recursos de negócio no **plural**, em **português**, **ASCII e sem acento**: `/contatos`,
   `/conversas`, `/leads`, `/turmas`, `/agendamentos`, `/planos`, `/interesses`.
-- Recurso de **mecanismo** fica em inglês: `/sessions`, `/health/ready`. A fronteira é o
+- Recurso de **mecanismo** fica em inglês: `/health/ready`. A fronteira é o
   [glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
+- **Ação de mecanismo sem recurso a nomear fica como verbo**: `/login`, `/logout`. Ação de
+  **negócio** nunca: ela é sub-recurso do que muda (`/conversas/{id}/assumir`).
+- O próprio ator usa `me` no lugar do id (`/users/me/password`). `me` é mecanismo, e não
+  aparece em rota de negócio.
 - **Empréstimo naturalizado fica**: `/follow-ups`, não `/seguimentos`. Vale para `lead`,
   `template`, `status`, `check-in`, `wamid`.
 - Compostos com hífen: `/aulas-experimentais`, `/cards-de-planos`.

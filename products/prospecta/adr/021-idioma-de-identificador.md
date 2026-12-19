@@ -51,7 +51,7 @@ Quatro desempates, para o caso que o teste não resolve sozinho:
    `CORSOrigin`, `page`, `per_page`, `created_at`, campos da RFC 9457 (`type`, `title`,
    `status`, `code`), chave de log, verbo HTTP, campo de payload do provedor.
 3. **Nome composto segue o que o identificador nomeia**: a coisa de negócio
-   (`/conversas/{id}/assumir`) ou o mecanismo (`/sessions`, `SchoolTimezone`). Fuso horário
+   (`/conversas/{id}/assumir`) ou o mecanismo (`/login`, `SchoolTimezone`). Fuso horário
    é cálculo; "escola" é negócio; `SchoolTimezone` nomeia o mecanismo com o dado de
    negócio dentro.
 4. **Identificador meio a meio é bug.** `FusoEscola` não vira `FusoTimezone`: vira
@@ -62,7 +62,7 @@ Escopo por camada:
 | Camada | Idioma | Exemplo |
 | --- | --- | --- |
 | Rota de negócio | português, plural | `/conversas`, `/turmas`, `/conversas/{id}/assumir` |
-| Rota de mecanismo | inglês | `/sessions`, `/health/ready` |
+| Rota de mecanismo | inglês | `/login`, `/health/ready` |
 | Campo de contrato (negócio) | português, singular | `dono_id`, `estado`, `ultima_mensagem_em` |
 | Campo de contrato (mecanismo) | inglês | `page`, `per_page`, `type`, `detail` |
 | Enum de negócio | português | `aguardando_humano`, `aula_agendada`, `nao_apta` |
