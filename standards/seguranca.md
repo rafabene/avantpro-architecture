@@ -35,7 +35,12 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 - Erro de login **genérico** e hash dummy para e-mail inexistente: sem enumeração por
   mensagem nem por tempo.
 - Backoff exponencial por conta **e** limite global por IP; sem lockout duro, com
-  auto-desbloqueio e alerta ao admin.
+  auto-desbloqueio e alerta ao admin. Valores: **5** falhas na conta liberam espera de
+  **5 s**, que dobra a cada falha até o teto de **15 min**; **20** falhas por IP dentro de
+  **15 min** bloqueiam aquele IP até a janela passar. São política de segurança, não
+  configuração de ambiente — vivem no código.
+- O contador de tentativas é por processo: com mais de uma instância, o limite vale por
+  instância, não no conjunto.
 
 ## Renderização de conteúdo de terceiro
 
