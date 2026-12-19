@@ -54,9 +54,10 @@
 | `429` | limite de taxa, com `Retry-After` |
 | `503` | dependência indisponível |
 
-Método errado em rota de API responde **`404`**, não `405`: confirmar que o caminho existe
-com outro verbo é enumerar recurso — a mesma razão do `404` para objeto invisível
-([error-handling](./error-handling.md)).
+Método errado em rota de API responde **`404`**, não `405`: o par (método, caminho) que não
+está declarado **não é rota**, então o verbo errado responde igual ao caminho inexistente.
+Não é para esconder a superfície — o bundle do front carrega os caminhos; é que rota não
+declarada não existe.
 
 ## Idempotência
 
@@ -113,11 +114,15 @@ com outro verbo é enumerar recurso — a mesma razão do `404` para objeto invi
 
 | Rota | Regra |
 | --- | --- |
-| `GET /api/openapi.json` | serve a spec embutida no binário; como ela é a mesma que gera o código, não há como divergir |
+| `GET /api/openapi.json` | serve a spec embutida no binário; **registrado só em desenvolvimento**, como o visualizador |
 | `GET /api/docs` | visualizador, **registrado apenas em desenvolvimento** |
 
 - **Visualizador não vai para produção**: schema exposto é mapa para quem procura rota
   esquecida. Em `production` a rota responde 404, não "desligada com mensagem".
+- **A spec também não.** O mesmo argumento vale para o JSON: a spec é o inventário da
+  superfície, e ninguém de fora precisa dela — o front é embutido e usa os tipos em tempo de
+  build. Não é fronteira de segurança (o bundle carrega os caminhos); é não entregar de
+  graça o que ninguém pede.
 - **Tecnologia**: Swagger UI (`swagger-ui-dist`), vendorizado no repositório de código; a
   versão vive em `docs.VersaoSwagger`, nunca em documento.
 - **Sem CDN**: vendorizado com versão fixa, porque rede sem saída para internet é justamente
