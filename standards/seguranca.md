@@ -28,7 +28,9 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
   (sem `HttpOnly`): o valor que vale é o do servidor, ligado àquela sessão, e o cookie só
   evita que o front tenha de guardar o token na memória.
 - Rota sem sessão (login, webhook) não tem token. Por isso toda mutação também confere
-  `Origin` contra a allowlist — é o que cobre **login CSRF**, que o token não alcança.
+  `Origin`: passa a allowlist do CORS, a **própria origem da API** (o visualizador da spec é
+  servido por ela) e a ausência de cabeçalho, que é cliente não-navegador. É o que cobre
+  **login CSRF**, que o token não alcança.
 - Ociosidade curta em terminal compartilhado; heartbeat de tela **não** estende sessão.
 
 ## Senhas
