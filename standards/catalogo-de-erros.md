@@ -27,6 +27,7 @@ negócio, `VERSION_CONFLICT` é protocolo.
 | `TEMPORARY_PASSWORD_EXPIRED` | 403 | não | primeiro acesso vencido |
 | `INVALID_CSRF` | 403 | não | token de formulário inválido |
 | `TOO_MANY_ATTEMPTS` | 429 | sim, após espera | limite de login |
+| `EMAIL_EM_USO` | 409 | não | criar usuário com e-mail já cadastrado |
 
 ### Conversa e atendimento
 
