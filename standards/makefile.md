@@ -14,7 +14,7 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | --- | --- | --- | --- |
 | `help` | lista de alvos; é o alvo default | — | — |
 | `setup` | dependências instaladas, `.env` criado, hooks instalados | rede | — |
-| `dev` | banco, API e front de pé em modo desenvolvimento | Docker | não |
+| `dev` | banco **migrado**, API com recarregamento e front de pé | Docker | não |
 | `build` | binário único com o front embutido | Go e Node | sim, compila |
 | `start` | binário de `build` rodando | `.env` | não |
 | `config-check` | ambiente atual é válido; falha com todos os erros juntos | `.env` ou ambiente | sim |
@@ -26,7 +26,7 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `test` | teste unitário de todos os apps | — | sim |
 | `test-integration` | banco, fila e migração reais | Docker | sim |
 | `e2e` | jornada no navegador | stack de pé | sim, em PR de fluxo crítico |
-| `run` | processo de desenvolvimento da API | `.env` | não |
+| `run` | processo de desenvolvimento da API, com recarregamento | `.env` | não |
 | `web` | processo de desenvolvimento do front | — | não |
 | `db-up` | Postgres local pronto para uso | Docker | como serviço do job |
 | `db-down` | Postgres local derrubado | Docker | — |
@@ -72,7 +72,10 @@ mecanismo.
     sobre `db-up`), mas `make` não vira orquestrador de deploy.
 11. **Alvo de longa duração não deixa filho órfão.** `dev` sobe processos e precisa
     derrubá-los no `Ctrl-C` (trap em `INT`/`TERM`); sem isso a porta fica ocupada e o
-    próximo `make dev` falha com erro que não aponta para a causa.
+    próximo `make dev` falha com erro que não aponta para a causa. Ferramenta de
+    recarregamento que cria processo filho próprio entra na mesma conta — e o alvo de
+    desenvolvimento **migra o banco** antes de subir, para schema velho com código novo
+    não virar erro longe da causa.
 12. **Verificação falha, diagnóstico relata.** Alvo com sufixo `-check` (`config-check`,
     `generate-check`) verifica e retorna código de erro: é o que a CI usa. Alvo `-help`
     (`config-help`) imprime e retorna `0` **mesmo com ambiente inválido** — ele existe para
