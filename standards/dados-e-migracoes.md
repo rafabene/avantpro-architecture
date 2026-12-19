@@ -4,8 +4,11 @@
 
 - Tabela de negócio no **singular**, português, ASCII: `contato`, `aluno`, `turma`,
   `agendamento`, `plano`, `interesse`, `conversa`, `mensagem`, `lead`, `follow_up`.
-- Tabela de mecanismo em inglês: `user`, `session`, `audit_log`, `migration`. A fronteira é
-  o [glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
+- Tabela de mecanismo em inglês: `session`, `audit_log`, `migration`. O usuário do sistema
+  segue o identificador `user` (rota `/users`, tipo `User`), mas a **tabela** chama-se
+  `app_user`: `user` é palavra reservada no PostgreSQL e exigiria quoting em toda query. A
+  fronteira é o [glossário](./glossario.md)
+  ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
 - Coluna de negócio em `snake_case`, português: `turma_id`, `valor_centavos`,
   `data_nascimento`.
 - Coluna técnica em inglês: `created_at`, `updated_at`, `deleted_at`, `request_id`.
