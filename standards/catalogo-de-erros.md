@@ -76,6 +76,12 @@ negócio, `VERSION_CONFLICT` é protocolo.
 | `VERSION_CONFLICT` | 409 | não | registro mudou desde a leitura |
 | `QUARTO_PLANO` | 422 | não | máximo de 3 planos |
 
+### Falha interna
+
+| Código | HTTP | Retry | Quando |
+| --- | --- | --- | --- |
+| `INTERNAL` | 500 | não | bug do servidor; a resposta não carrega detalhe interno |
+
 ## Regras
 
 1. `code` é contrato público: renomear quebra o front. Criar código novo e manter o antigo
