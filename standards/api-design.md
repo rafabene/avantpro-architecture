@@ -99,6 +99,11 @@
 - A spec OpenAPI vive no repositório de código e é a fonte da verdade dos tipos.
 - O contrato é validado na CI: rota sem spec quebra o build.
 - Resposta de erro documentada em **todas** as rotas, não só nas felizes.
+- **`format` fica no corpo de saída, não no de entrada.** O gerador transforma `format`
+  do corpo de entrada num tipo que valida no decode: um e-mail malformado derruba o parse
+  inteiro e o erro perde o campo, o que impede devolver `errors[]` completo
+  ([error-handling](./error-handling.md)). Corpo de entrada usa `string` e a validação
+  fica no handler.
 
 ### Documentação exposta pela API
 

@@ -18,7 +18,8 @@ enumerar recursos (ADR-018).
 
 ## Formato de resposta
 
-RFC 9457 (Problem Details), sempre `application/problem+json`:
+RFC 9457 (Problem Details), sempre `application/problem+json`. O exemplo é de erro de
+negócio, com o motivo preso ao campo:
 
 ```json
 {
@@ -39,7 +40,46 @@ Regras:
 - `code` é **estável e legível por máquina** — é nele que o front faz `switch`, nunca no
   texto.
 - `detail` não contém dado pessoal nem detalhe interno (SQL, stack, nome de tabela).
-- `errors[]` só para validação de campo.
+- `errors[]` só para validação de campo, e com **todos** os erros de uma vez: parar no
+  primeiro obriga o cliente a reenviar só para descobrir o próximo. JSON malformado não
+  tem campo para apontar — aí é `400` sem `errors[]`.
+- `errors[].field` é o nome do campo como está no contrato; é por ele que a tela casa o
+  erro ([frontend](./frontend.md)). O `errors[].code` serve a log e diagnóstico, **não** à
+  lógica da tela.
+- O `errors[].code` **não** entra no catálogo de erros — o catálogo governa só o `code` de
+  topo. Ele diz por que **aquele** campo falhou, e tem dois tipos:
+  - **forma** (validação estrutural, `400`): vocabulário fechado da tabela abaixo;
+  - **regra de negócio** (`409`/`422`): o motivo do domínio, na família do `code` de topo —
+    topo `TURMA_SEM_VAGA`, campo `SEM_VAGA`.
+- A validação de campo é **nossa**, não do gerador de código: ver
+  [api-design](./api-design.md).
+
+### Sub-códigos de forma
+
+| Sub-código | Quando |
+| --- | --- |
+| `REQUIRED` | campo obrigatório ausente ou vazio |
+| `INVALID_FORMAT` | forma não confere (e-mail, uuid, telefone) |
+| `INVALID_VALUE` | forma ok, valor fora do permitido (enum, faixa) |
+| `TOO_SHORT` / `TOO_LONG` | tamanho fora do limite do contrato |
+
+Corpo com dois campos errados volta com os dois, nunca com o primeiro:
+
+```json
+{
+  "type": "https://prospecta/errors/validation-failed",
+  "title": "Dados inválidos",
+  "status": 400,
+  "code": "VALIDATION_FAILED",
+  "instance": "/api/v1/users",
+  "errors": [
+    { "field": "email", "code": "REQUIRED", "message": "Informe o e-mail." },
+    { "field": "role", "code": "INVALID_VALUE", "message": "Papel inválido." }
+  ]
+}
+```
+
+Sub-código de forma novo entra aqui no mesmo PR que o usa.
 
 ## Erro de terceiro
 
