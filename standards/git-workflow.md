@@ -104,10 +104,10 @@ Regras:
   | issue em **outro repositório** (board) | `Refs owner/repo#42` | cria o vínculo, **não fecha** |
   | PR que depende de outra issue sem resolvê-la | `Refs #30` | só vincula |
 
-- O GitHub só auto-fecha issue do **próprio** repositório. Quando o board vive em outro
-  repositório, `Closes owner/repo#42` **não** fecha nada: parece resolvido e fica aberto —
-  por isso ali se usa `Refs`, e o fechamento manual faz parte do PR, com a evidência no
-  comentário.
+- `Closes owner/repo#42` **também** fecha issue de outro repositório: o GitHub aceita
+  `KEYWORD OWNER/REPOSITORY#N`. Ainda assim o board usa `Refs`, por outro motivo — a issue
+  de board é a feature, que só fecha quando **todos** os filhos fecharem, e um PR de
+  implementação não deve encerrá-la. O fechamento é manual, com a evidência no comentário.
 - Exceção: PR automática de dependência não cita issue; o título identifica a mudança.
 - PR que cria `products/<produto>/` atualiza catálogo e `CODEOWNERS` no mesmo PR.
 
