@@ -39,7 +39,8 @@ e editor de permissão é tela que ninguém mantém.
 - Senha esquecida: `admin` gera nova temporada. **Sem e-mail transacional** no v1.
 - **Sessão no servidor**: token opaco, hash no banco, cookie `HttpOnly`, `Secure`,
   `SameSite=Lax`. Expiração: 12h ocioso, 7 dias absoluto.
-- CSRF por double-submit para métodos que mudam estado; requisições de leitura não.
+- CSRF por synchronizer token ligado à sessão, para métodos que mudam estado;
+  requisições de leitura não.
 - Login com limite de tentativas por e-mail + IP e bloqueio temporário.
 - **SSE autentica pelo cookie** — motivo prático para escolher sessão em vez de JWT.
 

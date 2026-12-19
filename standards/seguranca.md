@@ -22,8 +22,13 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 - Rotação em login, troca de senha e mudança de papel; revogação de todas as sessões nos
   mesmos eventos ([ADR-018](../products/prospecta/adr/018-autenticacao-e-papeis.md)).
 - `expira_em` e `usuario.ativo` verificados **a cada requisição**, não no login.
-- CSRF por synchronizer token ligado ao hash da sessão, em todo método que muda estado.
-  **Mutação via GET é proibida** — sem `method-override`.
+- CSRF por synchronizer token ligado à sessão, em todo método que muda estado. **Mutação
+  via GET é proibida** — sem `method-override`.
+- O token viaja em `X-CSRF-Token` e chega ao front por um cookie `__Host-csrf` **legível**
+  (sem `HttpOnly`): o valor que vale é o do servidor, ligado àquela sessão, e o cookie só
+  evita que o front tenha de guardar o token na memória.
+- Rota sem sessão (login, webhook) não tem token. Por isso toda mutação também confere
+  `Origin` contra a allowlist — é o que cobre **login CSRF**, que o token não alcança.
 - Ociosidade curta em terminal compartilhado; heartbeat de tela **não** estende sessão.
 
 ## Senhas
