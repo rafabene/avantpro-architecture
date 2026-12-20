@@ -101,8 +101,12 @@ filtro e briga com o direito de eliminação.
   é desativado, nunca apagado.
 - **Ato e prova são uma transação**: ação privilegiada que não consegue registrar auditoria
   não acontece.
-- Guarda **ato, alvo e motivo**, nunca conteúdo de conversa, telefone, nome ou e-mail em
-  claro — na falha de login, o alvo é o hash do e-mail.
+- Guarda **ato, alvo e motivo**; nunca conteúdo de conversa, telefone ou nome.
+- A regra do log **não vale aqui**, e a diferença é decisão, não descuido: o log de aplicação
+  nunca guarda o e-mail completo (leitura ampla, 90 dias), enquanto a auditoria guarda o
+  **endereço alegado** na falha de login — é ele que responde "que conta está sendo sondada",
+  e o dado já vive em `app_user` pelo mesmo período. Segue sendo dado de fora: teto de tamanho
+  na entrada e escape na tela.
 - O **motivo é dado da operação**, não anotação de quem chama a API. Ele existe quando a
   operação tem um (autorizar vaga extra, avaliação não aprovada), e nasce do formulário
   daquela operação; criar usuário não tem motivo, porque o ato já é o registro. Texto livre
