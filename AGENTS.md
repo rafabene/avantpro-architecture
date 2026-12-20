@@ -2,6 +2,17 @@
 
 Instruções para qualquer pessoa ou agente que edite este repositório.
 
+## Primeiro passo depois de clonar
+
+```bash
+lefthook install
+```
+
+Instala os hooks locais (`lefthook.yml`). Sem eles, **nenhum hook roda** e o arquivo vira
+decoracao: o `pre-push` e o que recusa commit sem assinatura, que a `main` exige
+(`required_signatures`) — sem ele, o bloqueio so aparece no botao de merge, depois de toda a CI
+passar. Nao ha Makefile aqui: o comando e direto. Hook e conveniencia local; quem garante e a CI.
+
 ## Antes de escrever
 
 - Leia o `README.md` para saber em qual escopo a informação pertence.
