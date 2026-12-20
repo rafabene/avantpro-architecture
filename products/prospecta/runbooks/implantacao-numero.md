@@ -64,7 +64,10 @@ Guardar o **signing secret** na criação — ele só aparece uma vez. Validar
 - [ ] `service-window` consultado antes de cada envio
 - [ ] template de teste aprovado e enviado
 - [ ] assinatura do webhook rejeitando payload adulterado
-- [ ] alerta para `circuitOpen` e `number.disconnected` testado
+- [ ] alerta de desconexao testado: `account_update` com `disconnection_info.reason` e
+      `initiated_by`
+- [ ] `circuitOpen` acompanhado **fora** do webhook: o provedor **segura** a entrega nesse
+      estado, entao ele e lido, e nao entregue ([#52](https://github.com/rafabene/avantpro-prospecta/issues/52))
 
 ---
 
