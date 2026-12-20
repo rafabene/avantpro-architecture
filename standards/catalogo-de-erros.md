@@ -18,9 +18,14 @@ negócio, `VERSION_CONFLICT` é protocolo.
 
 ## Onde o catálogo vive
 
-O **catálogo concreto** vive no contrato, em `packages/contracts/erros.yaml` do repositório de
-código: `code`, `http` e `retry` por entrada, agrupados por domínio. Este padrão define a
-convenção — a lista é contrato, e contrato não mora aqui (regra 4 do `README.md`).
+O **catálogo concreto** vive no contrato, em `packages/contracts/erros.md` do repositório de
+código: uma **tabela** com `code`, `http` e `retry` por linha, agrupada por domínio. Este padrão
+define a convenção — a lista é contrato, e contrato não mora aqui (regra 4 do `README.md`).
+
+A tabela é de propósito. O arquivo **não tem leitor de código**, e formato de máquina sem
+consumidor é estrutura hipotética: ele nasceu YAML quando foi movido para cá, e voltou a ser
+tabela. Colunas fixas servem às duas pontas — quem lê de cima a baixo e a checagem que ainda vai
+existir.
 
 A divisão existe para não haver segunda fonte: a revisão de código confere que o `code` novo
 está lá, em vez de manter duas tabelas que envelhecem em ritmos diferentes.
@@ -39,6 +44,6 @@ está lá, em vez de manter duas tabelas que envelhecem em ritmos diferentes.
 1. Escolher domínio e motivo (`<DOMINIO>_<MOTIVO>`) e o idioma pela regra de
    [glossário](./glossario.md): regra de negócio em português, mecanismo em inglês.
 2. Definir HTTP e se é retryável.
-3. Adicionar a entrada em `packages/contracts/erros.yaml`.
+3. Adicionar a linha em `packages/contracts/erros.md`.
 4. Criar a constante no código, com o mesmo nome.
 5. Testar a resposta: status, `code` e `type`.
