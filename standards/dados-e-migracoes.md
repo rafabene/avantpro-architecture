@@ -103,6 +103,10 @@ filtro e briga com o direito de eliminação.
   não acontece.
 - Guarda **ato, alvo e motivo**, nunca conteúdo de conversa, telefone, nome ou e-mail em
   claro — na falha de login, o alvo é o hash do e-mail.
+- O **motivo é dado da operação**, não anotação de quem chama a API. Ele existe quando a
+  operação tem um (autorizar vaga extra, avaliação não aprovada), e nasce do formulário
+  daquela operação; criar usuário não tem motivo, porque o ato já é o registro. Texto livre
+  de fora não vira prova num registro de cinco anos.
 
 ## Migrações
 

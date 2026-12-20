@@ -52,7 +52,6 @@ Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o c
 
 - Entrar com e-mail e senha; troca obrigatória no primeiro acesso.
 - `admin` cria usuário com senha temporária e **desativa** em vez de apagar.
-- Criar usuário e resetar senha pedem o **motivo**, que vai para a auditoria (ADR-018).
 - Ver auditoria: quem autorizou vaga extra, quem publicou playbook, quem enviou script.
 - Sessão expira por ociosidade; sair encerra a sessão na hora.
 
