@@ -39,8 +39,8 @@ Mecânica:
   para que dois atendentes não assumam a mesma conversa.
 - A posse tem TTL e precisa de heartbeat da inbox aberta; sem heartbeat, a conversa
   volta para a fila. Isso evita conversa presa com atendente que foi almoçar.
-- Todo envio grava `autor` (`bot` ou `usuario_id`) na `Mensagem`. Auditoria de quem
-  falou o quê não é opcional em atendimento.
+- Todo envio que **nós** fazemos grava `autor` (`bot` ou `usuario_id`) na `Mensagem`.
+  Auditoria de quem falou o quê não é opcional em atendimento.
 - O bot nunca envia se `estado = humano`, mesmo que a regra de cadência dispare.
 - Fila de espera visível na inbox, ordenada por tempo de espera, não por chegada.
 
@@ -61,6 +61,9 @@ Mecânica:
 - **Resposta enviada pelo WhatsApp Business app também é posse humana.** Com coexistência
   ([ADR-016](./016-coexistencia-app-e-api.md)), o webhook `smb_message_echoes` avisa que
   alguém respondeu pelo celular; o bot silencia a conversa como faria ao assumir na inbox.
+  Essa mensagem **não tem `autor`**: quem respondeu estava no celular, e não sabemos qual
+  pessoa — o que diz que ela saiu da nossa UI, e não da API, é a `origem` (`app`, contra `api`
+  no que sai por nós).
 - **O SLA é meta interna, nunca promessa no texto.** Nenhuma mensagem diz prazo ao lead.
 - Como a conversa pode ficar parada esperando humano, o alerta precisa de destino
   (administrativo) e de registro de tempo de espera; sem isso, o SLA de 20 minutos é
