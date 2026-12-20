@@ -3,8 +3,8 @@
 ## Princípio
 
 - **Armazenar em UTC** (coluna `timestamptz`, `time.Time` em UTC).
-- **Decidir e exibir no fuso da escola** (`SCHOOL_TIMEZONE`, IANA). Nunca no fuso do
-  servidor, do container ou da máquina de quem desenvolve.
+- **Decidir e exibir no fuso do negócio** — uma variável IANA, nunca no fuso do servidor, do
+  container ou da máquina de quem desenvolve.
 
 Servidor em UTC é o padrão; qualquer `time.Now()` sem conversão explícita é bug.
 
@@ -13,9 +13,9 @@ Servidor em UTC é o padrão; qualquer `time.Now()` sem conversão explícita é
 | Camada | Regra |
 | --- | --- |
 | Banco | `timestamptz`, nunca `timestamp` sem fuso |
-| Go | `time.Time` em UTC; conversão para o fuso da escola só na borda |
+| Go | `time.Time` em UTC; conversão para o fuso do negócio só na borda |
 | API | RFC 3339 com offset explícito (`2026-12-15T18:00:00-03:00`) |
-| UI | horário local da escola, com o fuso visível quando houver dúvida |
+| UI | horário local do negócio, com o fuso visível quando houver dúvida |
 | Log | RFC 3339 em UTC |
 | ICS | `TZID=America/Sao_Paulo`, com `VTIMEZONE` |
 
@@ -25,50 +25,42 @@ Duas coisas diferentes que se confundem:
 
 | Tipo | Exemplo | Como calcular |
 | --- | --- | --- |
-| **Duração** | janela de 24h, 20h após mensagem, 48h após falta, sessão de 30 min | instante + duração absoluta; independe de calendário |
-| **Horário de calendário** | véspera às 18h, dia da aula às 8h, mês do aniversário | data local no fuso da escola, convertida para UTC ao gravar |
+| **Duração** | janela de 24h, 20h após um evento, 48h, sessão de 30 min | instante + duração absoluta; independe de calendário |
+| **Horário de calendário** | véspera às 18h, dia do evento às 8h, mês do aniversário | data local no fuso do negócio, convertida para UTC ao gravar |
 
 Erro clássico: calcular "véspera" como `−24h`. Véspera é **dia anterior às 18h locais**, o
-que pode ser 45h ou 21h antes, dependendo do horário da aula.
+que pode ser 45h ou 21h antes, dependendo do horário do evento.
 
-## Fórmulas deste produto
+## Fórmulas de tempo do produto
 
-| Regra | Cálculo |
-| --- | --- |
-| Lembrete D-1 | `data_da_aula − 1 dia`, às 18:00 no fuso da escola |
-| Lembrete D-0 | `início_da_aula − 2h`, com piso às 08:00 locais |
-| Janela de 24h | `agora < última_mensagem_recebida + 24h` |
-| Retomada de abandono | `última_mensagem + 22h` (duração) |
-| Follow-up 20h | `última_mensagem_do_lead + 20h` (duração) |
-| Follow-up 7d | `max(t0 + 7 dias, última_interação + 3 dias)` |
-| Reoferta após falta | `falta + 48h` (duração) |
-| Aniversário | dia do nascimento, no mês corrente, às 10:00 locais; 29/02 vira 28/02 |
-| SLA e expediente | faixas locais de atendimento; fora delas o relógio pausa |
-| Senha temporária | 24h absolutas a partir da emissão |
+As fórmulas concretas — lembrete de véspera, retomada, follow-up, reoferta, aniversário e
+relógio de SLA — são **regra de negócio** e vivem em
+[`products/prospecta/negocio/regras.md`](../products/prospecta/negocio/regras.md). Este padrão
+define **como** elas são calculadas; a lista é do produto.
 
 ## Dia, semana e mês
 
-- **Turma** guarda `weekday` (seg…sáb) + `start_time` local, sem data absoluta: a data é
+- Evento **recorrente** guarda dia da semana + horário local, sem data absoluta: a data é
   derivada do calendário.
-- Fronteira de dia, semana e mês é sempre no fuso da escola.
-- "Hoje" na agenda é o dia local, não o UTC — às 22h de Brasília já é "amanhã" em UTC.
+- Fronteira de dia, semana e mês é sempre no fuso do negócio.
+- "Hoje" é o dia local, não o UTC — às 22h locais já é "amanhã" em UTC.
 
 ## Horário de atendimento
 
 - Faixas em hora local, com dias da semana.
 - `esta_aberto(agora)` converte para o fuso e compara; alimenta aviso de fora do horário,
-  pausa do SLA e adiamento do alerta (ADR-005).
+  pausa de relógio e adiamento de alerta.
 - Fora do expediente, "próxima abertura" é a próxima faixa válida — pode ser o mesmo dia.
 
 ## Casos de fronteira que precisam de teste
 
-1. mensagem às 23:59 e o cálculo de "véspera";
-2. aula às 8h30 com piso de D-0;
+1. evento às 23:59 e o cálculo de "véspera";
+2. horário com piso no início do dia (D-0);
 3. virada de mês no aniversário;
 4. 29 de fevereiro em ano não bissexto;
 5. janela de 24h aberta por 1 minuto;
-6. reancoragem do 7º dia quando a última interação foi no 6º;
-7. retomada às 22h atravessando a meia-noite local.
+6. reancoragem de "N dias" quando a última interação foi um dia antes;
+7. horário fixo às 22h que atravessa a meia-noite local.
 
 ## Testes
 

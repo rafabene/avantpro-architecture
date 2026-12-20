@@ -15,11 +15,12 @@ Instruções para qualquer pessoa ou agente que edite este repositório.
 | --- | --- |
 | Decisão de arquitetura | `products/<produto>/adr/` (promovida para `adr/` na raiz só com 2º produto) |
 | Regra de negócio, processo, roteiro | `products/<produto>/negocio/` |
+| Vocabulário de negócio (termo e identificador) | `products/<produto>/negocio/glossario.md` |
 | Como o produto funciona | `products/<produto>/arquitetura.md` |
 | O que a tela garante e recusa | `products/<produto>/interface.md` |
 | Contrato de API ou de evento | **não** aqui: vive no repositório de código, `packages/contracts/` |
 | Procedimento operacional | `products/<produto>/runbooks/` |
-| Padrão de código, teste, log | `standards/` |
+| Padrão de código, teste, log, execução | `standards/` |
 
 ## Estilo
 
@@ -33,8 +34,9 @@ Instruções para qualquer pessoa ou agente que edite este repositório.
 **Negócio em português, mecanismo em inglês**
 ([ADR-021](./products/prospecta/adr/021-idioma-de-identificador.md)).
 
-- O teste é o [glossário](./standards/glossario.md): termo que está lá (ou em `negocio/`)
-  vira identificador em português; o resto é inglês.
+- O teste é o vocabulário do produto (`products/<produto>/negocio/glossario.md`), mais o que
+  aparece em `negocio/`: termo que está lá vira identificador em português; o resto é inglês. A
+  regra e o glossário do **mecanismo** ficam em [standards/glossario.md](./standards/glossario.md).
 - **ASCII e sem acento** em identificador (`matricula`, `nao_apta`, `responsavel`); acento
   só em texto de tela e prosa.
 - Recurso no **plural** (`/turmas`); campo no singular (`turma_id`).

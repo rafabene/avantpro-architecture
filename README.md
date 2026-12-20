@@ -16,7 +16,7 @@ mover, dividir ou fundir repositórios de código sem quebrar a documentação.
 ## Estrutura
 
 ```text
-standards/    # padrões globais: API, erros, dados, integração, IA, frontend, testes, makefile, git, segurança
+standards/    # padrões globais: API, erros, dados, integração, IA, frontend, testes, makefile, git, segurança, execução
 products/     # um diretório por produto
   _template/  # esqueleto para um produto novo (copiar, não editar)
   _archived/  # produtos descontinuados (criado sob demanda)
@@ -34,10 +34,13 @@ products/<produto>/
 ├── negocio/           # o que o dono do negócio decide
 │   ├── processo.md    # fluxo: atores, estados, tempos, métricas
 │   ├── regras.md      # políticas que o sistema faz cumprir
-│   └── roteiros.md    # copy das mensagens
+│   ├── roteiros.md    # copy das mensagens
+│   ├── glossario.md   # vocabulário do negócio (o que é decisão de nome)
+│   └── exemplos.md    # cenários de conversa como critério de aceite (opcional)
 ├── adr/               # decisões de arquitetura, numeradas
 ├── interface.md       # telas, operações e recusas visíveis
 ├── arquitetura.md     # como o sistema funciona
+├── ROADMAP.md         # cadência de entregas do produto
 └── runbooks/          # operação, criado quando o procedimento existir
 ```
 

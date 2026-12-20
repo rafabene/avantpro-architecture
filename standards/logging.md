@@ -12,8 +12,8 @@
 | Nível | Regra de decisão |
 | --- | --- |
 | `debug` | detalhe de execução; nunca ligado em produção |
-| `info` | operação de negócio concluída: lead criado, mensagem enviada, aula registrada |
-| `warn` | o sistema se recuperou sozinho: retry, dedupe, `131060`, template sem janela |
+| `info` | operação concluída com efeito: registro criado, mensagem enviada |
+| `warn` | o sistema se recuperou sozinho: retry, dedupe, espera que se resolve |
 | `error` | exige alguém: falha de envio, banco indisponível, webhook com assinatura inválida |
 
 Regra única: **"o sistema se recuperou sozinho?"** Sim → `warn`. Não → `error`.
@@ -29,48 +29,40 @@ Regra única: **"o sistema se recuperou sozinho?"** Sim → `warn`. Não → `er
 
 ## Campos por contexto
 
-| Contexto | Campos |
-| --- | --- |
-| Conversa | `conversation_id`, `contact_id`, `lead_id` |
-| Mensagem | `message_id`, `wamid`, `direction`, `type` |
-| Template | `template_id`, `category`, `janela_aberta` |
-| Follow-up | `follow_up_id`, `rule`, `attempt`, `scheduled_for` |
-| Webhook | `provider`, `event_type`, `dedupe` (`novo`/`repetido`) |
-| Autenticação | `user_id`, `action` (`login`, `logout`, `reset`) |
+Cada fluxo acrescenta os seus — **ids sempre, nomes nunca**. O conjunto concreto por fluxo
+nasce com o código que loga, e não é repetido aqui: duas listas divergem na primeira mudança.
 
-IDs sempre; nomes nunca.
+Regra para id: o id **interno** do nosso domínio vem primeiro; id do provedor entra só quando
+é a única forma de reconciliar o evento com o que ele mandou.
 
 ## O que logar por evento
 
 - **Webhook recebido**: tipo, ids, resultado do dedupe, duração do processamento.
-- **Envio**: provider, categoria, `wamid` quando chegar, custo estimado.
-- **Job**: reivindicado, enviado, cancelado **com motivo** (`sem_vaga`, `opt_out`,
-  `matricula`), dead letter.
-- **Falha de terceiro**: código do provedor (`META_OUTSIDE_24H_WINDOW`,
-  `NUMBER_BLOCKED`), nunca o corpo inteiro da resposta.
+- **Envio**: provedor, categoria, id do provedor quando ele devolver, custo estimado.
+- **Job**: reivindicado, enviado, cancelado **com motivo**, dead letter.
+- **Falha de terceiro**: o código do provedor, nunca o corpo inteiro da resposta.
 - **Autorização**: `403` e falha de assinatura de webhook — são eventos auditados.
 
 ## O que nunca entra no log
 
-Corpo de mensagem, `mediaLink`, token, senha, e-mail completo, nome da criança, CPF,
-payload cru de webhook, `Problem.detail` com dado pessoal. Ver
+Corpo de mensagem, link de mídia, token, senha, e-mail completo, nome de pessoa — ainda mais
+de menor —, CPF, payload cru de webhook, `Problem.detail` com dado pessoal. Ver
 [ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md) e
 [segurança](./seguranca.md).
 
 ## Exemplos
 
 ```go
-// certo
-log.InfoContext(ctx, "mensagem enviada",
-    "conversation_id", c.ID, "message_id", m.ID, "wamid", m.WAMID,
-    "category", "marketing", "template_id", tpl.ID)
+// certo: id do nosso domínio, e o id do provedor só para reconciliar
+log.InfoContext(ctx, "envio concluído",
+    "recurso_id", r.ID, "evento_id", e.ID, "provedor_id", e.ProviderID)
 
 // errado: corpo da mensagem e telefone
-log.InfoContext(ctx, "mensagem enviada", "texto", msg.Body, "telefone", contact.Phone)
+log.InfoContext(ctx, "mensagem enviada", "texto", msg.Body, "telefone", contato.Telefone)
 ```
 
 ## Retenção e volume
 
-- 90 dias de retenção, sem PII (ADR-019).
+- A retenção é decisão de LGPD do produto (ADR-019); o número vive lá, não aqui.
 - Não logar cada evento SSE; logar apenas conexão, desconexão e erro.
 - Log de `debug` em produção exige variável explícita e prazo curto de uso.

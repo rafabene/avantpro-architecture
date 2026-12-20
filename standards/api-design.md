@@ -3,19 +3,18 @@
 ## Versionamento e URL
 
 - Prefixo `/api/v1`; mudança que quebra compatibilidade abre `/api/v2`.
-- Recursos de negócio no **plural**, em **português**, **ASCII e sem acento**: `/contatos`,
-  `/conversas`, `/leads`, `/turmas`, `/agendamentos`, `/planos`, `/interesses`.
+- Recursos de negócio no **plural**, em **português**, **ASCII e sem acento**. A lista de
+  recursos reais é o contrato (`packages/contracts/`), não esta página.
 - Recurso de **mecanismo** fica em inglês: `/health/ready`. A fronteira é o
   [glossário](./glossario.md) ([ADR-021](../products/prospecta/adr/021-idioma-de-identificador.md)).
 - **Ação de mecanismo sem recurso a nomear fica como verbo**: `/login`, `/logout`. Ação de
-  **negócio** nunca: ela é sub-recurso do que muda (`/conversas/{id}/assumir`).
+  **negócio** nunca: ela é sub-recurso do que muda — `POST /<recurso>/{id}/<acao>`.
 - O próprio ator usa `me` no lugar do id (`/users/me/password`). `me` é mecanismo, e não
   aparece em rota de negócio.
-- **Empréstimo naturalizado fica**: `/follow-ups`, não `/seguimentos`. Vale para `lead`,
-  `template`, `status`, `check-in`, `wamid`.
-- Compostos com hífen: `/aulas-experimentais`, `/cards-de-planos`.
-- Ação que não é CRUD entra como sub-recurso por `POST`: `/conversas/{id}/assumir`,
-  `/conversas/{id}/mensagens`, `/agendamentos/{id}/cancelar`.
+- **Empréstimo naturalizado fica**: `/follow-ups`, não a tradução forçada. A lista do que é
+  empréstimo está no vocabulário do produto.
+- Compostos com hífen (`/dois-termos`), nunca camelCase nem underline.
+- Ação que não é CRUD entra como sub-recurso por `POST`, nunca como verbo no lugar do recurso.
 - **A regra vale para a nossa API, não para a de terceiros**: `/v1/messages` do provedor
   continua exatamente como ele publica.
 
@@ -23,12 +22,12 @@
 
 | Item | Regra |
 | --- | --- |
-| Campos de negócio | `snake_case`, português, ASCII sem acento (`nome_aluno`, `data_nascimento`, `dono_id`) |
+| Campos de negócio | `snake_case`, português, ASCII sem acento (`data_nascimento`, `valor_total`) |
 | Campos de mecanismo | `snake_case`, inglês (`page`, `per_page`, `total`, `created_at`) |
 | IDs | UUID (v7 quando gerado por nós) |
 | Datas | RFC 3339 com offset explícito |
 | Dinheiro | inteiro em centavos |
-| Enums de negócio | `snake_case`, português, ASCII, valores fechados e documentados (`aula_agendada`, `nao_apta`) |
+| Enums de negócio | `snake_case`, português, ASCII, valores fechados e documentados |
 
 ## Envelope
 
@@ -67,8 +66,8 @@ declarada não existe.
 
 `POST` que cria ou dispara efeito externo aceita `Idempotency-Key`:
 
-- obrigatório em envio de mensagem e criação de follow-up;
-- a chave é derivada de dados estáveis (`conversa + regra + janela`);
+- obrigatório onde o efeito é externo e repetir custa: envio e disparo de cadência;
+- a chave é derivada de dados **estáveis do domínio**, nunca de timestamp nem de texto (a composição de cada rota é decisão do produto);
 - repetição com a mesma chave e mesmo corpo devolve a resposta original;
 - mesma chave com corpo diferente → `409`.
 - `Idempotency-Key` do cliente é **diferente** da idempotência de webhook recebido.
@@ -76,8 +75,8 @@ declarada não existe.
 ## Atualização
 
 - `PUT`: substituição completa.
-- `PATCH`: atualização parcial com JSON Merge Patch (`application/merge-patch+json`), usado
-  nas transições de estado (etapa do lead, presença, avaliação).
+- `PATCH`: atualização parcial com JSON Merge Patch (`application/merge-patch+json`), o certo
+  para transição de estado de um recurso.
 
 ## Paginação
 
@@ -87,21 +86,21 @@ declarada não existe.
 ## Ordenação e filtro
 
 `sort` com `-` para descendente (`sort=-created_at`); filtros por campo explícito
-(`state`, `stage`, `owner_id`). Sem filtro livre em coluna arbitrária.
+(`state`, `status`, `<campo>_id`). Sem filtro livre em coluna arbitrária.
 
 ## Autenticação e cabeçalhos
 
 - Sessão por cookie `__Host-`, CSRF por cabeçalho em métodos que mudam estado
   ([segurança](./seguranca.md)).
-- Serviço (bot/worker) usa credencial própria, com escopo separado, e não acessa rotas de
-  sessão.
+- Serviço (worker, integração) usa credencial própria, com escopo separado, e não acessa
+  rotas de sessão.
 - `X-Request-Id` aceito na entrada e sempre ecoado na resposta.
 
 ## Tempo real
 
-- `GET /api/v1/eventos` (SSE) com `Last-Event-ID`, filtrado por papel, sem timeout de
-  escrita.
-- Envio continua `POST`; SSE só empurra `{tipo, id}`, e o cliente busca o objeto.
+- Um canal de eventos (SSE) com `Last-Event-ID`, filtrado por papel, sem timeout de escrita.
+  A rota concreta é contrato do produto.
+- A escrita continua `POST`; o canal só empurra `{tipo, id}`, e o cliente busca o objeto.
 
 ## Contrato
 

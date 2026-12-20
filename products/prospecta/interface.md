@@ -1,10 +1,10 @@
 # Prospecta — Interface
 
-O que cada tela precisa **garantir e recusar**. Não é especificação visual: layout,
-componente e espaçamento pertencem ao `apps/web`. Aqui ficam as operações e as recusas
-que a UI tem que tornar visíveis — sem elas, a regra de negócio morre na tela.
+O que cada tela precisa **garantir e recusar**: as operações e as recusas que a UI tem que
+tornar visíveis — sem elas, a regra de negócio morre na tela.
 
-Sem imagem neste repositório. Se houver desenho, é link para Figma ou para o código.
+O que **não** entra aqui — especificação visual, componente, detalhe de implementação, imagem —
+está definido no [padrão de documentação](../../standards/documentation.md).
 
 ## Telas mínimas por versão
 
@@ -148,5 +148,6 @@ chamado de suporte.
 
 ## O que não está aqui
 
-Componentes, hooks, estado local, estilo, acessibilidade e responsividade: tudo isso
-vive no `apps/web`, onde é testável. Wireframe, quando existir, é link.
+Componentes, hooks, estado local, estilo, acessibilidade e responsividade: vivem no
+`apps/web`, onde são testáveis. A regra é do
+[padrão de documentação](../../standards/documentation.md).
