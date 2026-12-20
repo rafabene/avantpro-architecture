@@ -19,6 +19,12 @@ Formato que o **release-it** consome para versionar e gerar changelog:
 [rodapé opcional]
 ```
 
+O repositório de **código** roda os três hooks da tabela. O de **arquitetura** não tem código
+para formatar, testar ou compilar: roda só o `pre-push`, com a recusa de commit sem assinatura e
+nada mais. `links` fica na CI porque depende de rede, e `markdownlint` porque já é rápido lá — os
+dois são proibidos no `pre-commit` pela regra 2 ou pela 1. O guard de assinatura é **o mesmo
+script** nos dois repositórios, e é o único que a `main` exige dos dois.
+
 Regras:
 
 - **descrição**: imperativa, minúscula, sem ponto final, até 72 caracteres.
@@ -61,9 +67,9 @@ BREAKING CHANGE: variável de provedor passa a ser obrigatória.
 
 ## Hooks locais
 
-Configurados em **`lefthook.yml` na raiz do repositório de código**, versionado e revisado
-como código. Hook editado à mão em `.git/hooks` não sobrevive a clone e não existe para o
-próximo dev.
+Configurados em **`lefthook.yml` na raiz de cada repositório**, versionado e revisado como
+código. Hook editado à mão em `.git/hooks` não sobrevive a clone e não existe para o próximo
+dev.
 
 | Hook | Roda | Meta |
 | --- | --- | --- |
@@ -81,9 +87,9 @@ Regras:
    reordenar com efeito colateral ou aplicar migração não são.
 4. **`--no-verify` é permitido**, mas o PR continua obrigado a passar na CI, e o commit
    feito com bypass é revisado antes do push.
-5. **`lefthook install`** é passo de setup do repositório de código, exposto como
-   `make setup` ([makefile](./makefile.md)): sem ele, cada dev tem um conjunto diferente de
-   hooks.
+5. **`lefthook install`** é passo de setup dos dois repositórios: no de código está exposto
+   como `make setup` ([makefile](./makefile.md)), e no de arquitetura é o comando direto, porque
+   lá não há Makefile. Sem ele, cada dev tem um conjunto diferente de hooks.
 
 ## Assinatura
 
