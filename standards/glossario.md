@@ -36,6 +36,7 @@ decide os casos que parecem domínio mas são mecanismo:
 | provedor do canal | `provider` | `provedor` |
 | quem chama a API, ou o cliente HTTP de terceiro | `client` | `cliente` |
 | segredo e token do canal | `WebhookSecret`, `ChannelToken` | `segredo`, `token_canal` |
+| estado e ciclo de vida do canal | `channel`, `AccountUpdate`, `connected`, `disconnected` | `canal`, `conectado`, `desconectado` |
 | fuso horário | `Timezone` | `fuso`, `timezone` |
 | origem liberada no CORS | `CORSOrigin` | `origem` |
 | paginação | `page`, `per_page`, `total` | `pagina`, `por_pagina` |
