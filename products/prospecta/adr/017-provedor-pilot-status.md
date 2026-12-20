@@ -56,9 +56,11 @@ seria carregar no domínio o que a plataforma garante hoje.
 1. **Identidade em três campos**: `internal_id` (id do 202), `wamid` (id da Meta) e
    `bsuid`. Dedupe por `wamid` **e** por `internal_id` — em número oficial o
    `Idempotency-Key` do webhook **não** vem no envelope da Meta.
-2. **Mídia é nossa**: baixar o arquivo do `mediaLink` e gravar no nosso storage no mesmo
-   evento. O link deles é conveniência, não arquivo — e foto de criança não pode
-   depender de URL pública de terceiro.
+2. **Mídia é nossa**: baixar o arquivo do `mediaLink` e gravar no nosso storage **logo depois do
+   aceite**, e não durante ele. O link deles é conveniência, não arquivo — e foto de criança não
+   pode depender de URL pública de terceiro. O que a ingestão grava ao aceitar é o ponteiro e a
+   conferência (`sha256`); os bytes são trabalho seguinte, porque o aceite tem prazo do provedor
+   e não pode esperar download.
 3. **Templates**: nosso catálogo é a fonte da verdade; o `templateId` é ponteiro.
    Proibido `marketingOptions.aiRewriteEnabled` — copy é aprovada, não reescrita.
    Mudança de copy = template novo (nome fica reservado ~30 dias após excluir).
