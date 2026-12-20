@@ -22,7 +22,7 @@ Formato que o **release-it** consome para versionar e gerar changelog:
 Regras:
 
 - **descrição**: imperativa, minúscula, sem ponto final, até 72 caracteres.
-- **escopo**: módulo (`inbox`, `scheduler`, `whatsapp`, `api`, `ui`) ou a chave do ticket
+- **escopo**: módulo ou área (`api`, `web`, `<módulo do produto>`) ou a chave do ticket
   quando o commit resolve um. O release-it ignora o escopo para versionar.
 - **`!`** e/ou rodapé `BREAKING CHANGE:` marcam quebra de compatibilidade.
 - Rodapé `Refs:` / `Closes:` liga ao GitHub; a chave do Jira vai no escopo.
@@ -52,11 +52,11 @@ primeiro `1.0.0` é uma decisão de produto, não consequência de um commit.
 ### Exemplos
 
 ```text
-feat(inbox): permite assumir conversa com posse atômica
-fix(scheduler): reancora o follow-up de 7 dias após resposta
-feat(whatsapp)!: troca o adaptador do provedor
+feat(api): permite assumir o recurso com posse atômica
+fix(scheduler): reancora a cadência após resposta
+feat(channel)!: troca o adaptador do provedor
 
-BREAKING CHANGE: variável WA_PROVIDER passa a ser obrigatória.
+BREAKING CHANGE: variável de provedor passa a ser obrigatória.
 ```
 
 ## Hooks locais

@@ -38,7 +38,7 @@ fronteira seja verificável.
 ## Decisão
 
 **Identificador de negócio em português; identificador de mecanismo em inglês.** A
-fronteira é o [glossário](../../../standards/glossario.md), não a intuição.
+fronteira é o [glossário do produto](../negocio/glossario.md), não a intuição.
 
 > Se o termo está no glossário ou aparece em `negocio/`, o identificador é **português**.
 > Se não está, é **inglês**.

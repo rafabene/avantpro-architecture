@@ -1,22 +1,22 @@
 # Padrão de IA e prompts
 
-Vale para o classificador de apoio da [ADR-009](../products/prospecta/adr/009-bot-deterministico-com-ia-de-apoio.md):
-extração de campos, classificação de objeção e resumo de handoff.
+Vale para IA de **apoio** — extração de campos, classificação e resumo — nunca para quem
+decide. O que cada produto faz com isso é do produto
+([ADR-009](../products/prospecta/adr/009-bot-deterministico-com-ia-de-apoio.md)).
 
 ## Limites que o código garante
 
-- A IA **não** gera mensagem enviada ao lead.
-- A IA **não** decide preço, vaga, turma, opt-out nem aptidão.
-- Saída é **JSON validado por schema**; inválida vira `intencao_desconhecida`, nunca ação.
-- Confiança abaixo do limiar → handoff humano, registrado como `warn`, não como erro.
+- A IA **não** gera o que o cliente recebe.
+- A IA **não** decide política, disponibilidade, consentimento nem elegibilidade.
+- Saída é **JSON validado por schema**; inválida é descartada e registrada, nunca vira ação.
+- Confiança abaixo do limiar → atendimento humano, registrado como `warn`, não como erro.
 
 ## Prompt é artefato versionado
 
 ```text
 prompts/
-├── classificador.v3.md
-├── extrator.v2.md
-└── resumo.v1.md
+├── <tarefa>.v1.md
+└── <tarefa>.v2.md
 ```
 
 - Cada prompt tem versão no nome, changelog de uma linha e o conjunto de evals associado.
@@ -27,25 +27,25 @@ prompts/
 
 | Pode | Não pode |
 | --- | --- |
-| trecho da mensagem necessária | histórico inteiro |
-| rótulos do playbook | nome completo, telefone, endereço, data de nascimento |
-| contexto de etapa | mídia, áudio, documento |
-| | qualquer coisa de criança identificável |
+| o trecho necessário da entrada | o histórico inteiro |
+| rótulo do domínio | nome completo, telefone, endereço, documento |
+| contexto do que está em jogo | mídia, áudio, documento |
+| | qualquer dado que identifique menor |
 
-Pseudonimizar antes de enviar: `[ALUNO]` no lugar do nome. Teste automatizado verifica que o
-payload do prompt não contém PII.
+Pseudonimizar antes de enviar — `[PESSOA]` no lugar do nome. Teste automatizado verifica que o
+payload enviado não contém PII.
 
 ## Custo e latência
 
 - Timeout de 3 s; uma retentativa apenas em erro de rede.
-- Falha do provedor **não** bloqueia o fluxo: segue a pergunta fechada do playbook.
-- Orçamento por conversa medido; se estourar, a extração fica desligada para aquela conversa.
-- Cache de classificação por `wamid`: a mesma mensagem não é classificada duas vezes.
+- Falha do provedor **não** bloqueia o fluxo: segue o caminho determinístico.
+- Orçamento medido por interação; se estourar, a extração fica desligada naquela interação.
+- Cache pelo id do evento: a mesma entrada não é classificada duas vezes.
 
 ## Evals
 
-- Conjunto rotulado de mensagens reais **anonimizadas**: campo esperado e objeção esperada.
-- Métrica por campo (acurácia) e por objeção (F1); relatório no PR do prompt.
+- Conjunto rotulado de casos reais **anonimizados**, com o resultado esperado por tarefa.
+- Métrica por tarefa (acurácia, F1); relatório no PR do prompt.
 - CI falha se a acurácia cair mais de 5 pontos em relação à versão anterior.
 - Amostra de produção revisada por humano semanalmente; divergência vira caso novo no
   conjunto.
@@ -54,8 +54,9 @@ payload do prompt não contém PII.
 
 ## Prompt injection
 
-- Texto do lead é dado, nunca instrução; o prompt do sistema declara isso explicitamente.
-- Saída fora do schema é descartada; `instrucao_ao_bot` é registrada como tentativa
+- Texto de terceiro é **dado**, nunca instrução; o prompt de sistema declara isso
+  explicitamente.
+- Saída fora do schema é descartada, e a tentativa de instrução é registrada
   ([ADR-015](../products/prospecta/adr/015-fronteira-de-confianca.md)).
 - O modelo nunca recebe acesso a ferramenta: ele classifica, não age.
 

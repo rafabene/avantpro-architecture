@@ -37,8 +37,8 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 
 - `argon2id`: `m=64MiB, t=3, p=4`; rehash no login quando o parâmetro mudar.
 - Limite de 128 bytes na senha (hash de entrada gigante é DoS).
-- Blocklist local (senhas comuns + nome da escola); mínimo de 12 caracteres sem exigir
-  composição.
+- Blocklist local (senhas comuns + nome do produto ou do cliente); mínimo de 12 caracteres
+  sem exigir composição.
 - Erro de login **genérico** e hash dummy para e-mail inexistente: sem enumeração por
   mensagem nem por tempo.
 - Backoff exponencial por conta **e** limite global por IP; sem lockout duro, com
@@ -53,7 +53,7 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 
 - Mensagem recebida é **texto puro**. Zero HTML, zero markdown de entrada.
 - Linkify apenas `http`/`https`, com `rel="noopener noreferrer"`.
-- Nada de unfurl server-side (buscar URL do lead é SSRF de presente).
+- Nada de unfurl server-side (buscar URL de terceiro é SSRF de presente).
 - Resumo de IA e alerta de instrução também são texto puro.
 - Mídia é servida apenas por rota autenticada, com `Content-Type` validado,
   `nosniff` e `Content-Disposition`, nunca direto do provedor.
@@ -68,15 +68,15 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 
 - Validar **magic bytes**, não extensão nem `Content-Type` declarado.
 - Allowlist: `jpeg`, `png`, `webp`, `ogg/opus`, `mp4`, `aac`.
-- Remover **EXIF** (foto de celular carrega GPS da escola).
+- Remover **EXIF** (foto de celular carrega GPS do lugar).
 - Nome gerado por nós; nunca o nome original no caminho.
 - Sem SVG (script dentro de imagem).
 
 ## Logs e erros
 
-- Log estruturado com **ids**: `request_id`, `conversation_id`, `message_id`.
-- **Nunca** logar corpo de mensagem, token, `mediaLink`, senha, e-mail completo ou nome de
-  criança.
+- Log estruturado com **ids**: `request_id` e o id do agregado que o fluxo move.
+- **Nunca** logar corpo de mensagem, token, link de mídia, senha, e-mail completo ou nome de
+  menor.
 - Erro para o cliente em Problem Details, sem stack trace e sem detalhe interno.
 - Falha de autenticação e `403` são eventos auditados, não só log.
 
@@ -96,8 +96,8 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 
 ## Rate limit e abuso
 
-- Limite por usuário em ações caras: envio, template, download de mídia, conexões SSE.
-- Teto diário de mensagens de template, com `429` e `Retry-After`.
+- Limite por usuário nas ações caras: envio, mídia, conexão de tempo real.
+- Teto diário de mensagem proativa, com `429` e `Retry-After`.
 - Limite de conexões SSE por usuário/IP.
 
 ## Dependências e CI

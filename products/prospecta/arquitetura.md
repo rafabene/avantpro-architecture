@@ -61,6 +61,32 @@ Regras que o adaptador garante, independentemente do provedor:
 Em número oficial o provedor encaminha o **envelope nativo da Meta** — o parser é o
 mesmo nas duas implementações, o que é justamente o que torna a migração barata.
 
+### O que o canal faz e o que não faz
+
+| Recurso | Suportado | Observação |
+| --- | --- | --- |
+| texto, mídia, template | sim | mídia é copiada para o nosso storage |
+| botões (até 3), lista (até 10) | sim | só em sessão, não em template |
+| localização (pin) | sim | só em mensagem livre |
+| botão de URL em template | sim | usado no "ver no mapa" |
+| **grupos** | **não** | fica no app da escola |
+| **chamadas** | **não** | idem |
+| insights de template | não em coexistência | métrica sai do nosso banco |
+
+### Detalhes que o adaptador respeita
+
+- **Dedupe**, em ordem de confiabilidade: `wamid` da mensagem, id interno do provedor, id do
+  evento (`number.*`, `account.*`). Nunca por conteúdo.
+- `markRead: false` nas mensagens do bot, para o atendente ver a conversa como nova.
+- Varredura de falhas por status (`GET .../messages?status=FAILED`): nem toda falha chega em
+  webhook.
+- `131060` (unsupported) é **esperado** na primeira mensagem: `warn`, não `error`, e não marca
+  a conversa como falha.
+- A tradução do erro do provedor para o nosso `code` é contrato de integração e vive com ele,
+  em `packages/contracts/`.
+- Fixtures de payload real **anonimizado**, um por caso: texto, mídia, botão, status,
+  `referral`, duplicata, assinatura inválida, `131060`.
+
 ## Automação e IA
 
 A conversa é conduzida por máquina de estados com texto do playbook
@@ -146,6 +172,16 @@ Dados pessoais: nome e telefone do responsável, nome e idade do aluno, e data d
 nascimento apenas quando necessária ao mecanismo de aniversário. Retenção e base legal
 definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
+## API
+
+- Os `code` de erro são contrato e vivem em `packages/contracts/erros.yaml`; a convenção está no
+  padrão `standards/catalogo-de-erros.md`.
+- **Idempotência de envio**: a chave é derivada de dados estáveis do domínio — conversa, regra e
+  janela —, nunca de timestamp ou de texto.
+- **Tempo real**: `GET /api/v1/eventos` (SSE) com `Last-Event-ID`, filtrado por papel; o canal
+  só empurra `{tipo, id}` e o cliente busca o objeto. Envio continua `POST`.
+- `PATCH` é o verbo das transições de estado (etapa do funil, presença, avaliação).
+
 ## Integrações
 
 | Sistema | Direção | Protocolo | Contrato |
@@ -168,6 +204,58 @@ no navegador, e 8080 é a API, chamada pelo proxy em `/api` e `/health`. A linha
 existe para testar o que vai para produção, não para o dia a dia — lá o front vai embutido e
 sobrou uma origem só, sem CORS. É por isso que `ALLOWED_ORIGIN` só é necessário em
 desenvolvimento.
+
+### Variáveis previstas
+
+| Grupo | Variáveis | Obrigatória sempre? |
+| --- | --- | --- |
+| Base | `ENVIRONMENT`, `PORT`, `LOG_LEVEL`, `SCHOOL_TIMEZONE` | sim |
+| Banco | `DATABASE_URL` | sim |
+| Canal | `WA_PROVIDER`, `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_HMAC_SECRET` | só com `WA_PROVIDER` definido |
+| Templates | `WA_TEMPLATE_*` (nomes por chave do playbook) | só com canal ativo |
+| Bot/worker | `FOLLOWUP_WORKER_ENABLED`, `FOLLOWUP_BATCH_SIZE` | sim |
+| IA | `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS` | chave e modelo só com IA ligada |
+| Mídia | `MEDIA_BUCKET`, `MEDIA_MAX_BYTES` | só com mídia ativa |
+| Acesso | `SESSION_TTL_IDLE`, `SESSION_TTL_ABSOLUTE`, `ALLOWED_ORIGIN` | sim |
+
+**Número de teste** é configuração, não código (ADR-015): responde sem persistir e sem enviar
+template.
+
+## Observabilidade e operação
+
+| Grupo | Métrica | Para quê |
+| --- | --- | --- |
+| Fila | `fila_pendentes`, `fila_idade_maxima_segundos`, `fila_dead_letter_total` | detectar worker parado antes do cliente |
+| Envio | `mensagens_enviadas_total{categoria}`, `mensagens_falhas_total{motivo}` | custo e saúde do canal |
+| Webhook | `webhooks_recebidos_total`, `webhooks_duplicados_total`, `webhook_atraso_segundos` | ingestão saudável |
+| Atendimento | `conversas_aguardando`, `espera_p95_segundos` | SLA real, não prometido |
+| Canal | `numero_desconectado_total`, `circuit_open` | canal caiu |
+| Custo | `templates_enviados_total{categoria}` | fatura previsível |
+| Negócio | `agendamentos_total`, `comparecimentos_total`, `matriculas_total` | funil |
+
+| Alerta | Limiar | Dono |
+| --- | --- | --- |
+| Dead letter | `> 0` por 5 min | dev |
+| Fila parada | mais antigo `> 10 min` | dev |
+| Webhook pausado | `circuit_open = 1` | dev |
+| Número desconectado | evento recebido | dev + escola |
+| Falha de envio | `> 5%` em 15 min | dev |
+| Espera no atendimento | `p95 > 20 min` em horário comercial | escola |
+| Erro `5xx` | `> 1%` em 15 min | dev |
+| Backup atrasado | sem backup há 24h | dev |
+
+| SLO (interno) | Alvo | Janela |
+| --- | --- | --- |
+| Inbox disponível em horário comercial | 99% | 30 dias |
+| Envio de mensagem aceito | 99% | 30 dias |
+| Ingestão de webhook (p95) | < 2 s | 7 dias |
+| Fila drenada (p95) | < 5 min | 7 dias |
+
+Dois painéis, separados: **operação** (fila, canal, erros, espera — quem olha é o dev) e
+**negócio** (funil, no-show, fora do roteiro, toques humanos — quem olha é a escola).
+
+Nenhum alvo de SLO vira promessa ao lead; a regra da [ADR-005](./adr/005-handoff-bot-humano.md)
+continua valendo.
 
 ## Riscos e dívidas conhecidas
 

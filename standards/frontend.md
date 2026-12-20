@@ -1,13 +1,14 @@
 # Padrão de frontend
 
-Vale para o `apps/web` (React + Vite, [ADR-006](../products/prospecta/adr/006-frontend-react-spa.md)).
+Vale para o front da linha: SPA em React + Vite, com os tipos gerados do contrato
+(`packages/contracts/`, no repositório de código).
 
 ## Estrutura
 
 ```text
 src/
-├── features/          # inbox, turmas, playbook, interesses — por domínio
-│   └── inbox/
+├── features/          # uma pasta por domínio de tela
+│   └── <dominio>/
 │       ├── components/
 │       ├── hooks/
 │       └── index.tsx
@@ -55,7 +56,7 @@ necessário) e **desconectado** (tempo real).
 
 ## Datas e números
 
-- Formatar sempre no fuso da escola ([tempo e fuso](./tempo-e-fuso.md)); nunca
+- Formatar sempre no fuso do negócio ([tempo e fuso](./tempo-e-fuso.md)); nunca
   `toLocaleString()` sem timezone.
 - Dinheiro vem em centavos e é formatado na borda de exibição.
 - Data relativa ("há 5 min") só em lista; detalhe mostra data absoluta.
@@ -63,21 +64,22 @@ necessário) e **desconectado** (tempo real).
 ## Texto e idioma
 
 - Rótulo de enum vem do dicionário de interface; **nunca exibir o valor cru**
-  (`nao_apta` → "Não apta").
-- Vocabulário do [glossário](./glossario.md); acento é permitido na tela, não no
+  (`em_analise` → "Em análise").
+- Vocabulário do [glossário do produto](../products/prospecta/negocio/glossario.md); acento é
+  permitido na tela, não no
   identificador.
-- Mensagem do lead é renderizada como **texto puro** ([segurança](./seguranca.md)).
+- Conteúdo de terceiro é renderizado como **texto puro** ([segurança](./seguranca.md)).
 
 ## Acessibilidade mínima
 
-- Foco visível em tudo; navegação por teclado na inbox (lista, conversa, envio).
+- Foco visível em tudo; navegação por teclado na lista e no formulário de envio.
 - Contraste AA; alvo de toque de 40 px.
 - `aria-live="polite"` para mensagem nova; nunca mover o foco sem ação do usuário.
 - Formulário com `label` associado e erro anunciado.
 
 ## Performance
 
-- Lista de mensagens virtualizada; conversa longa é regra, não exceção.
+- Lista longa virtualizada: o caso comum é lista grande, não exceção.
 - Code-split por rota; bundle inicial sem biblioteca de gráfico.
 - Imagem servida por rota autenticada, com `loading="lazy"`.
 

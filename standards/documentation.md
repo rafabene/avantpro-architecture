@@ -26,8 +26,8 @@ Não é ADR, mesmo quando tem consequência técnica:
   parágrafo "Por quê"
 - escopo de produto ("o que entra no v1") → `README.md` do produto
 
-O teste rápido: se a frase começa com "a escola vai oferecer" ou "quantas vezes o
-aluno pode", é negócio.
+O teste rápido: se a frase começa com "o cliente vai oferecer" ou "quantas vezes a pessoa
+pode", é negócio.
 
 Uma ADR não descreve implementação. Um `arquitetura.md` não decide nada novo: se uma
 explicação começa com "optamos por", ela pertence a uma ADR.
@@ -39,6 +39,14 @@ explicação começa com "optamos por", ela pertence a uma ADR.
 - O `000-template.md` do produto é copiado, nunca editado.
 - ADR aceita não é editada: correção vira nova ADR que substitui a anterior.
 - Sem chave de ticket no texto.
+
+## O que o documento não carrega
+
+- **Especificação visual**: layout, componente e espaçamento pertencem ao código do front.
+- **Detalhe de implementação**: componente, hook, estado local, estilo, acessibilidade e
+  responsividade vivem no código, onde são testáveis.
+- **Imagem binária**: wireframe, quando existir, entra como link para a ferramenta ou para o
+  código — nunca como arquivo no repositório.
 
 ## Diagramas
 

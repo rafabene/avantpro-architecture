@@ -2,8 +2,8 @@
 
 ## Nomes
 
-- Tabela de negócio no **singular**, português, ASCII: `contato`, `aluno`, `turma`,
-  `agendamento`, `plano`, `interesse`, `conversa`, `mensagem`, `lead`, `follow_up`.
+- Tabela de negócio no **singular**, português, ASCII. A lista real é o schema, e o schema
+  vive nas migrações do repositório de código.
 - Tabela de mecanismo em inglês: `session`, `audit_log`, `migration`. O usuário do sistema
   segue o identificador `user` (rota `/users`, tipo `User`), mas a **tabela** chama-se
   `app_user`: `user` é palavra reservada no PostgreSQL e exigiria quoting em toda query. A
@@ -21,22 +21,21 @@
 | --- | --- | --- |
 | Chave primária | `uuid` | v7 quando gerado por nós |
 | Telefone | `text` | E.164, `unique`, normalizado na borda |
-| BSUID | `text` | `unique` quando presente, `null` quando não |
+| Identificador externo opcional | `text` | `unique` quando presente, `null` quando não |
 | Dinheiro | `bigint` | centavos, nunca `float` nem `numeric` |
 | Data/hora | `timestamptz` | nunca `timestamp` sem fuso ([tempo](./tempo-e-fuso.md)) |
 | Enum | `text` + `CHECK` | ver seção abaixo |
 | Booleano | `boolean` | `not null default false` |
-| JSON | `jsonb` | só para dado sem consulta relacional; nunca PII de conversa |
+| JSON | `jsonb` | só para dado sem consulta relacional; nunca PII de terceiro |
 
 ### Por que `text` + `CHECK` e não `enum`
 
 ```sql
-CREATE TABLE lead (
-  id    uuid PRIMARY KEY,
-  etapa text NOT NULL,
-  CONSTRAINT ck_lead_etapa CHECK (
-    etapa IN ('novo','qualificado','aula_agendada','compareceu',
-              'em_fechamento','matriculado','aguardando_retorno','perdido')
+CREATE TABLE pedido (
+  id     uuid PRIMARY KEY,
+  estado text NOT NULL,
+  CONSTRAINT ck_pedido_estado CHECK (
+    estado IN ('aberto', 'pago', 'cancelado')
   )
 );
 ```
@@ -47,43 +46,44 @@ CREATE TABLE lead (
 | Remover valor | exige recriar o tipo e as colunas | remove da lista e migra os dados |
 | Migração reversível | difícil | `down` é o inverso |
 
-`enum` compensa para conjunto imutável; etapa de funil não é.
+`enum` compensa para conjunto imutável; conjunto que a regra de negócio muda, não.
 
 Alteração segura, sem lock longo na tabela:
 
 ```sql
-ALTER TABLE lead DROP CONSTRAINT ck_lead_etapa;
-ALTER TABLE lead ADD CONSTRAINT ck_lead_etapa CHECK (
-  etapa IN (..., 'novo_valor')
+ALTER TABLE pedido DROP CONSTRAINT ck_pedido_estado;
+ALTER TABLE pedido ADD CONSTRAINT ck_pedido_estado CHECK (
+  estado IN (..., 'novo_valor')
 ) NOT VALID;
 
-ALTER TABLE lead VALIDATE CONSTRAINT ck_lead_etapa;  -- passo separado
+ALTER TABLE pedido VALIDATE CONSTRAINT ck_pedido_estado;  -- passo separado
 ```
 
 `NOT VALID` vale imediatamente para registros novos e deixa a validação do histórico para
 depois.
 
-O que isso **não** resolve: rótulo (a tela traduz `nao_apta` para "Não apta") e duplicação
-da lista entre migração e código — coberta por um teste que insere cada valor da constante.
+O que isso **não** resolve: rótulo (a tela traduz o valor pelo dicionário de interface) e
+duplicação da lista entre migração e código — coberta por um teste que insere cada valor da
+constante.
 
-Conjunto que a escola edita (etapas, motivos) não cabe em `CHECK`: aí é tabela de domínio
-com FK. As nossas listas são fixas por decisão.
+Conjunto que o cliente edita não cabe em `CHECK`: aí é tabela de domínio com FK. Lista fixa por
+decisão do produto, sim.
 
 ## Chaves e unicidade
 
-- `mensagem.wamid` **unique** — é a idempotência da Meta.
-- `follow_up.idempotency_key` **unique** — evita job duplicado.
-- `contato.telefone` **unique**; `sessao.token_hash` **unique**.
-- Índice único parcial para "um ativo por aluno": `unique (aluno_id) where estado = 'agendado'`.
+- Chave de idempotência **unique** — é o que impede job ou mensagem duplicada.
+- Identificador de terceiro **unique** quando é a chave de deduplicação do evento.
+- `unique` onde a regra é "só um" (telefone, token), no banco e não só no código.
+- Índice único **parcial** para "um ativo por X": `unique (<x>_id) where estado = 'ativo'`.
 
 ## Exclusão
 
 | Caso | Comportamento |
 | --- | --- |
-| Conversa, mensagem, mídia | **hard delete** por retenção ([ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md)) |
+| Dado pessoal de terceiro | **hard delete** ao fim da retenção ([ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md)) |
 | Usuário | **desativação** (`ativo = false`), nunca delete — auditoria precisa do autor |
-| Contato com aluno matriculado | mantém o mínimo legal; conteúdo é apagado |
-| Interesse | `estado = descartado` + motivo, depois hard delete |
+| Registro com guarda legal | mantém o mínimo legal; o conteúdo é apagado |
+| Registro descartado | estado + motivo, depois hard delete |
 
 Soft delete genérico (`deletado_em` em tudo) foi rejeitado: transforma toda consulta em
 filtro e briga com o direito de eliminação.
@@ -93,15 +93,15 @@ filtro e briga com o direito de eliminação.
 `audit_log` só cresce, e isso é regra do **banco**, não do código: um gatilho **falha** em
 `UPDATE` e em `DELETE`, para bug de aplicação não apagar prova.
 
-- A única porta é a retenção de 5 anos
-  ([ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md)), ligada por flag
+- A única porta é a retenção decidida na
+  [ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md), ligada por flag
   explícita na transação de quem a aplica (`app.audit_purge`). Sem porta, a auditoria
   cresceria para sempre; com exceção implícita, a retenção seria invisível.
 - `actor_id` referencia o usuário com `RESTRICT`: o autor continua resolvível porque usuário
   é desativado, nunca apagado.
 - **Ato e prova são uma transação**: ação privilegiada que não consegue registrar auditoria
   não acontece.
-- Guarda **ato, alvo e motivo**; nunca conteúdo de conversa, telefone ou nome.
+- Guarda **ato, alvo e motivo**; nunca conteúdo de mensagem, telefone ou nome.
 - O alvo de uma falha de login é o **endereço alegado**, em claro: é ele que responde "que
   conta está sendo sondada", e o dado já vive em `app_user` pelo mesmo período. Diverge do log
   de propósito — lá a leitura é ampla e a retenção, 90 dias. Segue sendo dado de fora: teto de
@@ -129,7 +129,7 @@ filtro e briga com o direito de eliminação.
 
 ### Regras
 
-- **Forward-only**, numeradas (`0001_cria_contato.sql`), uma por PR, nunca editadas depois
+- **Forward-only**, numeradas (`0001_cria_<tabela>.sql`), uma por PR, nunca editadas depois
   de aplicadas — correção é migração nova.
 - `up` e `down` **testados** na CI: aplicar, reverter, reaplicar.
 - Mudança em tabela viva segue **expand/contract**:
@@ -144,15 +144,15 @@ filtro e briga com o direito de eliminação.
 ## Transações e concorrência
 
 - Transação curta; nada de chamada HTTP dentro dela.
-- Reserva de vaga: `SELECT ... FOR UPDATE` na turma ([ADR-007](../products/prospecta/adr/007-reserva-atomica-de-vaga.md)).
-- Fila de follow-up: `SELECT ... FOR UPDATE SKIP LOCKED` ([ADR-003](../products/prospecta/adr/003-scheduler-duravel-de-follow-up.md)).
-- Envio de mensagem **fora** da transação: grava estado `pendente`, envia, atualiza — com
-  idempotency key para o retry.
-- Contador materializado é proibido onde dá para derivar (`available_seats` é consulta).
+- Recurso escasso: `SELECT ... FOR UPDATE` na linha disputada, não no agregado inteiro.
+- Fila: `SELECT ... FOR UPDATE SKIP LOCKED`.
+- Chamada de saída (mensagem, webhook) **fora** da transação: grava estado `pendente`, envia,
+  atualiza — com idempotency key para o retry.
+- Contador materializado é proibido onde dá para derivar: disponibilidade é consulta.
 
 ## Consultas
 
-- FK sempre indexada; índice em coluna de filtro frequente (`estado`, `agendado_para`).
+- FK sempre indexada; índice na coluna de filtro frequente (`estado`, data de agenda).
 - `EXPLAIN` antes do merge em consulta nova sobre tabela grande.
 - Paginação sempre; sem `SELECT *` em endpoint público.
 - N+1 é bug: carregar relação em lote, não em laço.

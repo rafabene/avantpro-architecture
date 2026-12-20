@@ -26,7 +26,8 @@ Estilo não entra: formatter e linter resolvem; discussão de estilo em review �
 ## Comentários e nomes
 
 - Comentário explica **por que**, não o quê. Código que precisa de "o que" está mal nomeado.
-- Nome segue o [glossário](./glossario.md); sinônimo novo no código é bug de vocabulário.
+- Nome segue o vocabulário do produto (`negocio/glossario.md`) e a regra de
+  [idioma](./glossario.md); sinônimo novo no código é bug de vocabulário.
 - `TODO` só com dono e motivo; `TODO` órfão é dívida escondida.
 
 ## Definition of done
