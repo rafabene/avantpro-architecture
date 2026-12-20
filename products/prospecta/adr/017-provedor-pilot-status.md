@@ -38,7 +38,7 @@ O risco a controlar não é "usar terceiro": é **ficar preso a ele**.
 ```text
 apps/api/internal/whatsapp/
 ├── port.go      # interface: Enviar, EnviarTemplate, BaixarMidia, JanelaAberta,
-│                #            Templates, Capacidades
+│                #            Templates, Capabilities
 ├── pilot/       # implementação atual (HTTP + webhook do agregador)
 └── meta/        # implementação direta (Graph API), quando migrar
 ```
@@ -75,7 +75,7 @@ seria carregar no domínio o que a plataforma garante hoje.
 8. **Nada de recurso exclusivo do agregador** no core: grupos, canais e stories ficam no
    app. Se um dia forem usados, entram como dependência declarada.
 9. **Capacidade é declarada, não presumida**: a porta responde o que o provedor faz
-   (`Capacidades`), e o domínio **pergunta**. Sem isso, um provedor sem template aprovado ou
+   (`Capabilities`), e o domínio **pergunta**. Sem isso, um provedor sem template aprovado ou
    sem janela obrigaria a mudar regra de negócio para trocar de canal — que é exatamente o
    que a porta existe para impedir.
 
