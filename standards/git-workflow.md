@@ -111,6 +111,11 @@ Regras:
 
 - **O título do PR segue Conventional Commits**, porque o merge é **squash** e o título vira
   a mensagem do commit — é dele que o release-it lê o changelog.
+- **Os métodos de merge do repositório são só squash** (merge e rebase desligados): é essa
+  configuração que faz o título virar a mensagem do commit, e é ela que tira da UI a variante de
+  `Update branch` que reescreve os commits **sem assinatura**. Configuração que contradiz o
+  padrão não dá erro na hora — aparece no merge seguinte, quando a mensagem do commit vem de
+  outro lugar (ou quando o merge é bloqueado por `required_signatures`).
 - Descrição com: o que mudou e como testar.
 - **Vincule a issue no corpo do PR**, com a palavra-chave certa:
 
