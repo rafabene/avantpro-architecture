@@ -13,9 +13,9 @@
 | Regra | Detalhe |
 | --- | --- |
 | Assinatura | HMAC-SHA256 do **corpo cru**, comparação em tempo constante |
-| Replay | exigir timestamp dentro de janela (±5 min) e deduplicar por id estável |
-| Resposta | `200` em menos de 5 s; processamento sempre assíncrono |
-| Duplicata | `200` sem reprocessar |
+| Replay | provedor que manda timestamp: exigir dentro da janela (±5 min). Provedor que **não** manda: a defesa é a dedupe pela chave da entrega, e o atraso máximo possível é o do retry dele — não há janela a conferir |
+| Resposta | `200` significa **gravado**: processe na requisição. Só o que é lento — a reação, com bot, IA e envio — fica fora dela, porque amarra o aceite a terceiros. Guardar o corpo cru para processar depois é guardar conteúdo de mensagem em repouso (ADR-019) |
+| Duplicata | `200` sem reprocessar: a dedupe é da ingestão, na mesma transação do efeito, e repetir não pode duplicar efeito |
 | Evento desconhecido | `200` + log `info`, nunca `5xx` |
 | Payload inválido | `200` + log `warn` (evita retry infinito de erro permanente) |
 | Falha transitória nossa | `5xx` para o provedor reenviar |
