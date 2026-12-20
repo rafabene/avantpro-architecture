@@ -96,11 +96,16 @@ Regras:
 - Todo commit é assinado (`git commit -S`), inclusive os gerados pelo release-it: configure
   `git.commitArgs`/`sign` na ferramenta, senão o release quebra a regra.
 - Sem `Co-Authored-By` e sem atribuição de ferramenta ou IA no commit, no código ou no PR.
-- **Rebase feito fora do ambiente com a chave não assina.** Atualizar a branch pelo GitHub
-  (`Update branch`) ou por `gh pr update-branch` derruba a assinatura dos commits que reescreve — e
-  aí o ruleset bloqueia o merge que a atualização existia para permitir. Como o ruleset também
-  exige status atualizado, a atualização é necessária: ela é **local**, com a chave, e o push é
-  `--force-with-lease`. O check `signature` avisa cedo, na PR, em vez de no botão de merge.
+- **Atualizar a branch tem dois caminhos, e só um perde a assinatura.** O ruleset exige
+  `required_signatures` **e** status atualizado, então atualizar é obrigatório quando a `main`
+  anda. Pelo **merge** (`gh pr update-branch`, sem `--rebase`; na UI é *Update with merge commit*,
+  que ela esconde quando `required_linear_history` está ligado, mas a API aceita) quem cria o
+  commit é o GitHub, **assinado**, e os seus não são tocados — o squash achata o merge depois, e a
+  `main` continua linear. Pelo **rebase** — a variante que a UI põe na frente — os commits são
+  **reescritos sem assinatura**, e o merge fica bloqueado pelo ruleset que a atualização existia
+  para permitir. Quando o rebase for inevitável (conflito, ou histórico que precisa mudar), ele é
+  **local**, com a chave, e o push é `--force-with-lease`. O check `signature` avisa cedo, na PR,
+  em vez de no botão de merge.
 
 ## Pull request
 
