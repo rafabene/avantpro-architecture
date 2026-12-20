@@ -3,8 +3,8 @@
 ## Princípio
 
 - **Armazenar em UTC** (coluna `timestamptz`, `time.Time` em UTC).
-- **Decidir e exibir no fuso do negócio** — uma variável IANA (o fuso do cliente), nunca no
-  fuso do servidor, do container ou da máquina de quem desenvolve.
+- **Decidir e exibir no fuso do negócio** — uma variável IANA, nunca no fuso do servidor, do
+  container ou da máquina de quem desenvolve.
 
 Servidor em UTC é o padrão; qualquer `time.Now()` sem conversão explícita é bug.
 

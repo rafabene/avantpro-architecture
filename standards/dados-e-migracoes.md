@@ -66,8 +66,8 @@ O que isso **não** resolve: rótulo (a tela traduz o valor pelo dicionário de 
 duplicação da lista entre migração e código — coberta por um teste que insere cada valor da
 constante.
 
-Conjunto que o cliente edita não cabe em `CHECK`: aí é tabela de domínio com FK. Lista fixa por
-decisão do produto, sim.
+Conjunto que o próprio negócio edita não cabe em `CHECK`: aí é tabela de domínio com FK. Lista
+fixa por decisão, sim.
 
 ## Chaves e unicidade
 

@@ -37,8 +37,8 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 
 - `argon2id`: `m=64MiB, t=3, p=4`; rehash no login quando o parâmetro mudar.
 - Limite de 128 bytes na senha (hash de entrada gigante é DoS).
-- Blocklist local (senhas comuns + nome do produto ou do cliente); mínimo de 12 caracteres
-  sem exigir composição.
+- Blocklist local (senhas comuns + o nome do próprio negócio); mínimo de 12 caracteres sem
+  exigir composição.
 - Erro de login **genérico** e hash dummy para e-mail inexistente: sem enumeração por
   mensagem nem por tempo.
 - Backoff exponencial por conta **e** limite global por IP; sem lockout duro, com

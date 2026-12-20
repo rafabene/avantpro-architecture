@@ -37,7 +37,7 @@ A separação por build tag existe para que o teste rápido não dependa de Dock
   assinatura inválida. As fixtures concretas ficam com o contrato do produto.
 - Os exemplos do produto viram teste, não documentação morta: caso de `negocio/` que ninguém
   testa é caso que ninguém garante.
-- Payload real só depois de anonimizado: nunca telefone, nome ou mídia de cliente.
+- Payload real só depois de anonimizado: nunca telefone, nome ou mídia de pessoa real.
 
 ## Contrato
 

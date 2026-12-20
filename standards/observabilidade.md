@@ -37,8 +37,7 @@ A lista de métricas, os limiares de alerta com dono e os alvos de SLO são **de
 produto** — vivem no `arquitetura.md` dele. O que este padrão fixa:
 
 - **toda métrica tem dono e ação**: alerta sem dono e sem o que fazer é ruído, não observabilidade;
-- **SLO é interno**. Ele mede, não promete: nenhum alvo vira promessa ao cliente na tela ou no
-  texto;
+- **SLO é interno**. Ele mede, não promete: nenhum alvo vira promessa na tela nem no texto;
 - **painel de operação e painel de negócio são separados**. Misturar faz quem olha latência
   olhar conversão, e ninguém olha o que importa;
 - **retenção de métrica e de log** é decisão de LGPD do produto
