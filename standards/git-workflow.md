@@ -69,7 +69,7 @@ próximo dev.
 | --- | --- | --- |
 | `pre-commit` | format + lint do que está **staged** + **secret scan** | < 5 s |
 | `commit-msg` | regex de Conventional Commits | instantâneo |
-| `pre-push` | `go vet` + unitário do pacote alterado | < 60 s |
+| `pre-push` | `go vet` + unitário do pacote alterado + recusa de commit sem assinatura | < 60 s |
 
 Regras:
 
