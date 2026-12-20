@@ -57,9 +57,6 @@ payload cru de webhook, `Problem.detail` com dado pessoal. Ver
 [ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md) e
 [segurança](./seguranca.md).
 
-E-mail completo é regra **daqui**: a auditoria tem regra própria, com outra leitura e outra
-retenção ([dados e migrações](./dados-e-migracoes.md)).
-
 ## Exemplos
 
 ```go
