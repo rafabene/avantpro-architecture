@@ -174,7 +174,7 @@ definidos na [ADR-019](./adr/019-lgpd-retencao-e-eliminacao.md).
 
 ## API
 
-- Os `code` de erro são contrato e vivem em `packages/contracts/erros.yaml`; a convenção está no
+- Os `code` de erro são contrato e vivem em `packages/contracts/erros.md`; a convenção está no
   padrão `standards/catalogo-de-erros.md`.
 - **Idempotência de envio**: a chave é derivada de dados estáveis do domínio — conversa, regra e
   janela —, nunca de timestamp ou de texto.
