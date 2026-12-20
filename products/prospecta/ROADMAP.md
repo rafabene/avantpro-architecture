@@ -17,6 +17,7 @@ Uma conversa real entra, é classificada por papel e alguém consegue responder.
 | Pendências | SLA estourando, fechamento pendente, presença não marcada, interesse aguardando vaga |
 | Ambiente | número de teste da Meta, túnel, simulador de webhook |
 | Coexistência | onboarding do número da escola com o app, sync de histórico e consumo de `smb_message_echoes` (ADR-016) |
+| Retenção | apagar o que a ADR-019 manda, com prazo por dado — os dois de 30 dias (mídia não usada, data de nascimento) mordem no primeiro mês de uso real |
 
 ## v0.5 — Qualificação e agenda
 
