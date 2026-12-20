@@ -90,6 +90,11 @@ Regras:
 - Todo commit é assinado (`git commit -S`), inclusive os gerados pelo release-it: configure
   `git.commitArgs`/`sign` na ferramenta, senão o release quebra a regra.
 - Sem `Co-Authored-By` e sem atribuição de ferramenta ou IA no commit, no código ou no PR.
+- **Rebase feito fora do ambiente com a chave não assina.** Atualizar a branch pelo GitHub
+  (`Update branch`) ou por `gh pr update-branch` derruba a assinatura dos commits que reescreve — e
+  aí o ruleset bloqueia o merge que a atualização existia para permitir. Como o ruleset também
+  exige status atualizado, a atualização é necessária: ela é **local**, com a chave, e o push é
+  `--force-with-lease`. O check `signature` avisa cedo, na PR, em vez de no botão de merge.
 
 ## Pull request
 
