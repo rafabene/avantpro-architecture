@@ -90,8 +90,9 @@ humano, cancelar ou reagendar follow-up, registrar avaliação não aprovada, re
 matrícula, criar ou desativar usuário.
 
 A lista é do que a decisão de negócio exige, **não um teto do que se audita**: evento de
-segurança também entra — falha de login, `403` e troca de senha, inclusive a do primeiro
-acesso, que é a prova de que a senha temporária foi substituída
+**autenticação e autorização** também entra, nomeado pela sua causa — acesso e falha de
+login, `403` (papel, CSRF, origem, senha temporária pendente) e troca de senha, inclusive a
+do primeiro acesso, que é a prova de que a senha temporária foi substituída
 ([segurança](../../../standards/seguranca.md)).
 
 ## Consequências
