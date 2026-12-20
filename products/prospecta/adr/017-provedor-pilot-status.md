@@ -37,13 +37,19 @@ O risco a controlar não é "usar terceiro": é **ficar preso a ele**.
 
 ```text
 apps/api/internal/whatsapp/
-├── port.go      # interface: Enviar, EnviarTemplate, BaixarMidia, JanelaAberta, Templates
+├── port.go      # interface: Enviar, EnviarTemplate, BaixarMidia, JanelaAberta,
+│                #            Templates, Capacidades
 ├── pilot/       # implementação atual (HTTP + webhook do agregador)
 └── meta/        # implementação direta (Graph API), quando migrar
 ```
 
 O resto do sistema importa **apenas `port.go`**. Nenhum pacote de negócio conhece o
 provedor.
+
+A neutralidade é para a **rota oficial**: `pilot` e `meta` entregam o mesmo envelope da Meta,
+e é isso que torna a migração barata. A via não oficial (alternativa 3) segue rejeitada — ela
+não tem webhook assinado, template aprovado nem `service-window`, e preparar a porta para ela
+seria carregar no domínio o que a plataforma garante hoje.
 
 ### Regras de uso que preservam a saída
 
@@ -68,6 +74,10 @@ provedor.
    eventos por no máximo 48h.
 8. **Nada de recurso exclusivo do agregador** no core: grupos, canais e stories ficam no
    app. Se um dia forem usados, entram como dependência declarada.
+9. **Capacidade é declarada, não presumida**: a porta responde o que o provedor faz
+   (`Capacidades`), e o domínio **pergunta**. Sem isso, um provedor sem template aprovado ou
+   sem janela obrigaria a mudar regra de negócio para trocar de canal — que é exatamente o
+   que a porta existe para impedir.
 
 ## Migração para a API própria
 
