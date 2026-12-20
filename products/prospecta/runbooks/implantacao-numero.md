@@ -45,7 +45,8 @@ Guardar o **signing secret** na criação — ele só aparece uma vez. Validar
 
 1. **Dedupe** por `wamid` **e** por id interno; em número oficial o `Idempotency-Key` do
    webhook não vem no envelope da Meta.
-2. **Mídia**: baixar do `mediaLink` e gravar no nosso storage no mesmo evento.
+2. **Mídia**: baixar do `mediaLink` e gravar no nosso storage **logo depois do aceite** — o
+   download não entra no tempo de resposta do webhook.
 3. **Janela de 24h**: consultar `GET /v1/service-window` antes de enviar, com fallback
    pela última mensagem inbound.
 4. **Status**: ler `statuses[]` do envelope **e** varrer `GET /v1/messages?status=FAILED`.

@@ -52,7 +52,7 @@ Regras que o adaptador garante, independentemente do provedor:
 | Regra | Detalhe |
 | --- | --- |
 | Identidade | guarda `internal_id`, `wamid` e `bsuid`; dedupe pelos dois primeiros |
-| Mídia | baixa do provedor e grava no nosso storage no mesmo evento |
+| Mídia | baixa do provedor e grava no nosso storage, logo depois do aceite: o download não entra no tempo de resposta do webhook |
 | Templates | catálogo nosso; `templateId` do provedor é ponteiro |
 | Janela | `service-window` do provedor, com fallback pela última mensagem inbound |
 | Status | `statuses[]` do envelope + varredura de falhas silenciosas |
