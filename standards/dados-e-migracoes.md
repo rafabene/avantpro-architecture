@@ -88,6 +88,22 @@ com FK. As nossas listas são fixas por decisão.
 Soft delete genérico (`deletado_em` em tudo) foi rejeitado: transforma toda consulta em
 filtro e briga com o direito de eliminação.
 
+## Auditoria
+
+`audit_log` só cresce, e isso é regra do **banco**, não do código: um gatilho **falha** em
+`UPDATE` e em `DELETE`, para bug de aplicação não apagar prova.
+
+- A única porta é a retenção de 5 anos
+  ([ADR-019](../products/prospecta/adr/019-lgpd-retencao-e-eliminacao.md)), ligada por flag
+  explícita na transação de quem a aplica (`app.audit_purge`). Sem porta, a auditoria
+  cresceria para sempre; com exceção implícita, a retenção seria invisível.
+- `actor_id` referencia o usuário com `RESTRICT`: o autor continua resolvível porque usuário
+  é desativado, nunca apagado.
+- **Ato e prova são uma transação**: ação privilegiada que não consegue registrar auditoria
+  não acontece.
+- Guarda **ato, alvo e motivo**, nunca conteúdo de conversa, telefone, nome ou e-mail em
+  claro — na falha de login, o alvo é o hash do e-mail.
+
 ## Migrações
 
 ### Ferramenta e fluxo
