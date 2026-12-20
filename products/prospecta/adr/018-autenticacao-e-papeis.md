@@ -85,9 +85,14 @@ Decisões que valem explicitar:
 Usuário é **desativado, nunca apagado**: o autor de uma ação precisa continuar
 resolvível na auditoria.
 
-Ações auditadas: autorizar vaga extra, publicar playbook, enviar script humano, cancelar
-ou reagendar follow-up, registrar avaliação não aprovada, registrar matrícula, criar ou
-desativar usuário.
+Ações de **negócio** auditadas: autorizar vaga extra, publicar playbook, enviar script
+humano, cancelar ou reagendar follow-up, registrar avaliação não aprovada, registrar
+matrícula, criar ou desativar usuário.
+
+A lista é do que a decisão de negócio exige, **não um teto do que se audita**: evento de
+segurança também entra — falha de login, `403` e troca de senha, inclusive a do primeiro
+acesso, que é a prova de que a senha temporária foi substituída
+([segurança](../../../standards/seguranca.md)).
 
 ## Consequências
 
