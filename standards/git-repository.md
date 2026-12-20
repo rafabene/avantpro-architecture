@@ -49,27 +49,51 @@ O contexto do check é o **nome do job**, não `<workflow> / <job>`. Duas conseq
 
 ### Repositório de documentação (este)
 
-| Check | Workflow |
+| Contexto | Workflow |
 | --- | --- |
 | `markdownlint` | `markdown-lint.yml` |
-| `lychee` | `links.yml` |
+| `links` | `links.yml` |
 | `pr-title` | `pr-title.yml` — valida Conventional Commits no título do PR |
 
 Os três rodam em **todo PR**, sem filtro de caminho: check que não reporta bloqueia merge.
 
 ### Repositório de código
 
-| Check | Verifica |
-| --- | --- |
-| `Build / build` | compila |
-| `Lint / vet` | `go vet` + `staticcheck` |
-| `Unit / test` | testes rápidos |
-| `Integration / test` | Postgres via testcontainers |
-| `Frontend / lint` | `eslint` + `tsc --noEmit` |
-| `Contract / spec` | rota × spec OpenAPI |
-| `Migrations / check` | `up` e `down` aplicam |
-| `Secrets / scan` | segredo vazado no diff |
-| `E2E / test` | só em PR que toca fluxo crítico (condicional, mas obrigatório quando aplicável) |
+O **contexto** é o que a proteção referencia, e continua sendo o nome do job: a coluna
+`Contexto` é o que entra no ruleset, e `Workflow / job` é só o rótulo que o GitHub mostra no
+PR. Vale a mesma regra de unicidade acima — dois jobs com o mesmo nome deixam a proteção
+ambígua.
+
+| Workflow | Contexto | Verifica |
+| --- | --- | --- |
+| Build | `build` | compila o binário com o front embutido, e o `.env.example` valida |
+| Lint | `vet` | `go vet` (com e sem a tag de integração) + `staticcheck` |
+| Unit | `test` | unitário da API e do front |
+| Integration | `integration` | Postgres via testcontainers |
+| Frontend | `lint` | `eslint` + `tsc --noEmit` |
+| Contract | `spec` | a spec OpenAPI e o gerado em dia com ela (`rota × spec` é unitário, roda no `Unit`) |
+| Migrations | `migrations` | `up` aplica e `down` desfaz, em container descartável |
+| Secrets | `secrets` | segredo vazado no diff |
+| E2E | `e2e` | Playwright com a stack inteira |
+
+Três pontos em que a implementação corrigiu o que esta tabela prescrevia, registrados para
+não voltarem:
+
+- **`E2E` não pode ter job `test`.** A tabela pedia `Unit / test` e `E2E / test`; como o
+  contexto é o nome do job, os dois virariam `test` e a proteção ficaria ambígua — a
+  armadilha que a regra de unicidade logo acima descreve. O unitário fica com o nome.
+- **`check` e `scan` não nomeiam nada.** Viraram `migrations` e `secrets`: num ruleset de
+  nove contextos, o nome é a única pista do que o check faz.
+- **`E2E` roda em todo PR, não só no que toca fluxo crítico.** Check obrigatório que não
+  reporta trava o merge para sempre — a mesma armadilha que a seção deste repositório já
+  avisa ("check que não reporta bloqueia merge"). Rodar condicionalmente exige um job que
+  reporte sucesso quando o e2e é pulado; enquanto ele não existir, roda sempre.
+
+`staticcheck` é analisador **externo**, e lê o `export data` do compilador com uma cópia do
+`golang.org/x/tools`: a versão precisa conhecer o formato do Go em uso. **Subir o Go obriga a
+subir o `staticcheck` no mesmo PR**, senão o `Lint` quebra com "export data version ... is
+greater than maximum supported version ...". `go vet` não tem esse acoplamento porque o
+`cmd/vet` vem dentro da distribuição.
 
 ## Higiene de segurança do repositório
 
@@ -140,7 +164,7 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           { "context": "markdownlint" },
-          { "context": "lychee" },
+          { "context": "links" },
           { "context": "pr-title" }
         ]
       }
