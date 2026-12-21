@@ -61,7 +61,7 @@ está o que ela explica**. Componente e estilo ficam no `apps/web`.
 | Tipo | Onde aparece | Ancorada em | Texto vem de | `role` |
 | --- | --- | --- | --- | --- |
 | erro de **campo** | junto do campo que falhou, por `errors[].field` | o campo | `errors[].message` | do input (`aria-describedby`) |
-| erro do **formulário** | junto do formulário, depois do envio | o formulário | `detail` do Problem | `alert` |
+| erro do **formulário** | no **topo** do formulário, sob o título | o formulário | `detail` do Problem | `alert` |
 | mensagem do **sistema** | topo da tela de destino | a tela | o **estado** da navegação, que carrega o texto | `status` |
 | **degradação** | faixa fixa, no topo da área afetada | a área afetada | o estado do recurso | `status` |
 | **recusa** | junto do controle, **antes** da ação | o controle bloqueado | a condição que bloqueia | — (o controle já está desabilitado) |
@@ -76,6 +76,9 @@ A âncora também **explica** o `role`: o que se ancora num campo ou num formul�
 - **`detail` e `errors[].message` são escritos para o usuário** — curados, sem SQL, stack ou nome
   de tabela —, e é por isso que a tela os mostra direto. `title` é a categoria, e não aparece.
 - **A API manda todos os erros de campo de uma vez**; a tela mostra todos, nunca só o primeiro.
+- **O erro do formulário não encosta num campo**: no topo, ele lê como *do formulário*; logo abaixo
+  do último campo leria como *daquele campo* — e "e-mail ou senha inválidos" vira "senha errada",
+  que é outra coisa (e a ADR-018 exige que os dois casos tenham o **mesmo** texto).
 - **Regra só da tela** — o navegador não a expressa e o contrato não a cobre (as duas senhas
   batem, por exemplo) — tem o texto na própria tela. É uma **exceção declarada**.
 - **Falha sem resposta** (rede caída, timeout, processo morto) não tem `detail`: a tela usa **um**
