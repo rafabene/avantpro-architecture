@@ -70,6 +70,24 @@ está o que ela explica**. Componente e estilo ficam no `apps/web`.
 A âncora também **explica** o `role`: o que se ancora num campo ou num formulário **interrompe**
 (`alert`); o que se ancora na tela ou numa área **espera** (`status`).
 
+### Severidade
+
+O tipo diz *onde* a mensagem mora; a severidade diz *com que força*. São **eixos separados** — a
+mesma mensagem do sistema é informação quando confirma e atenção quando avisa.
+
+| Severidade | Quando | Cor (papel) |
+| --- | --- | --- |
+| **informação** | algo esperado: confirmação, vazio, estado normal | neutra |
+| **atenção** | pede o olho, mas não impede: degradação, recusa, contexto | âmbar |
+| **erro** | impediu a ação: campo inválido, recusa da API | vermelha |
+
+- **A cor é um papel, não um valor**: a paleta e o token são do `apps/web`.
+- **Cor nunca é o único sinal**: o texto da mensagem já diz o que aconteceu, e a cor confirma; num
+  indicador sem texto (um ponto, um selo) a severidade vem com palavra ou ícone — quem não
+  distingue vermelho de verde perderia a informação (WCAG 1.4.1). O contraste AA já vale aqui.
+- A mensagem do sistema **leva a severidade junto do texto** no estado: quem navega sabe o que
+  aconteceu e com que força.
+
 - **O `code` decide comportamento, nunca texto.** A tela faz `switch` no `code` para escolher o
   que *fazer* (voltar ao login, esperar, tentar de novo) — a frase vem no corpo. O front não
   guarda cópia do texto de erro.
