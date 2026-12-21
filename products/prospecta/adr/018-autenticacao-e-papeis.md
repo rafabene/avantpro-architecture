@@ -37,6 +37,10 @@ e editor de permissão é tela que ninguém mantém.
 - **Sem cadastro público.** `admin` cria o usuário e define senha temporária; a troca é
   obrigatória no primeiro acesso.
 - Senha esquecida: `admin` gera nova temporada. **Sem e-mail transacional** no v1.
+- **Trocar a senha rotaciona a sessão de quem trocou e derruba as outras.** A pessoa continua
+  dentro — ela acabou de provar quem é —, e o token que estava aberto em outra aba morre, que é
+  o que protege quem troca por suspeitar de vazamento. Sem a rotação, a troca obrigatória do
+  primeiro acesso terminava no login, logo depois de a pessoa entrar.
 - **Sessão no servidor**: token opaco, hash no banco, cookie `HttpOnly`, `Secure`,
   `SameSite=Lax`. Expiração: 12h ocioso, 7 dias absoluto.
 - CSRF por synchronizer token ligado à sessão, para métodos que mudam estado;
