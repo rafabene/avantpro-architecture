@@ -25,7 +25,8 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `lint` | verifica estilo, tipos, contrato e análise estática, sem escrever | — | sim |
 | `test` | teste unitário de todos os apps | — | sim |
 | `test-integration` | banco, fila e migração reais | Docker | sim |
-| `e2e` | jornada no navegador | stack de pé | sim, em PR de fluxo crítico |
+| `test-e2e` | jornada no navegador, no Playwright UI (espera você) | Docker e browser | não |
+| `test-e2e-headless` | o mesmo, headless | Docker e browser | sim, em PR de fluxo crítico |
 | `run` | processo de desenvolvimento da API, com recarregamento | `.env` | não |
 | `web` | processo de desenvolvimento do front | — | não |
 | `db-up` | Postgres local pronto para uso | Docker | como serviço do job |
@@ -95,7 +96,7 @@ mecanismo.
 
 Um alvo que deixa a máquina pronta, idempotente, sem surpresa:
 
-1. baixa dependências (`go mod download`, `npm ci`);
+1. baixa dependências (`go mod download`, `npm ci`, o browser do Playwright);
 2. copia `.env.example` para `.env` **só se `.env` não existir** — nunca sobrescreve;
 3. roda `lefthook install`;
 4. roda `config-check` para provar que a configuração copiada é válida;
@@ -130,7 +131,11 @@ comando do alvo são os mesmos, só muda o escopo — divergir de ferramenta con
 - `test` roda o unitário de **todos** os apps, sem Docker, sem rede e sem serviço externo;
   se passa só na máquina de quem escreveu, não é unitário. Meta: menos de 60 s.
 - `test-integration` exige Docker e pode ser lento; nunca entra em `pre-push`.
-- `e2e` exige a stack de pé e é o mais frágil dos três; roda em PR que toca fluxo crítico.
+- `test-e2e` e `test-e2e-headless` exigem Docker e o browser, e são os mais frágeis dos três.
+  São dois alvos com contratos opostos: `test-e2e` abre o **Playwright UI** e fica esperando
+  (depurar), `test-e2e-headless` roda e termina — e é o que a CI executa em PR de fluxo crítico.
+- `test-e2e` é de longa duração: como o `dev`, precisa derrubar o banco dele no `Ctrl-C`
+  (regra 11) — o UI não roda o teardown num `SIGINT`.
 - App sem teste não ganha alvo próprio: o alvo é do monorepo e falha se um app ficar sem
   cobertura de unitário.
 
