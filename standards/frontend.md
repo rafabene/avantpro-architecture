@@ -54,8 +54,8 @@ Regra: **regra de negócio de tela mora na feature**, não em componente compart
 
 ## Mensagens
 
-Cada família tem **uma** fonte de texto, e não há cópia na tela — com uma exceção declarada
-abaixo: a regra que o navegador não expressa e o contrato não cobre.
+Cada família tem **uma** fonte de texto, e não há cópia na tela — com as **duas exceções
+declaradas** abaixo, que são as únicas.
 
 | Família | Onde aparece | Texto vem de | `role` |
 | --- | --- | --- | --- |
@@ -70,7 +70,9 @@ abaixo: a regra que o navegador não expressa e o contrato não cobre.
   de tabela —, e é por isso que a tela os mostra direto. `title` é a categoria, e não aparece.
 - **A API manda todos os erros de campo de uma vez**; a tela mostra todos, nunca só o primeiro.
 - **Regra só da tela** — o navegador não a expressa e o contrato não a cobre (as duas senhas
-  batem, por exemplo) — tem o texto na própria tela. É a **exceção declarada**, e é a única.
+  batem, por exemplo) — tem o texto na própria tela. É uma **exceção declarada**.
+- **Falha sem resposta** (rede caída, timeout, processo morto) não tem `detail`: a tela usa **um**
+  texto próprio, genérico e único no app — o mesmo para toda falha de transporte.
 - **A mensagem do sistema carrega o texto no estado da navegação**, não numa chave de dicionário
   nem num query param: quem navega sabe o que aconteceu e escreve a frase; a tela de destino só
   conta. Vale **uma** navegação — navegue com `replace` para não voltar e revê-la.
