@@ -65,6 +65,14 @@ A separação por build tag existe para que o teste rápido não dependa de Dock
    ([git-repository](./git-repository.md));
 7. verificação de migração (up e down).
 
+## Isolamento do ambiente
+
+O teste não compartilha recurso com o ambiente de desenvolvimento — banco, portas (API e front),
+volume: tudo é dele, e **fixo**, porque o teste precisa saber onde as coisas estão.
+
+Recurso compartilhado faz o teste apagar ou ocupar o que a pessoa está usando, e o acoplamento é
+invisível até doer: o banco do dev some, ou a API do dev cai porque a porta estava tomada.
+
 ## Dados de teste
 
 - Nomes fictícios, sempre; nunca dado real, nem "só no ambiente de teste".
