@@ -22,7 +22,7 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `generate` | código gerado a partir do contrato | rede | sim |
 | `generate-check` | falha se o gerado divergir do contrato | rede | sim |
 | `format` | escreve formatação e corrige lint | — | não |
-| `lint` | verifica estilo, tipos e análise estática, sem escrever | — | sim |
+| `lint` | verifica estilo, tipos, contrato e análise estática, sem escrever | — | sim |
 | `test` | teste unitário de todos os apps | — | sim |
 | `test-integration` | banco, fila e migração reais | Docker | sim |
 | `e2e` | jornada no navegador | stack de pé | sim, em PR de fluxo crítico |
@@ -38,10 +38,12 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 Alvo fora dessa lista é permitido; alvo dessa lista que não existe é dívida, e alvo que
 existe e não faz o que a tabela promete é bug.
 
-Derivados por app (`lint-api`, `lint-web`, `test-api`, `test-web`) são bem-vindos para a CI
-manter o sinal por área: o agregado (`lint`, `test`) continua existindo e não muda de nome.
-Alvo de migração (`migrate-up`, `migrate-down`) só existe a partir da primeira migração;
-antes disso, a ausência é esperada e não é dívida.
+O agregado é o **único** alvo de verificação: `lint` cobre todos os apps e o contrato, e
+`test` cobre o unitário de todos os apps. Não existe derivado por área (`lint-api`,
+`test-web`): era um segundo nome para o mesmo comando, e nomes que se sobrepõem divergem em
+silêncio — a área que falhou se lê no log, não numa etiqueta de check. Alvo de migração
+(`migrate-up`, `migrate-down`) só existe a partir da primeira migração; antes disso, a
+ausência é esperada e não é dívida.
 
 Alvos usam o vocabulário do Make (`test`, `lint`, `run`), não tradução: identificador de
 negócio fica em português, mecanismo fica em inglês
