@@ -44,9 +44,38 @@ Regra: **regra de negócio de tela mora na feature**, não em componente compart
 
 ## Formulários
 
-- Validação espelhada do schema do contrato; erro por campo usando o `errors[].field`.
+- Validação de **forma** é a nativa do navegador (`required`, `type`, `minLength`, `pattern`), e o
+  front não reescreve o texto dela. Reimplementar a mesma regra no `onChange` é onde as duas
+  passam a divergir.
+- Validação de **regra** é do servidor, e é ele que diz o que corrigir em `errors[].message`
+  ([mensagens](#mensagens)).
 - Botão desabilitado durante submit, com feedback; nunca duplo-envio.
 - Mensagem de erro com ação ("tentar de novo"), não só "erro".
+
+## Mensagens
+
+Cada família de mensagem tem **uma** fonte de texto. Não existe segunda fonte, nem cópia na tela.
+
+| Família | Onde aparece | Texto vem de | `role` |
+| --- | --- | --- | --- |
+| erro do formulário | junto do formulário, depois do envio | `detail` do Problem | `alert` |
+| erro de campo | junto do campo, por `errors[].field` | `errors[].message` | descrito pelo input (`aria-describedby`) |
+| mensagem do sistema | topo da tela de destino | o **estado** da navegação, que carrega o texto | `status` |
+
+- **O `code` decide comportamento, nunca texto.** A tela faz `switch` no `code` para escolher o
+  que *fazer* (voltar ao login, esperar, tentar de novo) — a frase vem no corpo. O front não
+  guarda cópia do texto de erro.
+- **`detail` e `errors[].message` são escritos para o usuário** — curados, sem SQL, stack ou nome
+  de tabela —, e é por isso que a tela os mostra direto. `title` é a categoria, e não aparece.
+- **A API manda todos os erros de campo de uma vez**; a tela mostra todos, nunca só o primeiro.
+- **A mensagem do sistema carrega o texto no estado da navegação**, não numa chave de dicionário
+  nem num query param: quem navega sabe o que aconteceu e escreve a frase; a tela de destino só
+  conta. Vale **uma** navegação — navegue com `replace` para não voltar e revê-la.
+- **Sem toast.** A confirmação é a mensagem do sistema ou o estado da própria tela: o que aparece
+  e some sozinho não é lido por leitor de tela e não deixa rastro.
+- **Recusa aparece antes da ação**: o controle fica desabilitado com o motivo, no lugar de a pessoa
+  tentar e receber o erro depois ([interface](../products/prospecta/interface.md)).
+- Degradação (tempo real, canal) é **estado**, não evento: fica enquanto durar, com o motivo.
 
 ## Estados obrigatórios por tela
 
@@ -75,6 +104,7 @@ necessário) e **desconectado** (tempo real).
 - Foco visível em tudo; navegação por teclado na lista e no formulário de envio.
 - Contraste AA; alvo de toque de 40 px.
 - `aria-live="polite"` para mensagem nova; nunca mover o foco sem ação do usuário.
+- `role="alert"` no erro de formulário e `role="status"` na mensagem do sistema ([mensagens](#mensagens)).
 - Formulário com `label` associado e erro anunciado.
 
 ## Performance

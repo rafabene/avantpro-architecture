@@ -36,7 +36,9 @@ está lá, em vez de manter duas tabelas que envelhecem em ritmos diferentes.
    como alias por um ciclo.
 2. Um `code` ↔ um `type` da RFC 9457 ↔ uma entrada no catálogo.
 3. `HTTP` e `Retry` são decididos no catálogo, não no handler.
-4. A mensagem para o usuário é do dicionário de interface, não do `detail`.
+4. A mensagem para o usuário vem do **corpo**: `detail` no erro de topo, `errors[].message`
+   no de campo — os dois escritos para o usuário. O `code` decide comportamento, não texto
+   ([frontend](./frontend.md)).
 5. Código novo entra no mesmo PR que o cria, com teste do caminho que o produz.
 
 ## Como adicionar
