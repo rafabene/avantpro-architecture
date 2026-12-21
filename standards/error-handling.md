@@ -40,13 +40,15 @@ Regras:
 
 - `code` é **estável e legível por máquina** — é nele que o front faz `switch`, nunca no
   texto.
-- `detail` não contém dado pessoal nem detalhe interno (SQL, stack, nome de tabela).
+- `detail` não contém dado pessoal nem detalhe interno (SQL, stack, nome de tabela), e **é**
+  o texto que a tela mostra no erro de topo — escrito para o usuário. `title` é a categoria,
+  e não aparece ([frontend](./frontend.md)).
 - `errors[]` só para validação de campo, e com **todos** os erros de uma vez: parar no
   primeiro obriga o cliente a reenviar só para descobrir o próximo. JSON malformado não
   tem campo para apontar — aí é `400` sem `errors[]`.
 - `errors[].field` é o nome do campo como está no contrato; é por ele que a tela casa o
   erro ([frontend](./frontend.md)). O `errors[].code` serve a log e diagnóstico, **não** à
-  lógica da tela.
+  lógica da tela, e o `errors[].message` é o texto que a tela mostra junto do campo.
 - O `errors[].code` **não** entra no catálogo de erros — o catálogo governa só o `code` de
   topo. Ele diz por que **aquele** campo falhou, e tem dois tipos:
   - **forma** (validação estrutural, `400`): vocabulário fechado da tabela abaixo;
