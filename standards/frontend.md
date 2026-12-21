@@ -70,6 +70,19 @@ está o que ela explica**. Componente e estilo ficam no `apps/web`.
 A âncora também **explica** o `role`: o que se ancora num campo ou num formulário **interrompe**
 (`alert`); o que se ancora na tela ou numa área **espera** (`status`).
 
+### Redação
+
+- **O texto fala com quem está usando, não sobre o nosso sistema.** "Corpo", "CSRF", "payload",
+  "assinatura" e "entrega" são palavras nossas; o `detail` diz o que aconteceu **para o usuário**.
+- **Duas formas, uma por âncora**: o `detail` (formulário, tela) é **frase**, com ponto final; o
+  `errors[].message` (campo) é **rótulo curto**, sem ponto — ele vive colado no campo, e ali a
+  frase inteira atrapalha.
+- **Diz o que fazer** quando há o que fazer ("Confira o e-mail e a senha…", "Entre de novo."), e
+  não culpa a pessoa pelo que não é dela: `INVALID_CSRF` é *"A sessão perdeu a validade"*, não
+  *"token inválido"*.
+- **A recusa que não chega a uma tela não finge ser para o usuário**: o erro de webhook é técnico
+  de propósito, e o código diz isso.
+
 ### Severidade
 
 O tipo diz *onde* a mensagem mora; a severidade diz *com que força*. São **eixos separados** — a
