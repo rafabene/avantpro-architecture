@@ -75,7 +75,11 @@ declaradas** abaixo, que são as únicas.
   texto próprio, genérico e único no app — o mesmo para toda falha de transporte.
 - **A mensagem do sistema carrega o texto no estado da navegação**, não numa chave de dicionário
   nem num query param: quem navega sabe o que aconteceu e escreve a frase; a tela de destino só
-  conta. Vale **uma** navegação — navegue com `replace` para não voltar e revê-la.
+  conta. Navegue com `replace` para não voltar e revê-la.
+- **E a mensagem é consumida, não decorativa.** A tela a lê **uma vez** e apaga o estado do
+  histórico: sem isso, um `F5` a ressuscita — `location.state` é `history.state`, e o navegador o
+  preserva entre recarregamentos (medido). E ela **morre quando a tela age**: o primeiro envio a
+  tira, para o aviso não competir com o erro que acabou de aparecer.
 - **Sem toast.** A confirmação é a mensagem do sistema ou o estado da própria tela: o que aparece
   e some sozinho não é lido por leitor de tela e não deixa rastro.
 - **Recusa aparece antes da ação**: o controle fica desabilitado com o motivo, no lugar de a pessoa
