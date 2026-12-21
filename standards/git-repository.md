@@ -8,9 +8,9 @@ repositório no GitHub.
 
 | Configuração | Valor | Motivo |
 | --- | --- | --- |
-| Squash merge | **habilitado** | histórico linear e um commit por PR, que é o que o release-it lê |
+| Squash merge | **habilitado** | histórico linear, um commit por PR, e o **corpo da PR** no `git log` — a razão da mudança fica na história; é o que o `release-it` lê |
 | Merge commit | **desabilitado** | polui o histórico e quebra o changelog |
-| Rebase merge | **desabilitado** | cada commit da branch entraria solto no changelog |
+| Rebase merge | **desabilitado** | cada commit da branch entraria solto no changelog, e o **corpo da PR** — a razão — não entraria na história |
 | Atualização da branch | **rebase** (`strict` nos checks) | exige branch atualizada antes do merge, sem merge commit de `main` |
 | Auto-delete da branch após merge | habilitado | evita branch morta |
 | Auto-merge | habilitado | permite deixar o PR pronto esperando o último check |
