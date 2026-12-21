@@ -8,14 +8,37 @@ repositório no GitHub.
 
 | Configuração | Valor | Motivo |
 | --- | --- | --- |
-| Squash merge | **habilitado** | histórico linear e um commit por PR, que é o que o release-it lê |
+| Squash merge | **habilitado** | histórico linear, um commit por PR, e o **corpo da PR** no `git log` — a razão da mudança fica na história; é o que o `release-it` lê |
 | Merge commit | **desabilitado** | polui o histórico e quebra o changelog |
-| Rebase merge | **desabilitado** | cada commit da branch entraria solto no changelog |
-| Atualização da branch | **rebase** (`strict` nos checks) | exige branch atualizada antes do merge, sem merge commit de `main` |
+| Rebase merge | **desabilitado** | cada commit da branch entraria solto no changelog, e o **corpo da PR** — a razão — não entraria na história |
+| Atualização da branch | **rebase local, assinado** | não é exigida (`strict` desligado); quando há conflito, o rebase é local, e não o do servidor |
 | Auto-delete da branch após merge | habilitado | evita branch morta |
 | Auto-merge | habilitado | permite deixar o PR pronto esperando o último check |
 
-Resumindo o que se pede: **atualiza com rebase, entra com squash**.
+O **`strict` está desligado**: a PR não precisa estar em dia com a `main` para mergear. O motivo é
+o custo de mantê-lo — com ele, toda PR que a `main` deixava para trás exigia uma atualização de
+branch, e a única forma que preserva a assinatura é o rebase local (abaixo): um comando a mais em
+cada PR. O preço é conhecido e aceito: **a CI valida a branch contra a base do momento em que
+rodou**, e não a `main` de agora — dois PRs podem passar separados e quebrar juntos.
+
+Resumindo o que se pede: **entra com squash**; quando precisar, a branch se atualiza local, e
+assinada.
+
+### O rebase de atualização é **local**, com a chave
+
+Atualizar deixou de ser obrigatório, mas continua sendo o caminho quando há conflito — e aí ele é
+**local**: o botão *Update branch* reescreve os commits nos servidores do GitHub, **que não têm a
+sua chave**, e eles saem sem assinatura (`verified=false`) — o `required_signatures` recusa no
+merge, e o check `signature` acusa na PR antes dele.
+
+```bash
+git fetch origin && git rebase origin/main
+git push --force-with-lease
+```
+
+O `--force-with-lease` é seguro **aqui**: o que ele substitui é justamente o rebase sem
+assinatura. E a regra de não fazer `force-push` depois que a revisão começou segue valendo — não
+há revisão a preservar quando o commit nem assina.
 
 ## Proteção da `main` (ruleset)
 
@@ -29,7 +52,7 @@ Resumindo o que se pede: **atualiza com rebase, entra com squash**.
 | Bloquear force push | sim |
 | Bloquear exclusão da branch | sim |
 | Exigir commits assinados | sim |
-| Checks obrigatórios | sim, com **branch atualizada** (`strict`) |
+| Checks obrigatórios | sim; **sem** exigir branch atualizada (`strict` desligado) |
 | Bypass | apenas administrador do repositório, para incidente |
 
 Sem bypass de admin, um check quebrado deixa o repositório sem saída de emergência. Com
@@ -162,7 +185,7 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
     {
       "type": "required_status_checks",
       "parameters": {
-        "strict_required_status_checks_policy": true,
+        "strict_required_status_checks_policy": false,
         "required_status_checks": [
           { "context": "markdownlint" },
           { "context": "links" },

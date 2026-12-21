@@ -91,6 +91,11 @@ mecanismo.
     obrigatório: o nome do job vira contexto de proteção, e renomear depois quebra o merge
     até alguém ajustar o ruleset ([git-repository](./git-repository.md)). `config-check`
     roda no job que já valida a API.
+14. **Recarregamento não derruba o que está de pé, nem ressuscita o que morreu.** Ferramenta de
+    recarregamento que **mata** o processo quando o build falha transforma erro de compilação em
+    API fora do ar: o alvo de desenvolvimento serve o **último build bom** até o próximo que
+    compile. E ela **não** reinicia processo que morreu — só a próxima mudança de arquivo o traz de
+    volta; a API some sem ninguém ter mexido, e o sintoma é o alarme.
 
 ## `setup`
 
