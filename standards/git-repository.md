@@ -67,23 +67,24 @@ ambígua.
 | Workflow | Contexto | Verifica |
 | --- | --- | --- |
 | Build | `build` | compila o binário com o front embutido, e o `.env.example` valida |
-| Lint | `vet` | `go vet` (com e sem a tag de integração) + `staticcheck` |
+| Lint | `lint` | `go vet` (com e sem a tag de integração) + `staticcheck` + `eslint` + `tsc --noEmit` + a spec OpenAPI (redocly) |
 | Unit | `test` | unitário da API e do front |
-| Integration | `integration` | Postgres via testcontainers |
-| Frontend | `lint` | `eslint` + `tsc --noEmit` |
-| Contract | `spec` | a spec OpenAPI e o gerado em dia com ela (`rota × spec` é unitário, roda no `Unit`) |
-| Migrations | `migrations` | `up` aplica e `down` desfaz, em container descartável |
+| Integration | `integration` | Postgres via testcontainers, e as migrações (`up` aplica e `down` desfaz, em container descartável) |
+| Contract | `spec` | o gerado em dia com o contrato (a validação da spec roda no `Lint`) |
 | Secrets | `secrets` | segredo vazado no diff |
 | E2E | `e2e` | Playwright com a stack inteira |
 
-Três pontos em que a implementação corrigiu o que esta tabela prescrevia, registrados para
+Pontos em que a implementação corrigiu o que esta tabela prescrevia, registrados para
 não voltarem:
 
 - **`E2E` não pode ter job `test`.** A tabela pedia `Unit / test` e `E2E / test`; como o
   contexto é o nome do job, os dois virariam `test` e a proteção ficaria ambígua — a
   armadilha que a regra de unicidade logo acima descreve. O unitário fica com o nome.
-- **`check` e `scan` não nomeiam nada.** Viraram `migrations` e `secrets`: num ruleset de
-  nove contextos, o nome é a única pista do que o check faz.
+- **`check` e `scan` não nomeiam nada.** O check de segredo virou `secrets`: o nome é a
+  única pista do que ele faz.
+- **O check `migrations` saiu.** Ele rodava `up` e `down` num container descartável, e o
+  `integration` já rodava `./...` com a tag de integração — duas entradas para a mesma
+  cobertura só somam tempo de CI. As migrações seguem verificadas, dentro do `integration`.
 - **`E2E` roda em todo PR, não só no que toca fluxo crítico.** Check obrigatório que não
   reporta trava o merge para sempre — a mesma armadilha que a seção deste repositório já
   avisa ("check que não reporta bloqueia merge"). Rodar condicionalmente exige um job que
