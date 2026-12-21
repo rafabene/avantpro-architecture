@@ -54,14 +54,21 @@ Regra: **regra de negócio de tela mora na feature**, não em componente compart
 
 ## Mensagens
 
-Cada família tem **uma** fonte de texto, e não há cópia na tela — com as **duas exceções
-declaradas** abaixo, que são as únicas.
+Cada tipo tem **uma** fonte de texto e **uma** âncora. A fonte diz *o que* a mensagem diz; a
+âncora diz *onde* ela mora — e o padrão fixa a **âncora**, não o pixel: a mensagem aparece **onde
+está o que ela explica**. Componente e estilo ficam no `apps/web`.
 
-| Família | Onde aparece | Texto vem de | `role` |
-| --- | --- | --- | --- |
-| erro do formulário | junto do formulário, depois do envio | `detail` do Problem | `alert` |
-| erro de campo | junto do campo, por `errors[].field` | `errors[].message` | descrito pelo input (`aria-describedby`) |
-| mensagem do sistema | topo da tela de destino | o **estado** da navegação, que carrega o texto | `status` |
+| Tipo | Onde aparece | Ancorada em | Texto vem de | `role` |
+| --- | --- | --- | --- | --- |
+| erro de **campo** | junto do campo que falhou, por `errors[].field` | o campo | `errors[].message` | do input (`aria-describedby`) |
+| erro do **formulário** | junto do formulário, depois do envio | o formulário | `detail` do Problem | `alert` |
+| mensagem do **sistema** | topo da tela de destino | a tela | o **estado** da navegação, que carrega o texto | `status` |
+| **degradação** | faixa fixa, no topo da área afetada | a área afetada | o estado do recurso | `status` |
+| **recusa** | junto do controle, **antes** da ação | o controle bloqueado | a condição que bloqueia | — (o controle já está desabilitado) |
+| **vazio** | no lugar do conteúdo | a área do conteúdo | a tela | — |
+
+A âncora também **explica** o `role`: o que se ancora num campo ou num formulário **interrompe**
+(`alert`); o que se ancora na tela ou numa área **espera** (`status`).
 
 - **O `code` decide comportamento, nunca texto.** A tela faz `switch` no `code` para escolher o
   que *fazer* (voltar ao login, esperar, tentar de novo) — a frase vem no corpo. O front não
@@ -82,9 +89,8 @@ declaradas** abaixo, que são as únicas.
   tira, para o aviso não competir com o erro que acabou de aparecer.
 - **Sem toast.** A confirmação é a mensagem do sistema ou o estado da própria tela: o que aparece
   e some sozinho não é lido por leitor de tela e não deixa rastro.
-- **Recusa aparece antes da ação**: o controle fica desabilitado com o motivo, no lugar de a pessoa
-  tentar e receber o erro depois ([interface](../products/prospecta/interface.md)).
-- Degradação (tempo real, canal) é **estado**, não evento: fica enquanto durar, com o motivo.
+- A degradação é **estado**, não evento: fica enquanto durar, com o motivo. Quais recusas cada
+  tela mostra está no [interface](../products/prospecta/interface.md).
 
 ## Estados obrigatórios por tela
 
