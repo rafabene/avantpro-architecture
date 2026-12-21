@@ -17,6 +17,23 @@ repositório no GitHub.
 
 Resumindo o que se pede: **atualiza com rebase, entra com squash**.
 
+### O rebase de atualização é **local**, com a chave
+
+`strict` exige a branch atualizada, e `required_linear_history` proíbe o merge commit que
+resolveria — então a atualização é rebase. E ele tem que ser **local**: o botão *Update branch*
+reescreve os commits nos servidores do GitHub, **que não têm a sua chave**, e eles saem sem
+assinatura (`verified=false`) — o `required_signatures` recusa no merge, e o check `signature`
+acusa na PR antes dele.
+
+```bash
+git fetch origin && git rebase origin/main
+git push --force-with-lease
+```
+
+O `--force-with-lease` é seguro **aqui**: o que ele substitui é justamente o rebase sem
+assinatura. E a regra de não fazer `force-push` depois que a revisão começou segue valendo — não
+há revisão a preservar quando o commit nem assina.
+
 ## Proteção da `main` (ruleset)
 
 | Regra | Valor |
