@@ -25,7 +25,8 @@ Nomes estáveis, porque documentação e pipeline passam a depender deles.
 | `lint` | verifica estilo, tipos, contrato e análise estática, sem escrever | — | sim |
 | `test` | teste unitário de todos os apps | — | sim |
 | `test-integration` | banco, fila e migração reais | Docker | sim |
-| `test-e2e` | jornada no navegador | Docker e browser | sim, em PR de fluxo crítico |
+| `test-e2e` | jornada no navegador, com o browser visível | Docker e browser | não |
+| `test-e2e-headless` | o mesmo, headless | Docker e browser | sim, em PR de fluxo crítico |
 | `run` | processo de desenvolvimento da API, com recarregamento | `.env` | não |
 | `web` | processo de desenvolvimento do front | — | não |
 | `db-up` | Postgres local pronto para uso | Docker | como serviço do job |
@@ -130,9 +131,9 @@ comando do alvo são os mesmos, só muda o escopo — divergir de ferramenta con
 - `test` roda o unitário de **todos** os apps, sem Docker, sem rede e sem serviço externo;
   se passa só na máquina de quem escreveu, não é unitário. Meta: menos de 60 s.
 - `test-integration` exige Docker e pode ser lento; nunca entra em `pre-push`.
-- Alvo de teste aceita `ARGS` para o modo de depuração (`make test-e2e ARGS=--headed`):
-  é o mesmo alvo, com o mesmo ambiente — comando cru divergiria do que a CI executa.
-- `test-e2e` exige Docker e o browser, e é o mais frágil dos três; roda em PR que toca fluxo crítico.
+- `test-e2e` e `test-e2e-headless` exigem Docker e o browser, e são os mais frágeis dos três;
+  rodam em PR que toca fluxo crítico. São dois alvos com contratos opostos: `test-e2e` mostra o
+  browser (depurar a tela) e `test-e2e-headless` não — e é o que a CI executa.
 - App sem teste não ganha alvo próprio: o alvo é do monorepo e falha se um app ficar sem
   cobertura de unitário.
 
