@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | unitário | domínio, regra, cálculo de tempo, mapeamento de erro | nenhuma | `make test` |
 | integração | repositório, fila, reserva atômica, migração | Postgres via testcontainers | `make test-integration` |
-| e2e | jornada crítica no navegador | stack de pé | `make e2e` (Playwright) |
+| e2e | jornada crítica no navegador | Docker e o browser | `make test-e2e` (Playwright) |
 
 O comando é sempre o alvo do Makefile: dentro dele está `go test`, `go test -tags=integration`
 e Playwright. Comando de ferramenta em documento diverge em silêncio quando o gerenciador de
