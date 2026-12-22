@@ -11,9 +11,10 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | Versão | Tela | Usuário | Para quê |
 | --- | --- | --- | --- |
 | v0.1 | **Acessos** | todos | login, troca de senha no primeiro acesso |
-| v0.1 | **Inbox** | atendente | ver conversas, assumir, responder, ver papel do contato |
-| v0.1 | **Usuários e auditoria** | admin | criar/desativar usuário, conceder papel, ver ações auditadas |
-| v0.1 | **Pendências** | atendente | o que o sistema espera de alguém: SLA estourando, fechamento pendente, interesse aguardando vaga |
+| v0.1 | **Inbox** | atendente | ver conversas, assumir, responder; o papel do contato aparece na v0.75 |
+| v0.1 | **Usuários** | admin | criar, conceder papel e desativar usuário |
+| v0.1 | **Auditoria** | admin | ver as ações auditadas, filtrando por ator e por ação |
+| v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
 | v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template; publicar versão |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
@@ -27,7 +28,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 
 - Ver a fila ordenada por **tempo de espera**, não por chegada da mensagem.
 - Assumir a conversa (operação atômica) e liberar.
-- Ver **papel do contato** (aluno, ex-aluno, lead, desconhecido) e o SLA correndo.
+- Ver o SLA correndo e, a partir da v0.75, o **papel do contato** (aluno, ex-aluno, lead, desconhecido).
 - Ver resumo do que já foi qualificado, gerado pela IA no handoff.
 - Enviar mensagem de texto livre.
 - Enviar o **card de planos** pela biblioteca de uso humano (até 3, um destacado) — o bot não envia valor.
@@ -52,8 +53,16 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 
 - Entrar com e-mail e senha; troca obrigatória no primeiro acesso.
 - `admin` cria usuário com senha temporária e **desativa** em vez de apagar.
-- Ver auditoria: quem autorizou vaga extra, quem publicou playbook, quem enviou script.
+- Conceder papel (`admin`, `atendente`, `professora`); o que cada um alcança é decidido no servidor.
+- Ver a lista recortada por situação — ativos, desativados ou todos —, com os ativos por padrão.
 - Sessão expira por ociosidade; sair encerra a sessão na hora.
+
+### Auditoria
+
+- Ler a trilha do mais recente ao mais antigo, filtrando por **ator** e por **ação**.
+- Ver quem autorizou vaga extra, quem publicou playbook e quem enviou script.
+- Cada linha diz quando, quem fez, o que fez, sobre quem foi e o que mudou.
+- A trilha é só de leitura: não se edita nem se apaga, e não carrega conteúdo de conversa.
 
 ### Agenda do dia
 
@@ -68,16 +77,16 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 
 Lista derivada de eventos, **sem criação manual de tarefa**:
 
-| Pendência | Aparece quando |
-| --- | --- |
-| SLA estourando | conversa esperando humano além de 20 min em horário comercial |
-| Fechamento pendente | registro da aula concluído, sem matrícula nem encerramento |
-| Presença não marcada | aula de ontem sem `compareceu` ou `faltou` |
-| Não aprovada aguardando comunicação | avaliação de adaptação reprovada sem contato humano registrado |
-| Interesse aguardando vaga | turma aberta para faixa que tem gente na lista |
-| Retorno de criança não apta | chegou a data de `retorno_em`; o atendente decide se chama a família — e, se já saiu da faixa, o caminho é matrícula direta |
-| Follow-up cancelado sem substituto | job morreu por falta de vaga, elegibilidade ou variável; alguém precisa decidir o próximo passo |
-| Reconciliação semanal | desde a última conferência matriculados × leads |
+| Pendência | Aparece quando | Fase |
+| --- | --- | --- |
+| SLA estourando | conversa esperando humano além de 20 min em horário comercial | v0.1 |
+| Fechamento pendente | registro da aula concluído, sem matrícula nem encerramento | v0.75 |
+| Presença não marcada | aula de ontem sem `compareceu` ou `faltou` | v0.75 |
+| Não aprovada aguardando comunicação | avaliação de adaptação reprovada sem contato humano registrado | v0.75 |
+| Interesse aguardando vaga | turma aberta para faixa que tem gente na lista | v0.5 |
+| Retorno de criança não apta | chegou a data de `retorno_em`; o atendente decide se chama a família — e, se já saiu da faixa, o caminho é matrícula direta | v0.75 |
+| Follow-up cancelado sem substituto | job morreu por falta de vaga, elegibilidade ou variável; alguém precisa decidir o próximo passo | v0.5 |
+| Reconciliação semanal | desde a última conferência matriculados × leads | v0.75 |
 
 Não existe "criar tarefa" livre: o que já tem data vive na cadência, e o que depende de
 alguém vira pendência sozinho.
