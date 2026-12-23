@@ -35,10 +35,16 @@ A `Conversa` tem `estado` e `dono`, e **só o dono atual pode enviar mensagem**:
 
 Mecânica:
 
-- Assumir é operação atômica com `UPDATE ... WHERE estado = 'aguardando_humano'`,
-  para que dois atendentes não assumam a mesma conversa.
+- Assumir é operação atômica: dois atendentes não assumem a mesma conversa, e quem perde
+  fica sabendo quem está com ela.
+- Assume-se a conversa da fila e também a humana **sem dono na inbox** — a que alguém
+  respondeu pelo app ([ADR-016](./016-coexistencia-app-e-api.md)). Sem isso, ela ficaria fora
+  do alcance da inbox até encerrar.
+- Só o dono libera, e liberar devolve a conversa à fila **sem perder o lugar**: a espera
+  conta de quando começou, não de quando foi solta.
 - A posse tem TTL e precisa de heartbeat da inbox aberta; sem heartbeat, a conversa
-  volta para a fila. Isso evita conversa presa com atendente que foi almoçar.
+  volta para a fila. Isso evita conversa presa com atendente que foi almoçar. A expiração
+  fica na trilha de auditoria sem ator, dizendo de quem era a posse.
 - Todo envio que **nós** fazemos grava `autor` (`bot` ou `usuario_id`) na `Mensagem`.
   Auditoria de quem falou o quê não é opcional em atendimento.
 - O bot nunca envia se `estado = humano`, mesmo que a regra de cadência dispare.
