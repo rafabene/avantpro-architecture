@@ -131,6 +131,12 @@ filtro e briga com o direito de eliminação.
 
 - **Forward-only**, numeradas (`0001_cria_<tabela>.sql`), uma por PR, nunca editadas depois
   de aplicadas — correção é migração nova.
+- **Exceção única, antes do primeiro release**: enquanto não existe banco fora das máquinas de
+  desenvolvimento, as migrações podem ser unificadas numa só (`0001_esquema_inicial.sql`), uma
+  vez. A unificação exige que o esquema resultante seja idêntico ao das migrações que ela
+  substitui (colunas, constraints com os mesmos nomes, índices, gatilhos e funções), e quem tinha
+  banco local recria o seu: o goose só olha o número da versão. Depois do primeiro banco fora do
+  desenvolvimento, a exceção deixa de existir.
 - `up` e `down` **testados** na CI: aplicar, reverter, reaplicar.
 - Mudança em tabela viva segue **expand/contract**:
   1. adiciona coluna nullable (ou com default) e escreve nos dois lugares;
