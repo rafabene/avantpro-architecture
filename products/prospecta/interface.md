@@ -12,7 +12,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | --- | --- | --- | --- |
 | v0.1 | **Acessos** | todos | login, troca de senha no primeiro acesso |
 | v0.1 | **Inbox** | atendente | ver conversas, assumir, responder; o papel do contato aparece na v0.75 |
-| v0.1 | **Usuários** | admin | criar, conceder papel e desativar usuário |
+| v0.1 | **Usuários** | admin | criar, conceder papel, redefinir senha e desativar usuário |
 | v0.1 | **Auditoria** | admin | ver as ações auditadas, filtrando por ator e por ação |
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
@@ -53,6 +53,9 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 
 - Entrar com e-mail e senha; troca obrigatória no primeiro acesso.
 - `admin` cria usuário com senha temporária e **desativa** em vez de apagar.
+- `admin` redefine a senha de quem a esqueceu: gera nova temporária, derruba as sessões da pessoa e a
+  troca volta a ser obrigatória. Sem e-mail transacional, a senha aparece uma vez para o `admin`
+  entregar.
 - Conceder papel (`admin`, `atendente`, `professora`); o que cada um alcança é decidido no servidor.
 - Ver a lista recortada por situação — ativos, desativados ou todos —, com os ativos por padrão.
 - Sessão expira por ociosidade; sair encerra a sessão na hora.
