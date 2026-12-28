@@ -15,12 +15,17 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | v0.1 | **Usuários** | admin | criar, conceder papel, redefinir senha e desativar usuário |
 | v0.1 | **Auditoria** | admin | ver as ações auditadas, filtrando por ator e por ação |
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
+| v0.1 | **Política de atendimento** | escola | editar o horário de cada dia e o SLA |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
 | v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template; publicar versão |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
 | v0.75 | **Agenda do dia** | professora e atendente | aulas de hoje, com alunos agendados, para marcar presença e avaliação |
 | v0.75 | **Fechamento** | atendente | enviar card de planos (uso humano), registrar objeção e matrícula |
 | v1.0 | **Métricas** | escola | funil, no-show, fora do roteiro, toques humanos, tempo de espera |
+
+**Nota**: a v0.1 passa a prometer **seis** telas — as cinco anteriores mais a Política de
+atendimento. A tela edita o horário e o SLA, não as perguntas nem os textos do playbook, que
+seguem sem tela até a v0.5 ([ADR-008](./adr/008-playbook-configuravel.md)).
 
 ## Operações por tela
 
@@ -49,6 +54,21 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 - Editar perguntas, textos, opções e **categoria de template** de cada mensagem.
 - Publicar versão; conversa em andamento termina na versão com que começou.
 - Ver quais mensagens exigem template aprovado e quais ainda não foram aprovados.
+
+### Política de atendimento
+
+- Editar o **expediente de cada dia** — as faixas de horário por dia da semana — e o **SLA**
+  de atendimento ([ADR-023](./adr/023-sla-como-dado-do-playbook.md)).
+- **Dia sem faixa é fechado**: não existe "aberto 24h" implícito; fora das faixas o relógio do
+  SLA pausa e o alerta ao administrativo espera a próxima abertura.
+- O **`PUT` substitui o conjunto**: a edição manda todas as faixas e o SLA de uma vez; o que
+  não veio deixa de existir.
+- A tela **explica o SLA**: prazo interno de gestão, que corre só em horário comercial e
+  **nunca** é prometido ao cliente no texto.
+- Recusa a faixa que não começa antes de terminar e a **sobreposição** entre faixas do mesmo
+  dia — a validação é do servidor, não só do formulário.
+- Editada pelo `admin`, com registro na auditoria ([ADR-018](./adr/018-autenticacao-e-papeis.md));
+  o `atendente` sente o efeito, mas não edita.
 
 ### Acessos e usuários
 
@@ -133,6 +153,8 @@ chamado de suporte.
 | Turma lotada, atendente | permite vaga extra **somente** com registro de autorização e motivo; lotação aparece negativa, nunca escondida |
 | Só um horário com vaga | oferta mostra um único horário, sem opção fantasma |
 | Quarto plano | botão de adicionar desabilitado com "máximo 3 planos, 1 destacado" |
+| Faixa que não começa antes de terminar | faixa recusada, com o motivo no campo |
+| Sobreposição entre faixas do mesmo dia | edição recusada, destacando a faixa em conflito |
 | Matrícula de criança não aprovada | fechamento bloqueado com "avaliação de adaptação não aprovada"; caminho é comunicação humana e lista com retorno |
 | Enviar preço exato na qualificação | não existe campo de texto livre no bot; o playbook é o único caminho |
 | Contato sem opt-in | etiqueta "sem opt-in" e envio de marketing bloqueado |

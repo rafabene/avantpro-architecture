@@ -60,6 +60,9 @@ Regras:
   startup.
 - **Mudar o SLA vira ato auditado**: quem editou, quando e de quanto para quanto
   ([ADR-018](./018-autenticacao-e-papeis.md)). O prazo deixa de ser um valor anônimo.
+- **A permissão entra na tabela de papéis da [ADR-018](./018-autenticacao-e-papeis.md)**:
+  `admin` edita a política de atendimento — horário e SLA; o `atendente` sente o efeito — o
+  destaque da inbox e as pendências —, mas não edita.
 - **Os documentos que classificavam o SLA como regra do time mudam**: a referência de
   gestão em `negocio/regras.md`, a menção a "regra de negócio" em
   `standards/tempo-e-fuso.md` e a classificação de "meta interna" na
