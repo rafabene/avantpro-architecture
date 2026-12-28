@@ -71,6 +71,9 @@ Mecânica:
   pessoa — o que diz que ela saiu da nossa UI, e não da API, é a `origem` (`app`, contra `api`
   no que sai por nós).
 - **O SLA é meta interna, nunca promessa no texto.** Nenhuma mensagem diz prazo ao lead.
+- **Nota**: a classificação do SLA foi revista pela
+  [ADR-023](./023-sla-como-dado-do-playbook.md) — o prazo deixou de ser meta interna fixa e
+  passou a ser dado editável da escola. A decisão de handoff desta ADR segue valendo.
 - Como a conversa pode ficar parada esperando humano, o alerta precisa de destino
   (administrativo) e de registro de tempo de espera; sem isso, o SLA de 20 minutos é
   só uma frase em `negocio/regras.md`.

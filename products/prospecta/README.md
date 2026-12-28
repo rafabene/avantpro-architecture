@@ -91,6 +91,7 @@ acompanhando o [ROADMAP](./ROADMAP.md).
 | [020](./adr/020-front-embutido-no-binario.md) | Front embutido no binário Go | Proposta |
 | [021](./adr/021-idioma-de-identificador.md) | Idioma do identificador: negócio em PT, mecanismo em EN | Proposta |
 | [022](./adr/022-default-de-configuracao.md) | Default de configuração no `.env.example`, sem fallback no código | Proposta |
+| [023](./adr/023-sla-como-dado-do-playbook.md) | SLA de atendimento como dado do playbook | Proposta |
 
 ## Operação
 

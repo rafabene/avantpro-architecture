@@ -102,7 +102,7 @@ flowchart TD
 
 | Evento | Quando | Observação |
 | --- | --- | --- |
-| Humano assume a conversa | até 20 min em horário comercial | fora dele, promete o próximo dia útil |
+| Humano assume a conversa | até o SLA em horário comercial ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)) | fora dele, promete o próximo dia útil |
 | Aviso fora do horário | anexado à primeira resposta fora do expediente | uma vez por conversa; não substitui a qualificação |
 | Relógio do SLA | pausado fora do horário comercial | conversa de madrugada começa a contar na abertura |
 | Agradecimento pós-aula | 2h após a aula, só com janela aberta | sem template; fechada, não envia nem abre pendência |

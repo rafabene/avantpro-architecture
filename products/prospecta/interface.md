@@ -83,7 +83,7 @@ Lista derivada de eventos, **sem criação manual de tarefa**:
 
 | Pendência | Aparece quando | Fase |
 | --- | --- | --- |
-| SLA estourando | conversa esperando humano além de 20 min em horário comercial | v0.1 |
+| SLA estourando | conversa esperando humano além do SLA ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)) em horário comercial | v0.1 |
 | Fechamento pendente | registro da aula concluído, sem matrícula nem encerramento | v0.75 |
 | Presença não marcada | aula de ontem sem `compareceu` ou `faltou` | v0.75 |
 | Não aprovada aguardando comunicação | avaliação de adaptação reprovada sem contato humano registrado | v0.75 |

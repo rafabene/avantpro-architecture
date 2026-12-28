@@ -8,8 +8,8 @@ recusa ou registra a exceção.
 
 | Regra | Valor |
 | --- | --- |
-| SLA para humano assumir | **20 minutos** em horário comercial — meta **interna**, nunca prometida no texto |
-| Escalação | notifica a fila na hora; o alerta de 20 min é a segunda rede, não a primeira |
+| SLA para humano assumir | **20 minutos** em horário comercial — valor inicial de política da escola, editável na tela ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)); nunca prometido no texto |
+| Escalação | notifica a fila na hora; o alerta do SLA ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)) é a segunda rede, não a primeira |
 | SLA estourado | conversa **permanece na fila** com alerta ao administrativo; nunca volta ao bot ([ADR-005](../adr/005-handoff-bot-humano.md)) |
 | Fora do horário comercial | bot atende 24/7; se precisar de humano, avisa o prazo do próximo dia útil |
 | Fila da inbox | ordenada por tempo de espera, não por chegada da mensagem |
@@ -116,7 +116,7 @@ alimenta três coisas:
 | Uso | Comportamento |
 | --- | --- |
 | Aviso `fora_do_horario` | anexado à **primeira** resposta do bot fora do expediente, **uma vez por conversa**; não substitui a qualificação |
-| Relógio do SLA de 20 min | corre **apenas** em horário comercial; conversa que chega às 22h começa a contar na abertura seguinte |
+| Relógio do SLA ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)) | corre **apenas** em horário comercial; conversa que chega às 22h começa a contar na abertura seguinte |
 | Alerta ao administrativo | dispara no primeiro horário útil, não de madrugada |
 
 Regras:

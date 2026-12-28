@@ -136,5 +136,6 @@ e por que nunca se usa o fuso do servidor — está em [tempo e fuso](./tempo-e-
 
 ## O que não é configuração
 
-- Conteúdo de mensagem, perguntas e tabela de domínio: vivem no banco e na tela.
-- Regra de negócio (quantas vezes repetir, prazo da cadência): código, com ADR.
+Configuração é só o que o **time** injeta por instância. O que é política da escola, o
+que é igual em toda instância e o que é segredo têm casa própria, e o critério está em
+[dado, ambiente ou segredo](./dado-ambiente-ou-segredo.md).

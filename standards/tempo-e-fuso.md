@@ -33,10 +33,15 @@ que pode ser 45h ou 21h antes, dependendo do horário do evento.
 
 ## Fórmulas de tempo do produto
 
-As fórmulas concretas — lembrete de véspera, retomada, follow-up, reoferta, aniversário e
-relógio de SLA — são **regra de negócio** e vivem em
+As fórmulas concretas — lembrete de véspera, retomada, follow-up, reoferta e aniversário —
+são **regra de negócio** e vivem em
 [`products/prospecta/negocio/regras.md`](../products/prospecta/negocio/regras.md). Este padrão
 define **como** elas são calculadas; a lista é do produto.
+
+O **relógio de SLA** é a exceção: o prazo é política da escola, dado editável na tela, não
+uma constante de regra
+([ADR-023](../products/prospecta/adr/023-sla-como-dado-do-playbook.md)); este padrão
+continua definindo como ele é calculado.
 
 ## Dia, semana e mês
 
