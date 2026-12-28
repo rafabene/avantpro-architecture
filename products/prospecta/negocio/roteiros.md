@@ -264,7 +264,8 @@ Deixei sua conversa com a nossa equipe — te respondemos por aqui 😊 O atendi
 A conversa passa para a fila com o motivo registrado e o resumo do que já foi
 qualificado, e **a fila é notificada na hora** — o humano não descobre por acaso.
 
-> Nenhuma mensagem promete prazo. "20 minutos" é meta interna e alerta de gestão, não
+> Nenhuma mensagem promete prazo. "20 minutos" é valor inicial de política editável da
+> escola ([ADR-023](../adr/023-sla-como-dado-do-playbook.md)) e alerta de gestão, não
 > compromisso dito ao lead: promessa de tempo que não se cumpre custa mais que a espera.
 
 ### `retomada` — serviço
