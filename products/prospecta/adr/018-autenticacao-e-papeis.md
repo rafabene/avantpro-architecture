@@ -65,6 +65,7 @@ Três papéis fixos, aplicados **no servidor**; a UI apenas esconde o que já é
 | gerenciar turmas e capacidade | ✓ | — | — |
 | **autorizar vaga extra** | ✓ | ✓ | — |
 | editar e publicar playbook | ✓ | — | — |
+| editar a política de atendimento (horário e SLA) ([ADR-023](./023-sla-como-dado-do-playbook.md)) | ✓ | — | — |
 | ver métricas | ✓ | — | — |
 | gerenciar usuários e ver auditoria | ✓ | — | — |
 

@@ -240,7 +240,7 @@ template.
 | Webhook pausado | `circuit_open = 1` | dev |
 | Número desconectado | evento recebido | dev + escola |
 | Falha de envio | `> 5%` em 15 min | dev |
-| Espera no atendimento | `p95 > 20 min` em horário comercial | escola |
+| Espera no atendimento | `p95` acima do SLA da política da escola, em horário comercial ([ADR-023](./adr/023-sla-como-dado-do-playbook.md)) | escola |
 | Erro `5xx` | `> 1%` em 15 min | dev |
 | Backup atrasado | sem backup há 24h | dev |
 
@@ -269,4 +269,4 @@ continua valendo.
 | Coexistência desconectada por inatividade do celular | Canal cai sem ninguém perceber | Monitorar `account_update`; alerta quando o app ficar dias sem uso (ADR-016) |
 | Webhook pausado pelo provedor após falhas | Eventos param de chegar e expiram em 48h | Monitorar `circuitOpen` e `heldCount`; alerta para o administrativo (ADR-017) |
 | Custo de IA somado ao de template | Custo por lead invisível | Medir por conversa, não por mês (ADR-009) |
-| Escalonamentos acima da capacidade da recepção | Fila cresce e SLA de 20 min estoura | Acompanhar taxa de fora do roteiro; revisar FAQ (ADR-011) |
+| Escalonamentos acima da capacidade da recepção | Fila cresce e o SLA da política da escola estoura | Acompanhar taxa de fora do roteiro; revisar FAQ (ADR-011) |
