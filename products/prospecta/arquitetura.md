@@ -148,7 +148,7 @@ mensagem. Ver [ADR-005](./adr/005-handoff-bot-humano.md).
 | --- | --- |
 | `Contato` | responsável: E.164 quando disponível, **BSUID** como chave alternativa, nome, opt-in/opt-out com evidência, origem |
 | `Aluno` | quem faz a aula: nome (coletado na qualificação), idade, data de nascimento quando aplicável |
-| `Conversa` | contato, estado, dono atual, versão do playbook, última mensagem recebida em |
+| `Conversa` | contato, estado, dono atual, última mensagem recebida em |
 | `Mensagem` | `wamid` único, direção, tipo, status de entrega, autor (bot ou usuário) |
 | `Lead` | contato, aluno, etapa do funil, objeção mais recente, dono, `referral` |
 | `Interesse` | espera de vaga: aluno, modalidade, faixa etária, origem, estado, expira em 12 meses |

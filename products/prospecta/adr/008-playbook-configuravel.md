@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposta
+Substituída por [ADR-024](./024-playbook-de-versao-unica.md)
 
 Data: 2026-12-15
 

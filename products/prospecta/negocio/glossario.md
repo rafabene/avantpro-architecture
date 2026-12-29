@@ -31,7 +31,7 @@ que é decisão do produto.
 | mensagem | `mensagem` | texto, msg | tem `wamid` |
 | janela de 24h | `janela` | — | duração, não dia de calendário |
 | número de teste | `numero_teste` | sandbox | responde sem persistir |
-| playbook | `playbook` | roteiro, script | o roteiro da escola **como dado**; cada `version` é um instantâneo publicável (ADR-008); empréstimo naturalizado, como `lead` |
+| playbook | `playbook` | roteiro, script | o roteiro da escola **como dado**, editado no lugar (ADR-024); empréstimo naturalizado, como `lead` |
 | palavra-chave | `palavra_chave` | gatilho, keyword | a entrada que o bot reconhece; sem ambiguidade na mesma versão |
 | pergunta de qualificação | `pergunta` | question, etapa | o fluxo linear guarda a posição (`ordem`), não o grafo |
 | mensagem do playbook | `mensagem_playbook` | template, texto | o texto do playbook com categoria de envio; **não** é a `mensagem` da conversa |

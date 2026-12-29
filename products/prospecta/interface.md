@@ -17,7 +17,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
 | v0.1 | **Política de atendimento** | escola | editar o horário de cada dia e o SLA |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
-| v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template; publicar versão |
+| v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
 | v0.75 | **Agenda do dia** | professora e atendente | aulas de hoje, com alunos agendados, para marcar presença e avaliação |
 | v0.75 | **Fechamento** | atendente | enviar card de planos (uso humano), registrar objeção e matrícula |
@@ -25,7 +25,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 
 **Nota**: a v0.1 passa a prometer **seis** telas — as cinco anteriores mais a Política de
 atendimento. A tela edita o horário e o SLA, não as perguntas nem os textos do playbook, que
-seguem sem tela até a v0.5 ([ADR-008](./adr/008-playbook-configuravel.md)).
+seguem sem tela até a v0.5 ([ADR-024](./adr/024-playbook-de-versao-unica.md)).
 
 ## Operações por tela
 
@@ -53,7 +53,7 @@ seguem sem tela até a v0.5 ([ADR-008](./adr/008-playbook-configuravel.md)).
 ### Playbook
 
 - Editar perguntas, textos, opções e **categoria de template** de cada mensagem.
-- Publicar versão; conversa em andamento termina na versão com que começou.
+- Cada edição é um **ato auditado**: quem mudou o quê aparece na trilha ([ADR-018](./adr/018-autenticacao-e-papeis.md)).
 - Ver quais mensagens exigem template aprovado e quais ainda não foram aprovados.
 
 ### Política de atendimento
