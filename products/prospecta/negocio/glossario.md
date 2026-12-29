@@ -34,6 +34,11 @@ que é decisão do produto.
 | playbook | `playbook` | roteiro, script | o roteiro da escola **como dado**, editado no lugar (ADR-024); empréstimo naturalizado, como `lead` |
 | palavra-chave | `palavra_chave` | gatilho, keyword | a entrada que o bot reconhece; sem ambiguidade na mesma versão |
 | pergunta de qualificação | `pergunta` | question, etapa | o fluxo linear guarda a posição (`ordem`), não o grafo |
+| tipo de resposta | `tipo_resposta` | — | `aberta` (texto livre) ou `fechada`; a fechada traz alternativas, a aberta não |
+| fonte das alternativas | `fonte_alternativas` | — | de onde vêm as alternativas de uma fechada: `lista_fixa` (dado, editável) ou `turmas`, `modalidades` e `objecoes` (derivado — **não se copia**) |
+| opção de resposta | `opcao_pergunta` | alternativa, botão, item | a alternativa da pergunta fechada de **lista fixa**; tem `escolha_id` e `rotulo` |
+| escolha | `escolha_id` | valor, chave | o id que mandamos no menu e que continua o fluxo (`mensagem.escolha_id`); na alternativa, sobrevive à edição |
+| rótulo | `rotulo` | texto, label | o que a pessoa lê na alternativa |
 | mensagem do playbook | `mensagem_playbook` | template, texto | o texto do playbook com categoria de envio; **não** é a `mensagem` da conversa |
 | categoria de template | `categoria` | tipo, class | `service` só na janela de 24h; `utility` e `marketing` exigem template aprovado (ADR-001) |
 | faixa da avaliação de adaptação | `avaliacao_idade_min`, `avaliacao_idade_max` | faixa de teste, faixa de nível | em anos; abaixo do mínimo é aniversário, acima do máximo não há avaliação |
