@@ -44,7 +44,8 @@ seguem sem tela até a v0.5 ([ADR-008](./adr/008-playbook-configuravel.md)).
 
 ### Turmas e vagas
 
-- Criar turma: modalidade, dia, horário, faixa etária, capacidade.
+- Criar turma: modalidade, dia, horário, faixa etária, capacidade e **professora** — quem
+  recebe a aula experimental, e a quem a confirmação se refere (o `[PROFESSORA]` do roteiro).
 - Ver **ocupação real** (`available_seats` derivado, não contador manual).
 - Ver reservas de aula experimental que ocupam vaga e ainda não compareceram — é o
   que explica a turma "cheia" com lugar vazio.

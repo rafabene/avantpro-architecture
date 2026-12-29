@@ -15,6 +15,7 @@ que é decisão do produto.
 | aluno | `aluno` | estudante, criança, filho, cliente | quem dança; menor, sem cadastro autônomo |
 | responsável | `responsavel` | pai, mãe, cliente, contato | quem conversa e paga; é o `contato` do WhatsApp |
 | turma | `turma` | classe, cohort, grupo | modalidade + dia + horário + faixa + capacidade |
+| professora | `professora` | instrutora, teacher | quem dá a aula e recebe a aula experimental; é dado da **turma** — não confundir com o papel de acesso `professora` do `app_user` (ADR-018) |
 | aula experimental | `aula_experimental`, `/aulas-experimentais` | trial, visita, aula grátis | gratuito, uma por aluno |
 | agendamento | `agendamento` | booking, reserva, appointment | vaga reservada em turma, com data |
 | presença | `presenca` | check-in, comparecimento | `compareceu`, `faltou`, `cancelado` |
