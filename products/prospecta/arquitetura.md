@@ -212,7 +212,7 @@ desenvolvimento.
 | Base | `ENVIRONMENT`, `PORT`, `LOG_LEVEL`, `SCHOOL_TIMEZONE` | sim |
 | Banco | `DATABASE_URL` | sim |
 | Canal | `WA_PROVIDER`, `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_HMAC_SECRET` | só com `WA_PROVIDER` definido |
-| Templates | `WA_TEMPLATE_*` (nomes por chave do playbook) | só com canal ativo |
+| Templates | o nome do template no provedor **é a chave** do texto do playbook (`lembrete_d_0`); a aprovação vem do catálogo do canal | só com canal ativo |
 | Bot/worker | `FOLLOWUP_WORKER_ENABLED`, `FOLLOWUP_BATCH_SIZE` | sim |
 | IA | `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS` | chave e modelo só com IA ligada |
 | Mídia | `MEDIA_BUCKET`, `MEDIA_MAX_BYTES` | só com mídia ativa |

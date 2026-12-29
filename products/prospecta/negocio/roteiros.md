@@ -5,8 +5,24 @@ endereço, valores e horários reais vivem no banco, editados pela escola; aqui 
 que se diz e por quê.
 
 Marcadores: `[ESCOLA]` · `[NOME]` · `[NOME DO ALUNO]` · `[IDADE]` · `[MODALIDADE]` ·
-`[DIAS E HORÁRIOS]` · `[ENDEREÇO]` · `[DATA E HORA]` · `[FAIXA DE PREÇO]` · `[PLANO]` ·
-`[PROFESSORA]` · `[DIFERENCIAL]` · `[COMO CHEGAR / PORTARIA]`.
+`[DIA]` · `[DIA E HORÁRIO]` · `[DIAS E HORÁRIOS]` · `[HORÁRIO]` · `[HORÁRIO DE ATENDIMENTO]` ·
+`[ENDEREÇO]` · `[COMO CHEGAR / PORTARIA]` · `[DATA E HORA]` · `[DURAÇÃO]` ·
+`[FAIXA DE PREÇO]` · `[FORMAS DE PAGAMENTO]` · `[PLANO]` · `[VALOR E CONDIÇÃO]` ·
+`[MOTIVO DA RECOMENDAÇÃO]` · `[PROFESSORA]` · `[TURMA]` · `[DIFERENCIAL]` ·
+`[DIFERENCIAL DA ESCOLA]` · `[MÊS]` · `[ATENDENTE]` ·
+`[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]` ·
+`[INFORMAÇÃO DE ESTACIONAMENTO E ACESSO]` · `[SUGESTÃO DE ATIVIDADE]`.
+
+Esta é a **lista completa** — é ela que a validação do servidor usa: um marcador fora dela
+não resolve para dado nenhum, e a mensagem é recusada (`MARCADOR_DESCONHECIDO`), porque
+sairia com a lacuna que a [ADR-024](../adr/024-playbook-de-versao-unica.md) proíbe. O
+**número no fim é a ocorrência**, não parte do nome: `[PLANO 2]` é `[PLANO]`.
+`[botão: Ver no mapa]` **não** é marcador — é anotação de quem lê o roteiro.
+
+**A consolidar** (decisão de produto tomada, renomeação pendente): `[DIFERENCIAL]` e
+`[DIFERENCIAL DA ESCOLA]`, e as duas formas de estacionamento, são **dois nomes para o mesmo
+dado**; e `[HORÁRIO]` (a aula) convive com `[HORÁRIO DE ATENDIMENTO]` (o expediente), que são
+coisas diferentes com nomes parecidos.
 
 `[NOME]` é o **responsável** (perfil do WhatsApp, quando for um nome de pessoa) e
 `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo.
