@@ -110,7 +110,7 @@ lead a faltar.
 ## Horário de atendimento
 
 O horário é **dado do playbook** (dias, faixas e fuso), não texto solto nos roteiros
-([ADR-008](../adr/008-playbook-configuravel.md)). Uma única função `esta_aberto(agora)`
+([ADR-024](../adr/024-playbook-de-versao-unica.md)). Uma única função `esta_aberto(agora)`
 alimenta três coisas:
 
 | Uso | Comportamento |

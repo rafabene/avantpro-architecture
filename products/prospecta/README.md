@@ -76,7 +76,7 @@ acompanhando o [ROADMAP](./ROADMAP.md).
 | [005](./adr/005-handoff-bot-humano.md) | Handoff bot → humano | Proposta |
 | [006](./adr/006-frontend-react-spa.md) | Frontend React SPA com SSE | Proposta |
 | [007](./adr/007-reserva-atomica-de-vaga.md) | Reserva atômica de vaga | Proposta |
-| [008](./adr/008-playbook-configuravel.md) | Playbook como configuração em banco | Proposta |
+| [008](./adr/008-playbook-configuravel.md) | Playbook como configuração em banco | Substituída por [024](./adr/024-playbook-de-versao-unica.md) |
 | [009](./adr/009-bot-deterministico-com-ia-de-apoio.md) | Bot determinístico com IA de apoio | Proposta |
 | [010](./adr/010-roteamento-por-papel.md) | Roteamento por papel e silêncio para matriculado | Proposta |
 | [011](./adr/011-desvio-do-roteiro.md) | Desvio do roteiro e escalonamento | Proposta |
@@ -92,6 +92,7 @@ acompanhando o [ROADMAP](./ROADMAP.md).
 | [021](./adr/021-idioma-de-identificador.md) | Idioma do identificador: negócio em PT, mecanismo em EN | Proposta |
 | [022](./adr/022-default-de-configuracao.md) | Default de configuração no `.env.example`, sem fallback no código | Proposta |
 | [023](./adr/023-sla-como-dado-do-playbook.md) | SLA de atendimento como dado do playbook | Proposta |
+| [024](./adr/024-playbook-de-versao-unica.md) | Playbook de versão única, editado no lugar | Proposta |
 
 ## Operação
 

@@ -73,6 +73,10 @@ Regras:
   inicial, permissão de quem edita, registro de auditoria, cache da leitura e teste — o
   mesmo pacote de qualquer dado com tela
   ([dado, ambiente ou segredo](../../../standards/dado-ambiente-ou-segredo.md)).
+- **Nota**: a "publicação versionada" que a regra 2 citava foi revista pela
+  [ADR-024](./024-playbook-de-versao-unica.md) — o playbook passou a ser de **versão única**,
+  editado no lugar, e a edição vale na hora. O que continua igual: o SLA é editado junto do
+  horário, e mudar um não deixa o outro para trás.
 - **Gatilho de revisão**: se a escola precisar de prazos diferentes por fila, canal ou
   turno, o campo único deixa de bastar e a decisão volta — provavelmente como tabela de
   prazos, não como variável de ambiente.
