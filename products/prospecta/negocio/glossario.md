@@ -30,11 +30,19 @@ que é decisão do produto.
 | mensagem | `mensagem` | texto, msg | tem `wamid` |
 | janela de 24h | `janela` | — | duração, não dia de calendário |
 | número de teste | `numero_teste` | sandbox | responde sem persistir |
+| playbook | `playbook` | roteiro, script | o roteiro da escola **como dado**; cada `version` é um instantâneo publicável (ADR-008); empréstimo naturalizado, como `lead` |
+| palavra-chave | `palavra_chave` | gatilho, keyword | a entrada que o bot reconhece; sem ambiguidade na mesma versão |
+| pergunta de qualificação | `pergunta` | question, etapa | o fluxo linear guarda a posição (`ordem`), não o grafo |
+| mensagem do playbook | `mensagem_playbook` | template, texto | o texto do playbook com categoria de envio; **não** é a `mensagem` da conversa |
+| categoria de template | `categoria` | tipo, class | `service` só na janela de 24h; `utility` e `marketing` exigem template aprovado (ADR-001) |
+| faixa da avaliação de adaptação | `avaliacao_idade_min`, `avaliacao_idade_max` | faixa de teste, faixa de nível | em anos; abaixo do mínimo é aniversário, acima do máximo não há avaliação |
+| prazo de retorno | `retorno_meses` | — | meses até a pendência de retorno da criança não apta; par de `retorno_em` |
+| localização da escola | `latitude`, `longitude`, `link_mapa` | endereço, mapa | o pin nativo e o link do botão "Ver no mapa" |
 
 ### Empréstimos naturalizados
 
 Ficam como estão, e é esta lista que decide: `lead`, `follow-up`, `template`, `status`,
-`check-in`, `wamid`, `bsuid`, `opt-in`.
+`check-in`, `wamid`, `bsuid`, `opt-in`, `playbook`.
 
 ## Ambiguidades que o glossário resolve
 
