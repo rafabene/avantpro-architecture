@@ -1,0 +1,498 @@
+# Spike: hospedagem do binário (VPS, PaaS ou container gerenciado)
+
+- **Issue**: <https://github.com/rafabene/avantpro-architecture/issues/19>
+- **Épico pai**: [F0.6 Ambiente de homologação e entrega](https://github.com/rafabene/avantpro-architecture/issues/11)
+- **Data da evidência**: 2026-12-28 (medição inicial); ampliada em **2026-12-28** com o candidato
+  **VPS + Traefik (Hostinger)** e com os preços **cotados também em BRL** (câmbio PTAX e IOF de
+  **2026-12-28** — ver "Como os preços foram convertidos para BRL").
+- **Estado**: evidência levantada e recomendação proposta, **agora condicional** — ver
+  "Recomendação". A **decisão** vive na ADR de hospedagem que este spike alimenta; este documento
+  registra o que foi medido e por quê.
+
+## Objetivo
+
+Responder **onde o binário roda** — VPS, PaaS ou container gerenciado — considerando HTTPS
+público, Postgres gerenciado, deploy repetível, custo e backup, **e registrar o motivo de cada
+alternativa descartada**, não só a escolhida. É insumo para a ADR de hospedagem que o épico
+exige **antes do primeiro deploy**.
+
+Fora de escopo: a entrega do front já está decidida na
+[ADR-020](../adr/020-front-embutido-no-binario.md) (um binário, uma
+origem, sem CDN); este spike não a reabre. Produção com o número da escola, autoscaling e
+multi-região também estão fora.
+
+## O que o produto é (evidência medida)
+
+Medições feitas no repositório de código `avantpro-prospecta`, commit `17c92c3`, em 2026-12-28.
+
+### Build e tamanho do artefato
+
+`make build` (o alvo que embute o front) rodou de ponta a ponta em **~12,5 s**:
+
+```text
+dist/index.html                   0.40 kB │ gzip:   0.27 kB
+dist/assets/index-DEG42eX-.css   13.38 kB │ gzip:   3.57 kB
+dist/assets/index-DMiNI5FT.js   418.01 kB │ gzip: 128.23 kB
+binário em apps/api/bin/prospecta
+```
+
+| Medida | Valor |
+| --- | --- |
+| Binário `darwin/arm64` (build local, `-s -w -trimpath`) | 15.644.946 bytes (**15,6 MB**) |
+| Binário `linux/amd64` (o alvo de servidor) | 16.162.976 bytes (**16,2 MB**) |
+| Binário `linux/amd64` comprimido (gzip) | 5.727.330 bytes (**5,7 MB**) |
+| Tipo | ELF 64-bit, **estaticamente ligado**, stripped |
+
+O tamanho e o link estático têm uma consequência prática: **o artefato cabe num container
+mínimo** (`scratch` ou `distroless`), sem libc. Como o processo fala HTTPS com o provedor do
+canal e com o LLM, a imagem **precisa carregar CA roots** — é um detalhe de imagem, não de
+hospedagem, mas é o erro clássico de uma imagem `scratch`.
+
+### O que o processo exige para subir
+
+Lido de `apps/api/cmd/api/main.go` e da configuração validada:
+
+- **Dependência externa única: PostgreSQL.** Não há Redis, broker, fila ou object store na
+  v0.1 — o scheduler durável e a varredura de posse são tabelas no próprio banco
+  ([ADR-003](../adr/003-scheduler-duravel-de-follow-up.md)). `MEDIA_BUCKET=local`
+  existe na configuração, mas o storage de mídia só entra na v0.5.
+- **Configuração obrigatória e sem default** ([ADR-022](../adr/022-default-de-configuracao.md)):
+  variável ausente derruba o processo na subida, com todos os erros juntos. O ambiente precisa
+  injetar, no mínimo, `ENVIRONMENT`, `PORT`, `LOG_LEVEL`, `SCHOOL_TIMEZONE` e `DATABASE_URL`.
+- **Porta vem de `PORT`**, e o processo escuta em `:PORT`.
+- **Banco fora do ar não derruba a subida**: o pool abre, o `ping` tem timeout de 2 s e
+  `/health/ready` responde `503` até o banco voltar. Só DSN inválido derruba.
+- **Sondas de orquestrador já existem**: `GET /health/live` (sem dependência) e
+  `GET /health/ready` (checa o banco). Servem liveness e readiness de qualquer plataforma.
+- **Encerramento gracioso em `SIGTERM`**, com 10 s de prazo.
+- **A migração NÃO roda no `start`.** Ela é um comando separado (`apps/api/cmd/migrate`,
+  `make migrate-up`), com as migrações **embutidas** no binário
+  ([standard de dados](../../../standards/dados-e-migracoes.md)). Deploy repetível exige o passo
+  de migração **antes** do restart — é o critério da filha #21.
+- **TLS não é terminado pela aplicação**: o servidor é `ListenAndServe` puro. TLS e HSTS têm de
+  vir da plataforma ou de um proxy. A aplicação hoje **não** emite `Strict-Transport-Security`
+  (só `X-Content-Type-Options`, `Referrer-Policy` e `X-Frame-Options`) — o critério "HSTS ativo"
+  da filha #20 é um passo a mais, na plataforma ou no código.
+
+### Superfície HTTP que a hospedagem precisa respeitar
+
+- Rotas de API em `/api/v1/*`, sonda em `/health/*`, webhook em `POST /webhooks/whatsapp`.
+- **SSE** em `GET /api/v1/eventos` ([ADR-006](../adr/006-frontend-react-spa.md)):
+  conexão longa — a plataforma não pode matá-la por ociosidade sem aviso.
+- Fallback da SPA em `/*`, **exceto** `/api`, `/health` e `/webhooks` — nenhuma plataforma pode
+  ser escolhida esperando que ela sirva estático à parte; ela recebe **uma** origem
+  ([ADR-020](../adr/020-front-embutido-no-binario.md)).
+
+### O webhook: por que a instância não pode cair
+
+Confirmado em código (`apps/api/internal/httpapi/webhook.go` e
+`apps/api/internal/whatsapp/pilot/webhook.go`) e na
+[ADR-017, regra 7](../adr/017-provedor-pilot-status.md):
+
+- O provedor **repete a entrega 8 vezes em cerca de 67 minutos** quando recebemos `5xx`.
+- Se o nosso endpoint falha de forma persistente, o provedor **pausa a entrega**
+  (`circuitOpen`) e guarda os eventos por **no máximo 48 h**.
+- A ingestão responde `200` só quando **gravou**.
+
+Consequência dura: **a plataforma não pode dormir, escalar a zero ou derrubar a instância no
+meio** de uma janela de webhook. Um ambiente que hiberna por ociosidade perde eventos e pode
+acionar o `circuitOpen` do provedor.
+
+## Critérios de decisão (o que a hospedagem tem de satisfazer)
+
+| # | Critério | Origem |
+| --- | --- | --- |
+| C1 | HTTPS público com domínio e TLS válido | filhas [#20](https://github.com/rafabene/avantpro-architecture/issues/20), [#24](https://github.com/rafabene/avantpro-architecture/issues/24) |
+| C2 | Instância **always-on** (webhook e SSE), sem scale-to-zero | [ADR-017, r.7](../adr/017-provedor-pilot-status.md); [#24](https://github.com/rafabene/avantpro-architecture/issues/24) |
+| C3 | Postgres (gerenciado ou container) sem acesso público, com TLS | filha [#112](https://github.com/rafabene/avantpro-architecture/issues/112) |
+| C4 | Deploy **por tag/imagem**, sem passo manual | filhas [#21](https://github.com/rafabene/avantpro-architecture/issues/21), [#115](https://github.com/rafabene/avantpro-architecture/issues/115) |
+| C5 | **Migração antes do restart**, de forma automática | [standard de dados](../../../standards/dados-e-migracoes.md); [#21](https://github.com/rafabene/avantpro-architecture/issues/21) |
+| C6 | Rollback para a versão anterior sem drama | [#21](https://github.com/rafabene/avantpro-architecture/issues/21), [#115](https://github.com/rafabene/avantpro-architecture/issues/115) |
+| C7 | Segredos por ambiente fora do repositório, com rotação | filhas [#22](https://github.com/rafabene/avantpro-architecture/issues/22), [#116](https://github.com/rafabene/avantpro-architecture/issues/116) |
+| C8 | Backup cifrado com **restore ensaiado** | filhas [#23](https://github.com/rafabene/avantpro-architecture/issues/23), [#117](https://github.com/rafabene/avantpro-architecture/issues/117) |
+| C9 | Reconstruir o ambiente pela mesma receita (homologação → produção) | filha [#114](https://github.com/rafabene/avantpro-architecture/issues/114) |
+| C10 | Custo proporcional a **uma escola** | escopo do épico — qualquer opção superdimensionada é custo e complexidade sem contrapartida |
+
+## Alternativas comparadas
+
+### Por categoria
+
+| Critério | VPS + Traefik (self-managed) | PaaS (imagem/tag + Postgres gerenciado) | Container gerenciado | Orquestrador gerenciado (K8s) |
+| --- | --- | --- | --- | --- |
+| C1 TLS + domínio | **Traefik + ACME** (certificado automático; o volume do ACME é nosso) | automático | automático (LB/ingress) | automático (ingress) |
+| C2 always-on | sim (VPS sempre ligado) | sim (instância paga) | sim | sim |
+| C3 Postgres | **nosso** container + volume | gerenciado | gerenciado | gerenciado |
+| C4 deploy por tag | **nosso** (systemd/docker + script) | nativo | nativo | nativo (CD) |
+| C5 migração antes do restart | **nosso** script | **hook de pré-deploy** | script no entrypoint | Job/initContainer |
+| C6 rollback | trocar binário à mão | 1 clique / 1 chamada de API | revisão anterior | re-deploy da tag |
+| C7 segredos + rotação | **nosso** (arquivo/.env) | secret store do plano | secret store | Secret/SealedSecret |
+| C8 backup + restore | **nosso** (pg_dump cifrado + ensaio) | gerenciado (PITR/backup) | gerenciado | gerenciado |
+| C9 receita reproduzível | Ansible/Terraform nossos | blueprint/IaC do plano | IaC do provedor | Helm/manifests nossos |
+| C10 custo 1 escola | o menor | baixo | baixo a médio | **alto** |
+
+### Como os preços foram convertidos para BRL
+
+O preço de tabela do fornecedor é a fonte; o BRL é uma leitura dele. Três insumos entram na conta,
+todos com fonte e data:
+
+| Insumo | Valor | Fonte | Data |
+| --- | --- | --- | --- |
+| Câmbio **USD → BRL** (PTAX venda) | **R$ 5,6691** | Banco Central do Brasil, série PTAX (Olinda) | **2026-12-28** |
+| Câmbio **EUR → BRL** (PTAX venda) | **R$ 6,0529** | Banco Central do Brasil, série PTAX (Olinda) | **2026-12-28** |
+| **IOF-câmbio** — compra no exterior com cartão | **3,5%** | Decreto 6.306/2007, art. 15-B, VII, redação do Decreto 12.499/2025 (texto compilado do Planalto) | consultado em **2026-12-28** |
+
+- **A linha em BRL é uma foto do dia.** A cotação é a de **2026-12-28**; daqui a três meses ela está
+  velha. Quem decidir de novo consulta a PTAX do dia e refaz: `preço em moeda × PTAX × 1,035`.
+- **O IOF (3,5%) só incide no que é cobrado em moeda estrangeira.** Os preços em **BRL da Magalu Cloud
+  não pagam IOF** — a leitura "com IOF" não se aplica a eles.
+- **O spread do emissor do cartão NÃO está incluído.** A PTAX é a referência pública; o cartão aplica
+  a taxa dele (PTAX + spread, que varia por banco e por dia). Logo, a coluna "com IOF" é o **piso** do
+  custo em reais, não a fatura.
+- **Impostos: a comparação mente se não disser isto.** O preço da **Magalu Cloud já inclui os impostos
+  brasileiros** ("preços em reais (R$), com impostos incluídos"); o do provedor de fora, convertido,
+  **não inclui** imposto brasileiro nenhum além do IOF. Ou seja, o de fora parece mais barato do que é.
+- **Períodos diferentes exigem normalização.** Tudo está em **R$/mês**, mas a Hostinger cobra **24
+  meses adiantados** — por isso a linha dela traz também a **saída de caixa de uma vez**: R$ 38 por
+  mês e R$ 914 de uma vez não são a mesma decisão.
+
+### Candidatos concretos, com preço público
+
+Todos os preços abaixo são **de tabela dos fornecedores**, lidos em **2026-12-28**; a fonte está no
+link de cada linha. Não são cotação nem promessa de fatura. O BRL usa a PTAX e o IOF acima (sem IOF ·
+**com IOF**).
+
+| Categoria | Candidato | Configuração de referência | Preço de tabela (original) | **R$/mês** (sem IOF · **com IOF**) | Fonte |
+| --- | --- | --- | --- | --- | --- |
+| PaaS | **Render** | web service `0.5c-512mb` + Postgres `0.1c-256mb` + 5 GB de banco | ≈ US$ 14,50/mês | **82,20 · 85,08** | <https://render.com/pricing> |
+| PaaS | **Railway** | plano Hobby (US$ 5 de uso incluídos) | US$ 5/mês | **28,35 · 29,34** | <https://railway.com/pricing> |
+| PaaS | **Fly.io** | 1 Machine `shared-cpu-1x` 512 MB + Managed Postgres Developer | ≈ US$ 9,39/mês | **53,23 · 55,10** | <https://fly.io/docs/about/pricing/> |
+| Container gerenciado | **DigitalOcean App Platform** | container 1 vCPU/1 GB + Development Database 512 MiB | US$ 12 + US$ 7 ≈ US$ 19/mês | **107,71 · 111,48** | <https://www.digitalocean.com/pricing/app-platform> |
+| Container gerenciado | **AWS Lightsail** | container Nano + Load Balancer + Managed DB 1 GB | US$ 7 + US$ 18 + US$ 15 = US$ 40/mês | **226,76 · 234,70** | <https://aws.amazon.com/lightsail/pricing/> |
+| VPS | **Hetzner Cloud** | 2 vCPU/4 GB/40 GB (EUR) | € 5,49–5,99/mês (excl. IVA) | **33,23–36,26 · 34,39–37,53** | <https://www.hetzner.com/cloud/> |
+| VPS | **DigitalOcean Droplet** | 1 GiB/1 vCPU/25 GiB | US$ 6/mês | **34,01 · 35,20** | <https://www.digitalocean.com/pricing/droplets> |
+| VPS (BR) | **Hostinger KVM 1** | 1 vCPU/4 GB/50 GB/4 TB | 1º ciclo US$ 6,49/mês (24 meses adiantados) → renova US$ 11,99 | **36,79 · 38,08** → renova **67,97 · 70,35** | <https://www.hostinger.com/vps/servers/brazil> |
+| VPS (BR) | **Hostinger KVM 2** | 2 vCPU/8 GB/100 GB/8 TB | 1º ciclo US$ 8,99/mês → renova US$ 14,99 | **50,97 · 52,75** → renova **84,98 · 87,95** | <https://www.hostinger.com/vps/servers/brazil> |
+| VPS (BR) | **Magalu Cloud VM** | 1 vCPU/2 GB/20 GB | **R$ 54,99/mês** (impostos inclusos) | **54,99** — BRL, **sem IOF** | <https://docs.magalu.cloud/docs/computing/virtual-machine/instance-types-and-pricing/pricing> |
+| Postgres gerenciado (BR) | **Magalu Cloud DBaaS** | PostgreSQL Single Instance 1 vCPU/4 GB/10 GB | **R$ 94,22/mês** (impostos inclusos) | **94,22** — BRL, **sem IOF** | <https://docs.magalu.cloud/docs/dbaas/prices> |
+| **Nuvem BR (par)** | **Magalu Cloud VM + DBaaS** | o par que substitui "Postgres gerenciado" ficando no Brasil | — | **149,21** — BRL, **sem IOF** | as duas linhas acima |
+| K8s (BR) | **Magalu Cloud Kubernetes** | control plane + nodes | **R$ 330/mês** (só o control plane) + nós | **330,00** — BRL, **sem IOF** | <https://docs.magalu.cloud/docs/containers-manager/kubernetes/prices> |
+
+Um aviso de honestidade sobre a linha "Nuvem BR (par)": o **DBaaS** da Magalu é gerenciado, mas a
+**VM** é IaaS — você continua operando o SO. Então "ficar no Brasil sem operar" é relativo: a Magalu
+tira o banco das suas mãos e traz a fatura em BRL, não a operação inteira.
+
+**Saída de caixa de uma vez (Hostinger, 1º ciclo de 24 meses adiantados):**
+
+| Item | Original | R$ (sem IOF) | **R$ (com IOF)** |
+| --- | --- | --- | --- |
+| KVM 1, 24 meses adiantados | US$ 155,76 | R$ 883,02 | **R$ 913,92** |
+| KVM 2, 24 meses adiantados | US$ 215,76 | R$ 1.223,17 | **R$ 1.265,98** |
+| Renovação KVM 1 (mais 24 meses) | US$ 287,76 | R$ 1.631,34 | **R$ 1.688,44** |
+
+## VPS + Traefik (Hostinger): o que foi medido
+
+### Hostinger VPS
+
+Fontes: <https://www.hostinger.com/vps-hosting> e <https://www.hostinger.com/vps/servers/brazil>,
+lidas em **2026-12-28**.
+
+Planos de tabela (USD). **A promoção é do primeiro ciclo e exige pagamento adiantado de 24
+meses; a renovação tem preço maior** — os dois valores estão abaixo.
+
+| Plano | vCPU | RAM | NVMe | Banda incluída | 1º ciclo (24 meses, adiantado) | Renovação | **R$/mês** (sem IOF · **com IOF**) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| KVM 1 | 1 | 4 GB | 50 GB | 4 TB | **US$ 6,49/mês** (US$ 155,76 no total) | **US$ 11,99/mês** | **36,79 · 38,08** → renova **67,97 · 70,35** |
+| KVM 2 | 2 | 8 GB | 100 GB | 8 TB | **US$ 8,99/mês** (US$ 215,76) | **US$ 14,99/mês** | **50,97 · 52,75** → renova **84,98 · 87,95** |
+| KVM 4 | 4 | 16 GB | 200 GB | 16 TB | **US$ 12,99/mês** (US$ 311,76) | **US$ 28,99/mês** | **73,64 · 76,22** → renova **164,35 · 170,10** |
+
+- **Faixa que serviria:** **1–2 vCPU e 4–8 GB de RAM** — o menor plano (KVM 1) já entrega 4 GB. O
+  binário + Postgres + Traefik + Docker dividem a mesma caixa. **A memória do processo continua
+  sendo estimativa, não medição** (não rodei o processo). O aperto do menor plano não é a RAM, é o
+  **vCPU único** dividido com o Postgres; se ficar justo, o degrau é o KVM 2.
+- **Região — tem datacenter no Brasil.** A página de VPS no Brasil fala em "our data center in
+  Brazil" e é escolhida na criação. Regiões anunciadas: **EUA, Brasil**, Reino Unido, Alemanha,
+  França, Lituânia, Índia, Indonésia, Malásia. **Mudar de região depois exige reinstalar o VPS, o
+  que apaga dados, backups e snapshots.**
+- **Gerenciado? Não — é VPS não gerenciado.** A própria FAQ: "You'll be responsible for your virtual
+  private servers, we'll take care of the speed, uptime, and stability of our physical servers". O
+  **SO, o patch, o firewall do SO, o Docker, o TLS e o banco são nossos**; a Hostinger oferece
+  firewall gerenciado (AI firewall) e DDoS como recurso, não como operação do SO. Há acesso root,
+  terminal no navegador e nível de API.
+- **Backup e snapshot** (fontes: <https://www.hostinger.com/support/1583232-how-to-back-up-or-restore-a-vps-at-hostinger/>
+  e <https://docs.hostinger.com/vps/snapshots-and-backups>, última atualização 2026-12-03):
+  - Backup automático **semanal** ligado por padrão, guardando **2 cópias** (a nova substitui a mais
+    antiga); backup **diário** é **add-on pago** (2 diárias + 2 semanais). Ele restaura o **VPS
+    inteiro** — "you can't restore single files from them". Restaurar sobrepõe tudo, trava o
+    servidor e pode levar ~30 min.
+  - Snapshot é **manual**, só **um** por vez, e **expira em 1 dia**.
+  - **O que ele NÃO cobre — e é o ponto do C8:** a Hostinger **não cifra backup nem snapshot em
+    repouso** ("Hostinger doesn't encrypt VPS backups or snapshots at rest"; o trânsito é cifrado).
+    Logo, para o C8 (backup cifrado com restore ensaiado) **isso não serve como resposta**: o backup
+    cifrado continua sendo **nosso** (`pg_dump` + cifra + destino fora da caixa), e o backup da
+    Hostinger é uma rede de segurança grossa, não o que a filha #23 pede.
+- **Banda:** 4 TB incluídos no KVM 1. SSE é conexão longa e ociosa (heartbeat) e o webhook é rajada —
+  a banda não é o gargalo do piloto. **A tarifa de estouro não foi apurada** (não está publicada
+  nessa página).
+
+### Traefik
+
+Fontes: ACME <https://doc.traefik.io/traefik/https/acme/>, provider Docker
+<https://doc.traefik.io/traefik/providers/docker/> e rótulos do Docker
+<https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/docker/> — todas
+lidas em **2026-12-28**.
+
+**O que o Traefik resolve de fato:**
+
+- **ACME / Let's Encrypt**: emite o certificado e **renova sozinho** (certificado de 90 dias, renova
+  30 dias antes de expirar). É o C1 resolvido sem certificado manual.
+- **Provider do Docker**: lê **rótulos** dos containers e monta a rota sozinho — o container novo
+  sobe e já ganha rota, sem editar arquivo de proxy.
+- **Health check do serviço** (`traefik.http.services.<svc>.loadbalancer.healthcheck.path`,
+  `.interval`, …): tira do balanceamento o container que não responde. É o que permite trocar versão
+  sem mandar tráfego para um container doente.
+
+**O que continua sendo nosso:**
+
+- **A pegadinha do volume do ACME.** A conta e o certificado vivem num arquivo (`acme.json`, a opção
+  `acme.storage`). Se esse volume se perde — o box é recriado, o volume não foi para o backup —, o
+  Traefik **tenta reemitir** o certificado. O Let's Encrypt limita a **5 certificados por conjunto
+  exato de identificadores a cada 7 dias**, **sem override** (e 50 por domínio registrado / 7 dias)
+  — fonte <https://letsencrypt.org/docs/rate-limits/>, atualizada em **2026-08-05**. Renovação por
+  ARI é isenta; **reemissão por volume perdido não é renovação** e queima a cota. Consequência
+  direta: **o volume do ACME entra no backup**, e o primeiro deploy usa o ambiente de *staging* do
+  Let's Encrypt.
+- **Zero downtime de verdade não sai de um container só.** Um `docker compose up -d` derruba o
+  container antigo e sobe o novo — há um intervalo. Zerar o intervalo exige desenho com **duas
+  instâncias atrás do Traefik** (o health check tira a que sai) ou blue-green. O épico pede "restart
+  com zero downtime" (filha #21), então isso é **trabalho nosso**, não um botão.
+- **Traefik precisa do socket do Docker**, e a própria doc marca o risco: "if Traefik is attacked,
+  then the attacker might get access to the underlying host".
+- **O front embutido não muda nada aqui.** Como o binário serve front e API na mesma origem
+  (ADR-020), o Traefik só faz proxy para **um** container: não há estático à parte para servir, nem
+  CORS, nem caminho separado de `/api`.
+
+### VPS + Traefik contra os C1–C10
+
+| Critério | Quem resolve | Fica conosco |
+| --- | --- | --- |
+| C1 HTTPS + domínio | **Traefik + ACME** | manter o volume do ACME no backup; ports 80/443 |
+| C2 always-on | **VPS** (sempre ligado) | nada |
+| C3 Postgres | — | **nós**: container Postgres, sem porta pública, TLS |
+| C4 deploy por tag | — | **nós**: CI builda e publica a imagem; script faz pull + up |
+| C5 migração antes do restart | — | **nós**: passo de `migrate up` no script/CI antes do restart |
+| C6 rollback | — | **nós**: guardar a tag anterior e redeployá-la |
+| C7 segredos + rotação | — | **nós**: Docker secrets/arquivo no box + procedimento de rotação |
+| C8 backup cifrado + restore ensaiado | — | **nós**: backup da Hostinger **não** é cifrado nem granular |
+| C9 receita reproduzível | — | **nós**: `docker compose` + `.env` + script de bootstrap |
+| C10 custo 1 escola | **VPS** — o mais barato | horas de operação |
+
+Em uma linha: o Traefik resolve **C1 e parte do C2**; **C3 a C9 continuam sendo nosso trabalho** —
+exatamente o que as filhas #21, #22, #23 e #112 definem. Não é um "vem pronto"; é o mesmo escopo,
+com a infraestrutura na nossa mão.
+
+## Motivo de cada rejeição
+
+- **Orquestrador gerenciado (Kubernetes)** — rejeitado. O control plane sozinho custa
+  R$ 330/mês na Magalu Cloud; um cluster para **uma instância** e **uma escola** é custo e
+  operação sem contrapartida. K8s passa a fazer sentido a partir de multi-instância, multi-tenant
+  ou vários ambientes simultâneos — nenhum é o piloto.
+- **VPS + Traefik** — **deixa de ser rejeição e vira candidato de verdade** (seção "VPS + Traefik
+  (Hostinger)"). O que antes pesava — "o valor do piloto não está em operar Postgres à mão" — era um
+  juízo sobre o **operador**, não sobre o produto. Com o usuário na faixa de verba baixa e assumindo
+  a operação, e com **datacenter no Brasil a preço de VPS comum**, o VPS passa a ser a escolha de
+  custo e de residência. O que ele **não** resolve é C3–C9 (Postgres, deploy por tag, migração antes
+  do restart, rollback, segredos, **backup cifrado** e a receita reproduzível) — e o backup da
+  Hostinger **não** cobre o C8, porque **não é cifrado em repouso**.
+- **Container gerenciado "puro" (AWS Lightsail, ECS Fargate)** — rejeitado. É viável, mas o piso
+  do Lightsail é **US$ 40/mês (R$ 234,70 com IOF)** com Load Balancer obrigatório e um Postgres gerenciado cujo
+  **degrau de 1 GB não tem criptografia em repouso** (a criptografia começa na faixa de
+  US$ 30/mês) — atrito direto com o C8. ECS Fargate + RDS custa e configura mais para o mesmo
+  resultado. O DigitalOcean App Platform não cai nessa rejeição: é essencialmente um PaaS com
+  outro nome e permanece como alternativa aceitável.
+- **Free tiers de PaaS e qualquer opção que escala a zero (Railway Free, Render Free, Cloud Run
+  sem `min-instances`)** — rejeitados **para o ambiente que recebe webhook**. Instância que
+  hiberna por ociosidade perde entrega (o provedor repete 8× em ~67 min e depois pausa com
+  `circuitOpen`, guardando por ≤ 48 h) e derruba o SSE. O ambiente de homologação precisa de
+  instância **paga always-on** (C2).
+- **Hyperscaler no atacado (Cloud Run + Cloud SQL, ECS + RDS, AKS/EKS)** — rejeitados. Custo e
+  cerimônia de IAM/rede muito acima da escala de uma escola, com o mesmo resultado de um PaaS.
+
+## Recomendação
+
+**A recomendação muda de incondicional para condicional.** A versão inicial deste spike
+recomendava PaaS sempre. O dado novo — **datacenter no Brasil a preço de VPS comum** — derruba a
+premissa do critério de revisão nº 2 (que supunha **~R$ 150/mês** para residência no Brasil, escrito
+sem procurar região BR em VPS), e o usuário já se declarou no ramo do critério nº 1 (verba baixa,
+operando ele mesmo). A resposta passa a depender de **quem opera**:
+
+- **Se o usuário opera** (o ramo em que ele está): **VPS + Traefik**, default **Hostinger KVM 1 no
+  datacenter do Brasil** — **R$ 38,08/mês** no 1º ciclo e **R$ 70,35/mês** na renovação (com IOF),
+  com **R$ 913,92 de saída de caixa de uma vez** nos 24 meses adiantados. É o mais barato, mantém os
+  dados no Brasil e resolve C1 (TLS) com o Traefik. O preço dessa escolha é explícito: **C3–C9 passam
+  a ser nosso trabalho** — Postgres, deploy por tag, migração antes do restart, rollback, segredos,
+  **backup cifrado com restore ensaiado** e a receita reproduzível. O Traefik não faz nada disso.
+- **Se ninguém opera**: **PaaS (Render)** continua sendo a escolha, porque entrega C1–C9 prontos por
+  **R$ 85,08/mês** (com IOF, mensal). O VPS troca dinheiro por trabalho; quem não tem quem faça o
+  trabalho paga o PaaS.
+- **A referência de "ficar no Brasil" é a Magalu Cloud:** VM + DBaaS somam **R$ 149,21/mês** (BRL,
+  impostos inclusos, sem IOF) — quase o dobro do PaaS de fora e 2 a 4 vezes o VPS BR. E a VM ainda é
+  IaaS: você opera o SO.
+
+Registro explícito: a recomendação anterior (PaaS incondicional) era defensável com os números que
+eu tinha — **sem** o VPS BR. Com a Hostinger a US$ 6,49–11,99/mês (≈ R$ 38–70/mês com IOF) no Brasil
+e a operação aceita pelo usuário, defender o PaaS como resposta única seria defender a resposta antiga
+contra a evidência nova. O que **não** muda: free tiers serverless seguem rejeitados (C2), K8s e atacado seguem fora
+(C10), e o Lightsail segue fora (C8).
+
+**Por que o Render era o default do PaaS:** a documentação confirma, explicitamente, os três pontos
+que o épico exige e são raros de achar de graça — **deploy de imagem pré-construída com tag**,
+**comando de pré-deploy** ("ideal para migrações de banco") e **rollback instantâneo** que reaproveita
+o artefato anterior.
+
+- Pre-deploy: <https://render.com/docs/deploys.md>
+- Rollback: <https://render.com/docs/rollbacks.md>
+
+Alternativas dentro de cada ramo: no PaaS, Fly.io (R$ 55,10/mês com IOF), DigitalOcean App Platform
+(R$ 111,48) e Railway (R$ 29,34); no VPS, qualquer provedor com região no Brasil — a Magalu Cloud é a
+alternativa **gerenciada** (mais caro). A escolha **de fornecedor** é do usuário (ver perguntas
+abaixo); o que este spike recomenda é **em qual ramo entrar**, e o ramo depende de quem opera.
+
+### O câmbio e o IOF mudam a conclusão?
+
+**Não.** Três checagens, todas com a PTAX e o IOF de 2026-12-28:
+
+1. **A ordem é robusta ao câmbio.** Todas as opções de fora são multiplicadas pelo mesmo dólar (ou
+   euro), então o câmbio **não muda a ordem entre elas**. A ordem de hoje é **Hostinger BR
+   (R$ 38–70) < Render (R$ 85) < Magalu (R$ 149)**. Para o **Render** empatar com a **Magalu**, o dólar
+   teria de ir a **≈ R$ 9,94** (hoje R$ 5,67 — **+75%**); para a **renovação da Hostinger** empatar com
+   a Magalu, a **≈ R$ 12,02**. Nenhum desses cenários é plausível para uma decisão de piloto.
+2. **O IOF não muda a ordem — só aproxima a Magalu.** Os 3,5% incidem **igualmente** sobre todas as
+   opções em moeda estrangeira; encarecem as três na mesma proporção e reduzem a distância até a
+   Magalu (que não paga IOF), **sem** torná-la a mais barata.
+3. **O que decide continua sendo "quem opera", não o câmbio.** O VPS BR fica **abaixo do PaaS mesmo na
+   renovação** (R$ 70,35 < R$ 85,08) e continua exigindo C3–C9 na nossa mão. Se o dólar subisse, o VPS
+   BR ficaria relativamente **mais** atrativo — a conclusão não viraria para o outro lado.
+
+**Conclusão:** a recomendação é robusta ao câmbio e ao IOF na faixa plausível. O câmbio move o
+**tamanho** da diferença, não a **ordem**.
+
+### Arquitetura de entrega implícita (para as filhas)
+
+1. `make build` → imagem de container mínima (front embutido + binário estático + CA roots),
+   publicada num registry com a **tag** da release.
+2. A mesma imagem carrega o binário da API e o comando de migração (`cmd/migrate`) — o
+   artefato é um, o comando muda. Hoje `make build` só compila `cmd/api`; empacotar o
+   `cmd/migrate` na imagem é um passo da filha #21.
+3. **Homologação**: a migração roda **antes** do restart — hook de pré-deploy no PaaS, passo de
+   script no VPS; o tráfego só vai para a instância nova depois do `/health/ready` responder `200`,
+   e a antiga permanece viva durante a troca (no VPS, isso exige duas instâncias atrás do Traefik).
+4. **Produção**: a **mesma tag** aprovada em homologação é promovida (filha #115), com aprovação
+   registrada.
+5. **Rollback**: volta a tag anterior. Como a migração é *forward-only*, o rollback só é seguro
+   para uma versão compatível com o schema já aplicado
+   ([ADR-020](../adr/020-front-embutido-no-binario.md)) — o runbook de
+   deploy (#113) tem de dizer isso.
+
+## Critério de revisão (o que me faria mudar de ideia)
+
+1. **Quem opera** — é o critério que **decide entre as duas recomendações**. Se há quem opere (o
+   usuário), o **VPS + Traefik** ganha: mais barato e com residência no Brasil. Se não há, o
+   **PaaS** ganha, porque compra o trabalho de operar.
+2. **Residência de dados no Brasil** (contrato ou leitura da LGPD) — **revisado**. Deixou de custar
+   ~R$ 150/mês: um VPS no Brasil (Hostinger KVM 1) custa **R$ 38,08/mês** no 1º ciclo e **R$ 70,35/mês**
+   na renovação (com IOF) — o preço de um VPS comum. Sair do PaaS internacional para ficar no Brasil
+   agora custa **o preço de um VPS**, não os **R$ 149,21/mês** da Magalu gerenciada. Este repositório
+   **não decide** residência — é pergunta do usuário.
+3. **SSE ou webhook incompatível** na plataforma escolhida (timeout de conexão longa, limite de
+   requisição) → trocar de categoria/plano. Só o teste de fumaça (#20/#24) fecha isso.
+4. **Provedor já contratado** pelo usuário/escola → a categoria recomendada continua, só muda o
+   fornecedor.
+
+## Perguntas que são do usuário (não do spike)
+
+1. **Quem opera** o ambiente — deploy, segredos, backup e restore. É a pergunta que **decide** entre
+   VPS + Traefik e PaaS. No repo esse dono aparece como `dev`; não há nome atribuído. *(O usuário já
+   sinalizou que opera; confirmar.)*
+2. **Custo mensal aceitável** — em **R$/mês**, com IOF: **VPS BR Hostinger R$ 38,08** no 1º ciclo e
+   **R$ 70,35** na renovação (**R$ 913,92 de uma vez** nos 24 meses adiantados), **com** operação
+   nossa; **PaaS Render R$ 85,08** (mensal), **sem** operação nossa; **Magalu VM + DBaaS
+   R$ 149,21** (BRL, impostos inclusos), ainda operando o SO. Fora da conta: o **spread do
+   emissor**.
+3. **Preferência de provedor / conta existente.**
+4. **Os dados podem sair do Brasil?** (LGPD e contrato com a escola.) Se **não** podem, a resposta é
+   VPS no Brasil (ou Magalu Cloud, mais caro) — e isso agora custa **o preço de um VPS**, não ~R$
+   150/mês.
+5. **Forma de pagamento/moeda.** A Hostinger cobra em **USD** e exige **pagamento adiantado de 24
+   meses** na promoção; PIX/boleto/nota em BRL é restrição que empurraria para um provedor
+   brasileiro.
+
+## O que este spike não conseguiu apurar
+
+- **Memória real em uso pelo binário.** Não rodei o processo (para não tocar as portas do
+  `make dev` do usuário). No PaaS isso definia 512 MB vs 1 GB; no VPS define a **faixa 4–8 GB** para
+  a caixa que também roda Postgres, Traefik e Docker. É **estimativa, não medição** — em especial a
+  dúvida de **1 vCPU (KVM 1) ser suficiente** com o Postgres na mesma máquina.
+- **O VPS + Traefik não foi posto de pé.** Não subi box nem testei o desenho de zero downtime com
+  duas instâncias atrás do Traefik, nem a primeira emissão do ACME no ambiente de *staging*. É
+  desenho, não resultado.
+- **Comportamento de SSE e de conexões longas em cada plataforma** (timeouts de proxy,
+  keep-alive) — inclusive o Traefik e o proxy da Hostinger. Exige teste de fumaça — é o que as
+  filhas #20 e #24 provam.
+- **Preço efetivo final** de cada candidato (IVA, spread do cartão, eventuais add-ons). Usei preço
+  de tabela com data; fatura real não foi simulada no console de nenhum provedor.
+- **O spread do emissor do cartão.** A conversão usa a PTAX e o IOF, mas o cartão aplica a taxa dele
+  (PTAX + spread, que varia por banco e por dia) — **não dá para cotar de fora**. A coluna "com IOF"
+  é o **piso**, não a fatura.
+- **Tributos além do IOF.** Verifiquei só o **IOF-câmbio de 3,5%** (Decreto 6.306/2007, art. 15-B,
+  VII). Retenção na fonte, tributo sobre serviço estrangeiro ou outro encargo ligado à forma da
+  contratação **não** foram verificados e **não** entram na conta.
+- **A cotação é uma foto de 2026-12-28.** Serve para conferir a conta, não para prever a fatura.
+- **Tarifa de estouro de banda da Hostinger** — não está publicada na página de preços; só confirmei
+  os 4 TB incluídos no KVM 1.
+- **Disponibilidade/estoque** dos planos Hetzner "cost-optimized": a própria página do fornecedor
+  os marca como indisponíveis no momento da leitura.
+- **Se já existe domínio e certificado** para a homologação (o `arquitetura.md` registra o
+  ambiente de homologação como `TBD`).
+- **Exigência de residência de dados** — não está decidida em nenhum ADR deste repositório.
+
+## Observação de localização (a confirmar)
+
+Este repositório **não tinha** pasta nem arquivo de spike antes deste documento; a estrutura do
+produto em `README.md` e a tabela "Onde cada coisa vai" do `AGENTS.md` não reservam lugar para
+spike (ADR, negócio, arquitetura, interface e runbook têm casa; spike, não). Seguindo a
+convenção externa `docs/spike-*.md` e o escopo por produto, criei
+`products/prospecta/docs/`. **Confirmar** se o lugar certo é `products/<produto>/docs/` (e
+atualizar a estrutura do produto no README), ou `docs/` na raiz do repositório.
+
+## Referências (todas lidas em 2026-12-28)
+
+- Render, preços: <https://render.com/pricing>
+- Render, deploy e pré-deploy: <https://render.com/docs/deploys.md>
+- Render, rollback: <https://render.com/docs/rollbacks.md>
+- Railway, preços: <https://railway.com/pricing>
+- Fly.io, preços: <https://fly.io/docs/about/pricing/>
+- DigitalOcean App Platform, preços: <https://www.digitalocean.com/pricing/app-platform>
+- DigitalOcean Droplets, preços: <https://www.digitalocean.com/pricing/droplets>
+- AWS Lightsail, preços (containers, bancos, load balancer): <https://aws.amazon.com/lightsail/pricing/>
+- Hetzner Cloud, preços: <https://www.hetzner.com/cloud/>
+- Magalu Cloud, preços de VM: <https://docs.magalu.cloud/docs/computing/virtual-machine/instance-types-and-pricing/pricing>
+- Magalu Cloud, preços de DBaaS: <https://docs.magalu.cloud/docs/dbaas/prices>
+- Magalu Cloud, preços de Kubernetes: <https://docs.magalu.cloud/docs/containers-manager/kubernetes/prices>
+- Hostinger, preços de VPS: <https://www.hostinger.com/vps-hosting>
+- Hostinger, VPS no Brasil: <https://www.hostinger.com/vps/servers/brazil>
+- Hostinger, backup e restore de VPS: <https://www.hostinger.com/support/1583232-how-to-back-up-or-restore-a-vps-at-hostinger/>
+- Hostinger, snapshots e backups (docs; última atualização 2026-12-03): <https://docs.hostinger.com/vps/snapshots-and-backups>
+- Traefik, ACME (emissão e renovação): <https://doc.traefik.io/traefik/https/acme/>
+- Traefik, provider do Docker: <https://doc.traefik.io/traefik/providers/docker/>
+- Traefik, rótulos do Docker (health check): <https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/docker/>
+- Let's Encrypt, limites de emissão (atualizado 2026-08-05): <https://letsencrypt.org/docs/rate-limits/>
+- Banco Central do Brasil, PTAX — série oficial de câmbio (usada para USD e EUR, PTAX venda de 2026-12-28): <https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes>
+- Planalto, Decreto 6.306/2007 — Regulamento do IOF, texto compilado (art. 15-B, redação do Decreto 12.499/2025): <https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm>
+
+## Próximo passo
+
+Escrever a **ADR de hospedagem** (deliverável da issue #19). Ela registra a **categoria escolhida,
+condicionada a "quem opera"**, com a alternativa descartada e o motivo, cobrindo TLS (Traefik + ACME
+ou TLS gerenciado) e migração no deploy. As filhas #20 a #24 e #112 a #117 dependem desta resposta —
+e as filhas de operação (#21, #22, #23, #112) mudam de tamanho conforme o ramo: no PaaS são
+configuração; no VPS são código e runbook nossos.
