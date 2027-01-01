@@ -41,7 +41,9 @@ que é decisão do produto.
 | rótulo | `rotulo` | texto, label | o que a pessoa lê na alternativa |
 | mensagem do playbook | `mensagem_playbook` | template, texto | o texto do playbook com categoria de envio; **não** é a `mensagem` da conversa |
 | categoria de template | `categoria` | tipo, class | `service` só na janela de 24h; `utility` e `marketing` exigem template aprovado (ADR-001) |
-| marcador | `marcador` | placeholder, variável | o dado do roteiro entre colchetes no texto (`[NOME]`, `[IDADE]`); só os **conhecidos** entram, e o índice da repetição não faz parte do nome (`[PLANO 2]` é `PLANO`) |
+| marcador | `marcador` | placeholder, variável, tag | o dado do roteiro entre colchetes no texto (`[NOME]`, `[IDADE]`); o índice da repetição não faz parte do nome (`[PLANO 2]` é `PLANO`). O servidor aceita os **conhecidos**; a escola escreve só os **da escola**, e esse conjunto é **fechado** |
+| texto da escola | `texto_da_escola`, `textos_da_escola` | dado do cliente, copy | o que a escola **escreve** sobre si mesma, endereçado pelo **marcador**; a chave é `(playbook, marcador)`, e **valor vazio não envia** |
+| valor | `valor` | conteúdo, texto | o que a escola escreve para o marcador; **vazio é estado válido**, e é ele que mantém a mensagem parada ([ADR-024](../adr/024-playbook-de-versao-unica.md), regra 8) |
 | exige template | `exige_template` | — | **derivado, só de leitura**: `utility` e `marketing` exigem template aprovado no provedor; `service` não |
 | template aprovado | `template_aprovado` | — | **derivado, só de leitura**: se o template do canal de **mesmo nome** está aprovado para envio |
 | faixa da avaliação de adaptação | `avaliacao_idade_min`, `avaliacao_idade_max` | faixa de teste, faixa de nível | em anos; abaixo do mínimo é aniversário, acima do máximo não há avaliação |
