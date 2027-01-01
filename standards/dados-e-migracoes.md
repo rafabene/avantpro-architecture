@@ -131,12 +131,17 @@ filtro e briga com o direito de eliminação.
 
 - **Forward-only**, numeradas (`0001_cria_<tabela>.sql`), uma por PR, nunca editadas depois
   de aplicadas — correção é migração nova.
-- **Exceção única, antes do primeiro release**: enquanto não existe banco fora das máquinas de
-  desenvolvimento, as migrações podem ser unificadas numa só (`0001_esquema_inicial.sql`), uma
-  vez. A unificação exige que o esquema resultante seja idêntico ao das migrações que ela
-  substitui (colunas, constraints com os mesmos nomes, índices, gatilhos e funções), e quem tinha
-  banco local recria o seu: o goose só olha o número da versão. Depois do primeiro banco fora do
-  desenvolvimento, a exceção deixa de existir.
+- **A exceção enquanto não existe banco fora do desenvolvimento**: as migrações podem ser
+  unificadas numa só (`0001_esquema_inicial.sql`), e essa migração — enquanto a condição valer —
+  pode ser **reescrita**: correção de seed, texto ou dado do piloto. A unificação exige que o
+  esquema resultante seja idêntico ao das migrações que ela substitui (colunas, constraints com os
+  mesmos nomes, índices, gatilhos e funções), e a reescrita exige que o banco local **nasça de
+  novo** (`make db-reset`): o goose só olha o número da versão, e um banco na versão anterior não
+  vê o que mudou.
+
+  O primeiro banco **fora** das máquinas de desenvolvimento **encerra a exceção**: a partir dele
+  vale o *forward-only* sem a válvula — correção é migração nova, e a migração unificada nunca
+  mais é tocada.
 - `up` e `down` **testados** na CI: aplicar, reverter, reaplicar.
 - Mudança em tabela viva segue **expand/contract**:
   1. adiciona coluna nullable (ou com default) e escreve nos dois lugares;
@@ -145,7 +150,11 @@ filtro e briga com o direito de eliminação.
   4. remove o que sobrou.
 - Renomear coluna nunca num passo só: criar nova, copiar, apagar depois.
 - Migração não faz chamada externa nem envia mensagem.
-- Seed de desenvolvimento separado da migração, nunca em produção.
+- Seed de **desenvolvimento** separado da migração, nunca em produção: as conversas de exemplo do
+  `make db-seed` e os números de teste não sobem com o esquema. O seed do **roteiro** é parte da
+  migração unificada, e é ele que faz o banco novo nascer com o roteiro em vez de um formulário em
+  branco — o vazio é estado válido, e o marcador vazio cancela a mensagem em vez de sair com
+  lacuna ([ADR-024](../products/prospecta/adr/024-playbook-de-versao-unica.md), regra 8).
 
 ## Transações e concorrência
 
