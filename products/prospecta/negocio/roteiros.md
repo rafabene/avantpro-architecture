@@ -23,7 +23,9 @@ Nomes parecidos que **não** são o mesmo dado: `[HORÁRIO]` (a aula) convive co
 
 `[NOME]` é de **quem escreve** (o perfil do WhatsApp — o responsável, ou o próprio aluno
 quando ele fala por si) e `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo quando são
-**pessoas diferentes**.
+**pessoas diferentes**. Quando são a **mesma pessoa** — o aluno que fala por si —, a
+mensagem não usa `[NOME DO ALUNO]`: é a variante `_aluno` (ver *Variantes para quando o
+aluno fala por si*).
 
 `[ESCOLA]` é o nome **com o artigo definido** que combina com ele — "o Ballet Exemplo", "a Escola X". Por isso o texto prefere "nossa escola" e "aqui" a repetir o
 nome: artigo errado soa pior que nome omitido.
@@ -638,6 +640,131 @@ Se quem cuida disso não for você, me diga que eu falo com essa pessoa — assi
 
 Regra que vale para menor de 18: **preço e plano sempre com o responsável**. O bot
 nunca discute orçamento com adolescente.
+
+## Variantes para quando o aluno fala por si
+
+Escolhidas pela **relação**, não pelo texto e não pela idade: quem escreve é quem dança — o
+adolescente e o adulto que falam por si —, ou é outra pessoa falando pela criança. É a coluna
+`quem_escreve` do lead (`aluno`, `responsavel`, ou nula), e quem **escolhe** entre as duas
+mensagens é o motor, que ainda não existe; nesta fatia a cópia o lê, e **nada** escolhe por
+ele. Enquanto for nula — a entrada ainda não respondeu *"se for para você, é só dizer"* —, a
+cópia **não colapsa** os nomes, e a mensagem que sai é a de hoje.
+
+**A chave de hoje fica com o responsável, e a variante é a chave nova (`_aluno`).** Três
+motivos:
+
+1. **O responsável é a maioria.** O roteiro é feito para ele: a `boas_vindas` pergunta a idade
+   de quem dança, a avaliação de adaptação é de 3 a 5 anos, o aniversário é abaixo de 3. A
+   chave estável acompanha o caso comum, e a variante aparece só no caso que a escola vê menos.
+2. **A chave é o nome do template** ([ADR-025](../adr/025-o-produto-submete-os-templates.md)).
+   Renomear a mensagem de hoje obrigaria a submeter **de novo**, à Meta, o que já está aprovado;
+   a variante nasce como template novo, e o que existe não se mexe.
+3. **É o desenho que o `_teen` já seguiu**: a mensagem de hoje é a base, e a variante é chave
+   nova ao lado dela, com o nome do momento no sufixo.
+
+`_aluno` vale só onde **não** há variante `_teen`. As três que a têm
+(`confirmacao_teen`, `objecao_timidez_teen`, `objecao_preco_teen`) saem por **idade** — de 12
+anos ou mais —, e já falam com quem vai fazer a aula; e é justamente essa a idade de quem fala
+por si. Duplicar em `_aluno` o que o `_teen` já diz seria a mesma fala com dois nomes.
+
+Como a chave é o nome do template, a variante de `utility` e de `marketing` é **template novo**
+a submeter: as de `lembrete_d_menos_1`, `followup_valor` e `retorno_6_meses` precisam de
+aprovação, como as de hoje.
+
+### `lembrete_d_menos_1_aluno` — **utility** (template)
+
+Gatilho: a véspera da aula, às 18h, quando quem escreve é o aluno.
+
+```text
+Oi, [NOME]! Amanhã é a sua aula experimental, às [HORÁRIO], aqui na escola.
+
+Endereço: [ENDEREÇO]
+
+Roupa confortável e chegar 10 minutos antes já ajudam bastante. Qualquer imprevisto, me avisa por aqui 😊
+
+[botão: Ver no mapa]
+```
+
+### `reagendamento_apos_falta_aluno` — serviço
+
+Gatilho: bot, 48h depois de o atendente marcar `faltou`, quando quem escreve é o aluno. Enviada
+**uma única vez**.
+
+```text
+Oi, [NOME]! Sentimos sua falta ontem na aula de [DIA].
+
+Aconteceu algo que a gente possa ajudar? Se quiser remarcar, me diz o dia e o horário que funcionam melhor que eu vejo a vaga na turma de [MODALIDADE].
+
+É só me responder por aqui 😊
+```
+
+### `pos_aula_aluno` — serviço
+
+Gatilho: bot, **2h depois da aula**, quando quem escreve é o aluno — as mesmas condições da
+`pos_aula`: só com a janela de 24h aberta, e sem pendência se ela estiver fechada.
+
+```text
+Foi ótimo ter você aqui hoje 😊
+
+Que bom que você veio conhecer a nossa escola.
+
+Qualquer dúvida sobre turma, horário ou valores, é só me chamar por aqui — quem cuida disso é a nossa equipe, e eu te ajudo a falar com a pessoa certa.
+```
+
+### `faixa_inexistente_aluno` — serviço
+
+Gatilho: não existe turma para a idade/modalidade, e quem escreve é o aluno.
+
+```text
+[NOME], no momento não temos turma de [MODALIDADE] para [IDADE] anos.
+
+Posso anotar o seu interesse e te avisar assim que abrirmos uma turma para essa idade?
+```
+
+### `sem_vaga_aluno` — serviço
+
+Gatilho: nenhuma turma compatível com vaga, e quem escreve é o aluno. Registra interesse com
+motivo `sem_vaga`.
+
+```text
+[NOME], no momento as turmas de [MODALIDADE] para [IDADE] anos estão completas 😔
+
+Posso anotar o seu interesse e te avisar assim que abrir uma vaga?
+```
+
+### `followup_24h_aluno` — serviço
+
+Gatilho: 20h após a **última mensagem do lead**, com a janela de 24h aberta e quem escreve sendo
+o aluno.
+
+```text
+Oi, [NOME]! Passando para saber se ficou alguma dúvida depois da sua aula 😊
+
+Se quiser, eu vejo a vaga e os horários disponíveis.
+```
+
+### `followup_valor_aluno` — marketing
+
+Gatilho: 4 dias após o `t0`, quando quem escreve é o aluno.
+
+```text
+[NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL].
+
+Se fizer sentido para você, eu vejo a vaga e os horários.
+```
+
+### `retorno_6_meses_aluno` — **utility** (template)
+
+Gatilho: a mesma pendência de retorno vencida (`retorno_em`), quando quem escreve é o aluno.
+**Sempre fora da janela de 24h**, e é da **equipe**, como a `retorno_6_meses`: o bot não a envia.
+
+```text
+Oi, [NOME]! Aqui é [ATENDENTE], da nossa escola 😊
+
+Quando você fez aula com a gente, combinamos de conversar de novo em [MÊS] — chegou a hora!
+
+Você está com [IDADE] anos agora. Quer marcar uma nova aula ou já falar de matrícula?
+```
 
 ## Uso humano (enviadas pelo atendente, não pelo bot)
 
