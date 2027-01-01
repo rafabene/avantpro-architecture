@@ -9,9 +9,8 @@ Marcadores: `[ESCOLA]` · `[NOME]` · `[NOME DO ALUNO]` · `[IDADE]` · `[MODALI
 `[ENDEREÇO]` · `[COMO CHEGAR / PORTARIA]` · `[DATA E HORA]` · `[DURAÇÃO]` ·
 `[FAIXA DE PREÇO]` · `[FORMAS DE PAGAMENTO]` · `[PLANO]` · `[VALOR E CONDIÇÃO]` ·
 `[MOTIVO DA RECOMENDAÇÃO]` · `[PROFESSORA]` · `[TURMA]` · `[DIFERENCIAL]` ·
-`[DIFERENCIAL DA ESCOLA]` · `[MÊS]` · `[ATENDENTE]` ·
-`[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]` ·
-`[INFORMAÇÃO DE ESTACIONAMENTO E ACESSO]` · `[SUGESTÃO DE ATIVIDADE]`.
+`[MÊS]` · `[ATENDENTE]` ·
+`[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]`.
 
 Esta é a **lista completa** — é ela que a validação do servidor usa: um marcador fora dela
 não resolve para dado nenhum, e a mensagem é recusada (`MARCADOR_DESCONHECIDO`), porque
@@ -19,10 +18,8 @@ sairia com a lacuna que a [ADR-024](../adr/024-playbook-de-versao-unica.md) pro�
 **número no fim é a ocorrência**, não parte do nome: `[PLANO 2]` é `[PLANO]`.
 `[botão: Ver no mapa]` **não** é marcador — é anotação de quem lê o roteiro.
 
-**A consolidar** (decisão de produto tomada, renomeação pendente): `[DIFERENCIAL]` e
-`[DIFERENCIAL DA ESCOLA]`, e as duas formas de estacionamento, são **dois nomes para o mesmo
-dado**; e `[HORÁRIO]` (a aula) convive com `[HORÁRIO DE ATENDIMENTO]` (o expediente), que são
-coisas diferentes com nomes parecidos.
+Nomes parecidos que **não** são o mesmo dado: `[HORÁRIO]` (a aula) convive com
+`[HORÁRIO DE ATENDIMENTO]` (o expediente).
 
 `[NOME]` é o **responsável** (perfil do WhatsApp, quando for um nome de pessoa) e
 `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo.
@@ -49,6 +46,8 @@ Me conta só uma coisa: qual a idade de quem vai dançar? Se for para você, é 
 
 Uma pergunta por mensagem. O bot nunca entrega lista de perguntas: quem recebe três de uma vez responde uma e esquece as outras.
 
+**Quem está do outro lado ainda não se sabe.** A entrada e a qualificação saem **antes** de a idade existir — e é a idade que escolhe as variantes do resto do roteiro. Por isso nenhuma delas pode presumir quem dança (*"quem vai dançar"*, nunca *"seu filho"*) nem quem responde: a cláusula **"se for para você, é só dizer"** é o que dá saída a quem fala por si, e vale para **toda** porta de entrada.
+
 ### `boas_vindas_reels` — serviço
 
 Gatilho: primeira mensagem vinda de campanha de Reels (link com `referral` ou palavra
@@ -59,11 +58,13 @@ Oi! Que bom te ver por aqui 🩰 Você veio pelo nosso Reels, né? Seja bem-vind
 
 Somos [ESCOLA], com Ballet e Jazz para várias idades.
 
-Me conta só uma coisa: qual a idade de quem vai dançar?
+Me conta só uma coisa: qual a idade de quem vai dançar? Se for para você, é só dizer.
 ```
 
 Não repete a oferta de aula experimental: essa mensagem existe para qualificar rápido e
-já vem de um anúncio que prometeu algo específico.
+já vem de um anúncio que prometeu algo específico. Mas **não** pode perder a cláusula do
+"se for para você": quem chega pelo Reels pode ser o próprio adulto, e a mensagem não
+pode tratar a pergunta como se fosse sobre outra pessoa.
 
 ### `fora_do_horario` — serviço
 
@@ -290,10 +291,14 @@ Gatilho: lead parou de responder no meio da qualificação, às 22h do último c
 dentro da janela de 24h, para não exigir template.
 
 ```text
-Oi! Fiquei com uma dúvida: qual a idade de quem vai dançar?
-
-Com isso eu já vejo as turmas com vaga e seguro um horário para vocês 😊
+Oi! Ficou alguma dúvida? Se eu puder ajudar com algo mais, é só me dizer 😊
 ```
+
+Não repete a pergunta da abertura. O gatilho cobre **qualquer** ponto em que a conversa parou —
+inclusive depois da idade —, e um texto fixo que pergunta o que a `boas_vindas` já perguntou faz o
+lead achar que o sistema não estava prestando atenção. Oferecer ajuda serve a todos os casos sem
+saber onde a conversa parou; quando a qualificação tiver progresso, a retomada pode voltar a
+perguntar — a **próxima** pendente, nunca a primeira.
 
 ### FAQ
 
@@ -314,7 +319,7 @@ Cada aula dura cerca de [DURAÇÃO]. A aula experimental tem a mesma duração d
 #### `faq_estacionamento` — serviço
 
 ```text
-[INFORMAÇÃO DE ESTACIONAMENTO E ACESSO].
+[INFORMAÇÃO DE ESTACIONAMENTO].
 ```
 
 #### `faq_pagamento` — serviço
@@ -516,7 +521,7 @@ Gatilho: 4 dias após o `t0`. É o único toque da cadência que fala **da escol
 problema do lead.
 
 ```text
-[NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL DA ESCOLA].
+[NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL].
 
 Se fizer sentido para a [NOME DO ALUNO], eu vejo a vaga e os horários para vocês.
 ```
@@ -593,9 +598,12 @@ Quer remarcar? Responda com o dia e o horário que funcionam melhor que a gente 
 Sem prometer data ou vaga na aprovação do template: o valor sai no envio e o texto
 apenas pergunta.
 
-## Variantes para adolescente (12 anos ou mais)
+## Variantes para 12 anos ou mais (adolescente e adulto)
 
 Escolhidas pela idade do aluno, não pelo texto. O tom de criança constrange quem tem 14.
+E elas servem a **12 anos ou mais**, o que inclui o adulto: quem tem 30 não tem responsável
+para "ficar por aqui" nem para cuidar do valor. A cópia fala com **quem vai fazer a aula**;
+o responsável só entra quando existe. (O `_teen` no nome é herança: as três servem de 12 a 99.)
 
 ### `confirmacao_teen` — serviço
 
@@ -604,13 +612,13 @@ Perfeito, [NOME]! Sua aula está marcada para [DATA E HORA], aqui na escola.
 
 Endereço: [ENDEREÇO]. [COMO CHEGAR / PORTARIA].
 
-Os responsáveis podem ficar, mas se preferir vir só você, também dá. Chega com 10 minutos de antecedência e traz água.
+Se quiser, venha com quem te acompanha — ou venha só você, também dá. Chega com 10 minutos de antecedência e traz água.
 ```
 
 ### `objecao_timidez_teen` — serviço
 
 ```text
-[NOME], é normal ficar insegura na primeira aula — quase todo mundo fica.
+[NOME], é normal sentir insegurança na primeira aula — quase todo mundo sente.
 
 A turma [TURMA] é de [IDADE] anos e a professora acompanha de perto. Quer que eu avise antes que é sua primeira aula?
 ```
@@ -620,7 +628,7 @@ A turma [TURMA] é de [IDADE] anos e a professora acompanha de perto. Quer que e
 ```text
 [NOME], sobre o valor: o que a gente viu na aula continua valendo.
 
-Se quem cuida disso é um responsável, me diz que eu falo com ele ou ela — assim você não precisa resolver isso sozinha(o).
+Se quem cuida disso não for você, me diga que eu falo com essa pessoa — assim você não precisa resolver isso sozinha(o).
 ```
 
 Regra que vale para menor de 18: **preço e plano sempre com o responsável**. O bot
@@ -662,9 +670,7 @@ no mesmo dia.
 
 Nesta idade a gente observa muito a adaptação: se a criança já consegue acompanhar os comandos e a rotina da turma. Hoje ela ainda está nesse processo, e isso é comum — não é um problema.
 
-Nossa sugestão é tentar de novo em [MÊS]. Nesse meio tempo, [SUGESTÃO DE ATIVIDADE] pode ajudar bastante.
-
-Quer que eu te avise quando chegar a data?
+Nossa sugestão é tentar de novo em [MÊS]. Quer que eu te avise quando chegar a data?
 ```
 
 Sem diagnóstico, sem rótulo de comportamento, sem prazo prometido além do combinado.
