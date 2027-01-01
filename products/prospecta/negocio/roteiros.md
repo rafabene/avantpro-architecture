@@ -21,8 +21,9 @@ sairia com a lacuna que a [ADR-024](../adr/024-playbook-de-versao-unica.md) pro�
 Nomes parecidos que **não** são o mesmo dado: `[HORÁRIO]` (a aula) convive com
 `[HORÁRIO DE ATENDIMENTO]` (o expediente).
 
-`[NOME]` é o **responsável** (perfil do WhatsApp, quando for um nome de pessoa) e
-`[NOME DO ALUNO]` é quem dança — nunca o mesmo campo.
+`[NOME]` é de **quem escreve** (o perfil do WhatsApp — o responsável, ou o próprio aluno
+quando ele fala por si) e `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo quando são
+**pessoas diferentes**.
 
 `[ESCOLA]` é o nome **com o artigo definido** que combina com ele — "o Ballet Exemplo", "a Escola X". Por isso o texto prefere "nossa escola" e "aqui" a repetir o
 nome: artigo errado soa pior que nome omitido.

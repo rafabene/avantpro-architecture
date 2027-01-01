@@ -11,7 +11,7 @@ fonte da verdade do **comportamento**; as decisões de arquitetura ficam nas ADR
 | **Atendente** | exceções, negociação de horário, registro da aula, fechamento |
 | **Professora** | dá a aula experimental, avalia adaptação (3–5 anos) e fala com a família na hora |
 | **Escola** | abre e fecha vaga por turma |
-| **Responsável** | quem conversa e paga. O aluno é outra pessoa: criança ou adolescente |
+| **Responsável** | quem conversa e paga; pode ser o **próprio aluno** (o adolescente que fala por si, ou o adulto). Quando é criança, o aluno é outra pessoa |
 
 ## Entrada: quem está falando
 
