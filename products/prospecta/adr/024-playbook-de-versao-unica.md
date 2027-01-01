@@ -52,7 +52,7 @@ Regras:
    deploy — a decisão de fundo da [ADR-008](./008-playbook-configuravel.md) continua. Ele
    reúne o que a escola decide sobre o próprio atendimento: palavras-chave de entrada,
    perguntas de qualificação em ordem, textos com categoria, **os textos da escola** (o dado
-   que cada marcador resolve), turmas com capacidade, planos, horário de atendimento, faixa
+   que cada marcador resolve), turmas com capacidade, horário de atendimento, faixa
    da avaliação de adaptação, prazo de retorno, números de teste e as coordenadas com o link
    do mapa. O roteiro guarda o **marcador**; o valor dele é dado da escola.
 2. **Um playbook, uma linha.** Não há histórico de versões nem rascunho. A edição é o que a
@@ -94,6 +94,9 @@ Regras:
 - **Custo assumido**: uma migração que colapsa o playbook em uma linha e remove o vínculo da
   conversa, e a perda do histórico de versões — se ele um dia for pedido, volta como
   funcionalidade, não como regra de fundo.
+- **Nota (2027-01-01)**: os **planos do fechamento** saíram do produto — a escola não guarda
+  catálogo de planos, e o card de planos saiu do roteiro. A regra 1 não cita mais planos; a
+  decisão de fundo (o playbook como dado) continua.
 - **Gatilho de revisão**: um **segundo cliente** com playbook próprio e isolamento (o
   multi-tenant da ADR-008 volta), ou a necessidade real de **editar sem ir ao ar** —
   preparar uma mudança grande, ou testá-la —, ou a de manter duas versões em uso ao mesmo

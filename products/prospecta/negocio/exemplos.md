@@ -50,11 +50,10 @@ repetir texto, escalonamento e cancelamento por posse humana.
 | Quando | O que ela vê | O que o sistema faz |
 | --- | --- | --- |
 | domingo 11h02 | ela: "decidimos, quero matricular" | cancela tudo o que estava agendado |
-| domingo 11h05 | card com 3 planos, 1 destacado | atendente envia da biblioteca de uso humano |
 | domingo 11h09 | — | atendente registra matrícula |
 
 **Resultado:** nenhuma mensagem depois da matrícula. **Testa:** cancelamento total por
-matrícula e envio do card por humano, com autor registrado.
+matrícula, com autor registrado.
 
 ## 5. Ignora tudo desde o começo
 

@@ -87,8 +87,7 @@ lead a faltar.
 
 1. **Nunca enviar tabela de preços na qualificação.** O bot responde com **faixa**
    ("a partir de X") e convida para a aula experimental.
-2. Valores exatos e condições só no **fechamento**, presencial ou na conversa, com
-   **até 3 planos e exatamente 1 destacado**.
+2. Valores exatos e condições só no **fechamento**, presencial ou na conversa.
 3. Desconto não é oferecido por iniciativa do bot nem do atendente; se concedido,
    fica registrado no fechamento com motivo.
 4. O bot nunca negocia valor, parcelamento ou condição — encaminha ao atendente.
@@ -96,10 +95,10 @@ lead a faltar.
 ## Fechamento e matrícula
 
 - Card com valores fixos em template envelhece a cada reajuste: revisar o template
-  sempre que a tabela de planos mudar, senão o preço errado fica aprovado na Meta.
-- O fechamento é conduzido por humano. **O bot nunca envia valor**: o card de planos é
-  mensagem de uso humano, enviada pelo atendente quando a família pede, e registrada com
-  autor. Fora da janela de 24h, só com template de valores fixos.
+  sempre que os valores mudarem, senão o preço errado fica aprovado na Meta.
+- O fechamento é conduzido por humano. **O bot nunca envia valor**: quem apresenta valor
+  é o atendente, e o envio é registrado com autor. Fora da janela de 24h, só com template
+  de valores fixos.
 - A matrícula no v1 é **registro de status**. Não gera contrato, cobrança nem
   integração financeira.
 - Sem matrícula em 7 dias após a aula, o lead vai para `perdido` com motivo; não há
@@ -286,7 +285,7 @@ Texto nunca é comando, venha de quem vier
    digita é saída — não existe caminho para virar instrução.
 2. **Identidade não dá privilégio**: atendente escrevendo do próprio número é lead ou
    desconhecido, sem modo staff no chat.
-3. **Capacidade vem da interface**: card de planos, reagendar, cancelar, vaga extra e
+3. **Capacidade vem da interface**: reagendar, cancelar, vaga extra e
    matrícula são ações autenticadas com autor registrado.
 4. Instrução dirigida ao bot (`instrucao_ao_bot`) é registrada e nunca executada; entra
    no fluxo de desvio: reencaminha uma vez, depois escala.
@@ -352,7 +351,6 @@ Duas regras de encerramento:
 | Tentativa | Resultado |
 | --- | --- |
 | Oferecer turma lotada | oferta não inclui a turma |
-| Quarto plano no card | `422`, máximo 3 |
 | Enviar preço exato na qualificação | bloqueado pelo playbook |
 | Contatar sem opt-in | bloqueado |
 | Enviar playbook ou marketing para matriculado | bloqueado pelo roteamento por papel |

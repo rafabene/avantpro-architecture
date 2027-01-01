@@ -7,15 +7,15 @@ que se diz e por quê.
 Marcadores: `[ESCOLA]` · `[NOME]` · `[NOME DO ALUNO]` · `[IDADE]` · `[MODALIDADE]` ·
 `[DIA]` · `[DIA E HORÁRIO]` · `[DIAS E HORÁRIOS]` · `[HORÁRIO]` · `[HORÁRIO DE ATENDIMENTO]` ·
 `[ENDEREÇO]` · `[COMO CHEGAR / PORTARIA]` · `[DATA E HORA]` · `[DURAÇÃO]` ·
-`[FAIXA DE PREÇO]` · `[FORMAS DE PAGAMENTO]` · `[PLANO]` · `[VALOR E CONDIÇÃO]` ·
-`[MOTIVO DA RECOMENDAÇÃO]` · `[PROFESSORA]` · `[TURMA]` · `[DIFERENCIAL]` ·
+`[FAIXA DE PREÇO]` · `[FORMAS DE PAGAMENTO]` ·
+`[PROFESSORA]` · `[TURMA]` · `[DIFERENCIAL]` ·
 `[MÊS]` · `[ATENDENTE]` ·
 `[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]`.
 
 Esta é a **lista completa** — é ela que a validação do servidor usa: um marcador fora dela
 não resolve para dado nenhum, e a mensagem é recusada (`MARCADOR_DESCONHECIDO`), porque
 sairia com a lacuna que a [ADR-024](../adr/024-playbook-de-versao-unica.md) proíbe. O
-**número no fim é a ocorrência**, não parte do nome: `[PLANO 2]` é `[PLANO]`.
+**número no fim é a ocorrência**, não parte do nome: `[DIA E HORÁRIO 2]` é `[DIA E HORÁRIO]`.
 `[botão: Ver no mapa]` **não** é marcador — é anotação de quem lê o roteiro.
 
 Nomes parecidos que **não** são o mesmo dado: `[HORÁRIO]` (a aula) convive com
@@ -639,27 +639,6 @@ Regra que vale para menor de 18: **preço e plano sempre com o responsável**. O
 nunca discute orçamento com adolescente.
 
 ## Uso humano (enviadas pelo atendente, não pelo bot)
-
-### `card_planos` — uso humano
-
-Gatilho: **a família pede os planos** depois de sair da escola, e o atendente envia.
-O bot nunca envia valor nem este card. Dentro da janela de 24h sai como texto livre;
-fora dela, precisa de template com valores fixos — se não houver, a conversa é humana e
-sem card.
-
-```text
-[NOME], para [NOME DO ALUNO] eu recomendo o [PLANO 2], porque [MOTIVO DA RECOMENDAÇÃO].
-
-• [PLANO 1] — [VALOR E CONDIÇÃO]
-• [PLANO 2] — [VALOR E CONDIÇÃO]
-• [PLANO 3] — [VALOR E CONDIÇÃO]
-
-A matrícula na turma [TURMA] garante a vaga. Quer que eu já reserve?
-
-Se quem decide for outra pessoa, me avisa que eu falo com ela junto.
-```
-
-Máximo 3 planos, exatamente 1 em destaque — o que a primeira linha recomenda: o sistema recusa o quarto.
 
 Estes textos existem para o atendente enviar da inbox, pela biblioteca de mensagens
 aprovadas. O bot **nunca** os envia.
