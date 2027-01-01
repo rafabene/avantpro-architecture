@@ -47,7 +47,7 @@ A aula acontece, é avaliada e o fechamento tem contexto.
 | Lembretes | D-1 às 18h e D-0 2h antes da aula, com piso às 8h, como templates `utility` |
 | Presença | agenda do dia; atendente marca compareceu ou faltou; reoferta única em 48h |
 | Avaliação | adaptação aprovada ou não apta (3 a 5 anos), com turma recomendada |
-| Fechamento | card com até 3 planos, 1 destacado, enviado pelo atendente (uso humano) |
+| Fechamento | conduzido pelo atendente: registrar objeção e matrícula |
 | Matrícula | registro de status; cadência encerrada e jobs cancelados (ADR-010) |
 | Pendências | fechamento pendente, presença não marcada, não aprovada aguardando comunicação, retorno de criança não apta, reconciliação semanal |
 

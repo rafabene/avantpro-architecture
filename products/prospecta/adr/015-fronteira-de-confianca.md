@@ -37,7 +37,7 @@ decoração.
    digita é saída; não existe caminho pelo qual um texto dele vire instrução.
 2. **Identidade não altera comportamento.** Atendente que escreve do próprio número é
    `lead` ou `desconhecido`, como qualquer pessoa. Não há "modo staff" no chat.
-3. **Capacidade vem da interface, não do texto.** Card de planos, reagendar, cancelar
+3. **Capacidade vem da interface, não do texto.** Reagendar, cancelar
    follow-up, vaga extra, matrícula: tudo é ação autenticada, com autor registrado.
 4. **Instrução endereçada ao bot é registrada e nunca executada.** O classificador
    devolve intenção `instrucao_ao_bot`; ela entra no fluxo de desvio

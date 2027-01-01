@@ -71,7 +71,6 @@ flowchart TD
   N3 --> N4[("Lista de interesse<br/>motivo: não apta · retorno em 6 meses")]
   N0 -- não --> N2b["BOT · pós-aula da turma da idade"]
   N2b --> O
-  O -.->|atendente envia card: 3 planos, 1 destaque| O
   O --> P{"Matriculou?"}
   P -- sim --> Q["MATRICULADO<br/>fim do processo"]
   P -- não --> R2["BOT · pergunta a objeção<br/>valor · horário · distância · timidez"]
@@ -259,17 +258,16 @@ playbook — não a dificuldade do lead.
    extra, a lotação aparece negativa na tela em vez de esconder o excesso.
 6. **O handoff tem dois pontos, não um.** Exceção (desvio, pedido de humano, mídia)
    escala ainda na conversa; a aula experimental é sempre presencial, com atendente.
-7. **No máximo 3 planos, exatamente 1 destacado.** Mais que isso trava a decisão.
-8. **Uma reoferta após falta, não duas.** Segunda falta encerra como no-show; evita
+7. **Uma reoferta após falta, não duas.** Segunda falta encerra como no-show; evita
    loop de remarcação.
-9. **Toda perda tem motivo.** `perdido` sem `objection` ou `lost_reason` não é estado
+8. **Toda perda tem motivo.** `perdido` sem `objection` ou `lost_reason` não é estado
    válido.
-10. **Opt-out tem dois níveis**: `SAIR` bloqueia tudo, `SEM OFERTAS` bloqueia só
-    marketing. Em ambos os casos, follow-ups de marketing pendentes são cancelados na
-    hora, mesmo no meio da cadência.
-11. **Lista de interesse não promete aviso automático no v1.** O atendente consulta e
+9. **Opt-out tem dois níveis**: `SAIR` bloqueia tudo, `SEM OFERTAS` bloqueia só
+   marketing. Em ambos os casos, follow-ups de marketing pendentes são cancelados na
+   hora, mesmo no meio da cadência.
+10. **Lista de interesse não promete aviso automático no v1.** O atendente consulta e
     avisa; automação exige nova decisão.
-12. **Mensagem enviada pelo WhatsApp Business app é posse humana**: o bot silencia a
+11. **Mensagem enviada pelo WhatsApp Business app é posse humana**: o bot silencia a
     conversa e a cadência é cancelada, como faria se alguém assumisse na inbox
     ([ADR-016](../adr/016-coexistencia-app-e-api.md)).
 

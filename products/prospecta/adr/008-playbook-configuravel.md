@@ -6,6 +6,10 @@ Substituída por [ADR-024](./024-playbook-de-versao-unica.md)
 
 Data: 2026-12-15
 
+Nota (2027-01-01): os **planos do fechamento** saíram do produto — a escola não guarda
+catálogo de planos, e o card de planos saiu do roteiro. As menções a planos abaixo ficam
+como registro do que esta ADR propôs à época.
+
 ## Contexto
 
 O roteiro de atendimento — palavra-chave, perguntas de qualificação, textos,

@@ -154,7 +154,6 @@ mensagem. Ver [ADR-005](./adr/005-handoff-bot-humano.md).
 | `Interesse` | espera de vaga: aluno, modalidade, faixa etária, origem, estado, expira em 12 meses |
 | `Turma` | modalidade, dia, horário, faixa etária, capacidade, professora, vagas derivadas |
 | `Agendamento` | aluno, turma, data, estado, avaliação pós-aula |
-| `Plano` | nome, valor em centavos, parcelas, destaque |
 | `Usuario` | nome, e-mail único, hash de senha, papel (`admin`, `atendente`, `professora`), ativo |
 | `Sessao` | usuário, hash do token, expiração, revogação |
 | `Auditoria` | ator, ação, alvo, dados, data — append-only |

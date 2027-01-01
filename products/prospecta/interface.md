@@ -20,7 +20,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
 | v0.75 | **Agenda do dia** | professora e atendente | aulas de hoje, com alunos agendados, para marcar presença e avaliação |
-| v0.75 | **Fechamento** | atendente | enviar card de planos (uso humano), registrar objeção e matrícula |
+| v0.75 | **Fechamento** | atendente | registrar objeção e matrícula |
 | v1.0 | **Métricas** | escola | funil, no-show, fora do roteiro, toques humanos, tempo de espera |
 
 **Nota**: a v0.1 passa a prometer **seis** telas — as cinco anteriores mais a Política de
@@ -37,7 +37,6 @@ seguem sem tela até a v0.5 ([ADR-024](./adr/024-playbook-de-versao-unica.md)).
 - Ver o SLA correndo e, a partir da v0.75, o **papel do contato** (aluno, ex-aluno, lead, desconhecido).
 - Ver resumo do que já foi qualificado, gerado pela IA no handoff.
 - Enviar mensagem de texto livre.
-- Enviar o **card de planos** pela biblioteca de uso humano (até 3, um destacado) — o bot não envia valor.
 - Marcar presença ou falta, registrar avaliação e matrícula.
 - Registrar objeção quando o bot não classificou.
 - Encerrar a conversa.
@@ -127,7 +126,6 @@ alguém vira pendência sozinho.
 
 ### Fechamento e follow-up
 
-- Enviar o card de planos pela biblioteca de uso humano; fora da janela, só com template de valores fixos.
 - **Biblioteca de mensagens aprovadas**: ver os textos marcados como *bot* e como
   *humano*; os de uso humano são enviados por aqui, nunca pelo bot.
 - **Dentro da janela de 24h**: inserir o script no compositor e editar antes de enviar.
@@ -153,7 +151,6 @@ chamado de suporte.
 | Turma lotada | a turma não aparece na oferta; se esgotar durante a conversa, aviso "sem vaga, escolha outro horário" e, sem nenhuma restante, oferta de registrar interesse |
 | Turma lotada, atendente | permite vaga extra **somente** com registro de autorização e motivo; lotação aparece negativa, nunca escondida |
 | Só um horário com vaga | oferta mostra um único horário, sem opção fantasma |
-| Quarto plano | botão de adicionar desabilitado com "máximo 3 planos, 1 destacado" |
 | Faixa que não começa antes de terminar | faixa recusada, com o motivo no campo |
 | Sobreposição entre faixas do mesmo dia | edição recusada, destacando a faixa em conflito |
 | Matrícula de criança não aprovada | fechamento bloqueado com "avaliação de adaptação não aprovada"; caminho é comunicação humana e lista com retorno |
@@ -174,7 +171,7 @@ chamado de suporte.
 | --- | --- |
 | SSE desconectado | indicador visível de "tempo real desconectado", com reconexão e aviso de que a inbox pode estar desatualizada |
 | Provedor de IA indisponível | aviso discreto; classificação de objeção passa a ser manual, sem bloquear o atendimento |
-| Template não aprovado | card de planos e lembretes desabilitados, com o motivo; confirmação fora da janela vira pendência em vez de silêncio |
+| Template não aprovado | lembretes desabilitados, com o motivo; confirmação fora da janela vira pendência em vez de silêncio |
 | SLA estourado | destaque na conversa e alerta para o administrativo; a conversa **não** volta ao bot |
 | Fora do horário de atendimento | SLA pausado, aviso anexado na primeira resposta e alerta adiado para a abertura; nada de alerta de madrugada |
 | Presença não marcada após a aula | vira pendência no dia seguinte; reoferta e cadência **não** disparam enquanto ninguém registrar |
