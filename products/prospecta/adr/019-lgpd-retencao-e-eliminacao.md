@@ -61,12 +61,27 @@ Regras que decorrem disso:
 | Dado | Prazo | Depois |
 | --- | --- | --- |
 | Histórico de conversa | 24 meses após o último contato | conteúdo apagado; metadados de funil mantidos |
+| Nome e idade do aluno | 24 meses após o último contato | conteúdo apagado no lugar (`nome` = `''`, `idade` = `NULL`); a linha do aluno fica |
 | Mídia recebida | 90 dias após a decisão do lead (matrícula ou não apta); 30 dias se não usada | apagada do nosso storage |
 | Interesse (lista de espera) | 12 meses | descartado com motivo ([ADR-012](./012-lista-de-interesse.md)) |
 | Data de nascimento (aniversário) | até o envio + 30 dias | apagada; o job é cancelado |
 | Auditoria | 5 anos | **ato, alvo e motivo**, nunca conteúdo de conversa |
 | Log de aplicação | 90 dias | sem PII: só ids |
 | Sessão | conforme [ADR-018](./018-autenticacao-e-papeis.md) | revogada |
+
+Como a eliminação do aluno funciona:
+
+- **O aluno é esvaziado no lugar, não apagado.** O que sai é o conteúdo do aluno — o nome e a
+  idade —, e a linha **fica**: o `lead` aponta para ela (`aluno_id` é `NOT NULL`), e apagá-la
+  levaria o **funil** junto, que é justamente o metadado que esta ADR manda manter. O nome vazio e
+  a idade nula são estados válidos do modelo: o nome vazio é o da qualificação em andamento, e a
+  idade nula é a que ainda não veio (a idade é perguntada antes do nome).
+- **`quem_escreve` é bandeira, não PII.** A marca de se quem fala é o próprio aluno ou o
+  responsável fica com a `etapa` depois que o nome sai: é o que decide, meses depois, se a
+  [`retorno_6_meses`](../negocio/roteiros.md) fala **com** quem fez a aula ou **sobre** ele.
+- **O retorno de 6 meses cai dentro dos 24.** Quando a mensagem sai, o nome ainda está lá; depois
+  da eliminação, o marcador vazio **cancela** o envio ([ADR-024](./024-playbook-de-versao-unica.md),
+  regra 8), em vez de sair com a lacuna.
 
 ### Eliminação e direitos
 
