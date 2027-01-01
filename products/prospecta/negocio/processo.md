@@ -85,17 +85,19 @@ flowchart TD
 
 | Estado | Entra quando | Sai quando |
 | --- | --- | --- |
-| `lista_interesse` | sem turma para a idade, turmas lotadas ou avaliação não aprovada | abriu vaga, ou o retorno é trabalhado |
+| `novo` | primeira mensagem de quem ainda não respondeu nada | respondeu a qualificação, ou abandonou (`perdido`) |
 | `qualificado` | respondeu idade, nome, modalidade e experiência | agendou, ou foi para atendente |
 | `aula_agendada` | vaga reservada | compareceu, faltou, cancelou |
 | `compareceu` | atendente marca presença | registro da aula concluído |
 | `em_fechamento` | registro da aula concluído | matrícula ou início do follow-up |
-| `aguardando_retorno` | avaliação de adaptação não aprovada | retorno trabalhado: matrícula, nova avaliação ou `perdido` |
 | `matriculado` | atendente marca matrícula | — |
+| `aguardando_retorno` | avaliação de adaptação não aprovada | retorno trabalhado: matrícula, nova avaliação ou `perdido` |
 | `perdido` | horário, no-show, 7 dias sem fechar ou qualificação não concluída | nova conversa do mesmo contato |
 
 `aluno` não é estado de lead: é papel do contato, resolvido antes do fluxo
-([ADR-010](../adr/010-roteamento-por-papel.md)).
+([ADR-010](../adr/010-roteamento-por-papel.md)). `lista_interesse` também não: a espera de vaga
+é a entidade `interesse` — motivo, faixa etária e `retorno_em`
+([ADR-012](../adr/012-lista-de-interesse.md)).
 
 ## Tempos
 
