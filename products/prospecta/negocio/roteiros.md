@@ -90,7 +90,7 @@ Gatilho: contato já fez aula experimental antes. Não ganha segunda gratuita; v
 atendente com o histórico.
 
 ```text
-Que bom te ver por aqui de novo, [NOME]! Já vi que vocês fizeram aula com a gente antes 😊
+Que bom te ver por aqui de novo, [NOME]! Já vi que você já fez aula com a gente antes 😊
 
 Deixei sua conversa com a nossa equipe para continuar de onde paramos.
 ```
@@ -162,7 +162,9 @@ o pai precisa tocar no mapa, não copiar endereço.
 ```text
 Endereço: [ENDEREÇO]. [COMO CHEGAR / PORTARIA].
 
-Vou mandar a localização aqui para você abrir direto no mapa 👇
+Vou mandar a localização aqui para você abrir direto no mapa.
+
+[botão: Ver no mapa]
 ```
 
 Em seguida, enviar a **mensagem de localização nativa** (latitude/longitude do playbook).
@@ -194,7 +196,7 @@ Gatilho: 2h antes do início da aula, com piso às 8h (turma de 8h30 recebe às 
 ```text
 Bom dia, [NOME]! Hoje é o dia da aula experimental, às [HORÁRIO].
 
-Ficamos em [ENDEREÇO]. Leve água e venha com roupa confortável — a aula dura cerca de [DURAÇÃO].
+Ficamos em [ENDEREÇO]. Leve água e venha com roupa confortável — a aula dura [DURAÇÃO].
 
 [botão: Ver no mapa]
 
@@ -221,14 +223,14 @@ tentativa.
 ### `pos_aula` — serviço
 
 Gatilho: bot, **2h depois da aula** (na prática raramente sai: a última mensagem do lead
-costuma ser de dias antes, e sem janela aberta a cortesia não é enviada), quando a aluna está acima da faixa de avaliação.
+costuma ser de dias antes, e sem janela aberta a cortesia não é enviada), quando quem fez a aula está acima da faixa de avaliação.
 Só envia se a janela de 24h estiver aberta; fechada, não envia e **não abre pendência** —
 cortesia não vale template pago.
 
 ```text
 Foi ótimo receber [NOME DO ALUNO] hoje 😊
 
-Obrigado por ter vindo conhecer a nossa escola.
+Que bom que você veio conhecer a nossa escola.
 
 Qualquer dúvida sobre turma, horário ou valores, é só me chamar por aqui — quem cuida disso é a nossa equipe, e eu te ajudo a falar com a pessoa certa.
 ```
@@ -266,7 +268,7 @@ Gatilho: mensagem fora do roteiro, sem resposta no FAQ. Usada **uma vez** antes 
 escalar.
 
 ```text
-Boa pergunta! Isso quem dá a aula te explica direto. Para eu já reservar: qual desses dois horários funciona melhor, [HORÁRIO 1] ou [HORÁRIO 2]?
+Entendi 😊 Isso quem dá a aula te explica direto. Se quiser, eu já te mostro os horários com vaga — é só me dizer.
 ```
 
 ### `escalonamento` — serviço
@@ -307,7 +309,7 @@ Respostas fixas, aprovadas pela escola. Nunca geradas por IA.
 #### `faq_duracao` — serviço
 
 ```text
-Cada aula dura cerca de [DURAÇÃO]. A aula experimental tem a mesma duração de uma aula normal 😊
+Cada aula dura [DURAÇÃO]. A aula experimental tem a mesma duração de uma aula normal 😊
 ```
 
 #### `faq_vestimenta` — serviço
@@ -335,9 +337,9 @@ Nunca citar valor exato, desconto ou condição especial nesta resposta.
 Gatilho: pergunta de preço durante a qualificação.
 
 ```text
-Boa pergunta, [NOME]! As turmas de [MODALIDADE] ficam entre [FAIXA DE PREÇO] por mês, dependendo da frequência e do plano.
+Boa pergunta, [NOME]! As turmas de [MODALIDADE] ficam entre [FAIXA DE PREÇO], dependendo da frequência e do plano.
 
-Na aula experimental eu te mostro o que cabe no horário dela, com o valor fechado.
+Na aula experimental eu te mostro o que cabe no horário, com o valor fechado.
 
 Quer que eu reserve um horário?
 ```
@@ -352,6 +354,8 @@ Gatilho: pergunta de endereço.
 Ficamos em [ENDEREÇO]. [COMO CHEGAR / PORTARIA].
 
 Vou te mandar a localização aqui para facilitar 😊 Se quiser, já reservo uma aula experimental gratuita para você conhecer o espaço e a equipe.
+
+[botão: Ver no mapa]
 ```
 
 Enviar o pin de localização logo em seguida.
@@ -388,7 +392,7 @@ Gatilho: idade informada menor que 3 anos.
 ```text
 O ideal para começar com a nossa metodologia é ter 3 anos completos.
 
-Me conta a data de aniversário? A gente faz questão de começar essa vida na dança com um presente nosso no dia do aniversário 🎁
+Me conta a data de nascimento? A gente faz questão de começar essa vida na dança com um presente nosso no dia do aniversário 🎁
 ```
 
 Registrar data de nascimento e criar o job de aniversário (ver
@@ -464,7 +468,7 @@ Quero te ajudar do jeito certo, [NOME]: o que pesou mais?
 1) O valor
 2) O horário
 3) A distância até a escola
-4) Ela ainda está tímida com a ideia
+4) A timidez com a ideia
 ```
 
 Se a objeção aparecer solta antes disso ("achei caro"), o classificador interpreta
@@ -478,7 +482,7 @@ Fechada, não envia nem abre pendência.
 ```text
 Oi, [NOME]! Passando para saber se ficou alguma dúvida depois da aula de [NOME DO ALUNO] 😊
 
-Se quiser, eu vejo a vaga e os horários disponíveis para vocês.
+Se quiser, eu vejo a vaga e os horários disponíveis.
 ```
 
 ### `objecao_preco` — serviço
@@ -512,7 +516,7 @@ Quer que eu veja a matrícula?
 ```text
 [NOME], sobre chegar até a escola: ficamos em [ENDEREÇO], e [COMO CHEGAR / PORTARIA]. [INFORMAÇÃO DE ESTACIONAMENTO].
 
-Se o deslocamento for o problema, me conta de onde vocês vêm que eu vejo o melhor caminho e os horários que facilitam.
+Se o deslocamento for o problema, me conta de onde você vem que eu vejo o melhor caminho e os horários que facilitam.
 ```
 
 ### `followup_valor` — marketing
@@ -523,7 +527,7 @@ problema do lead.
 ```text
 [NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL].
 
-Se fizer sentido para a [NOME DO ALUNO], eu vejo a vaga e os horários para vocês.
+Se fizer sentido para [NOME DO ALUNO], eu vejo a vaga e os horários para vocês.
 ```
 
 `[DIFERENCIAL]` é conteúdo da escola — turma pequena, professora com formação X, espaço
@@ -532,7 +536,7 @@ no clube, apresentação anual. Nunca inventar prova social nem escassez.
 ### `followup_7d` — marketing
 
 ```text
-[NOME], não quero te deixar sem retorno: se ainda quiser ver a vaga e as condições, é só responder que eu vejo para vocês.
+[NOME], não quero te deixar sem retorno: se ainda quiser ver a vaga e as condições, é só responder que eu vejo.
 
 Se não for o momento, encerro por aqui — e a porta fica aberta para quando quiser voltar.
 ```
@@ -582,7 +586,7 @@ de URL "Ver no mapa" quando fizer sentido.
 ```text
 Olá, [NOME]! Sua aula experimental está confirmada para [DATA E HORA], aqui na escola.
 
-Os responsáveis podem acompanhar. Se precisar remarcar, é só responder esta mensagem.
+Se precisar remarcar, é só responder esta mensagem.
 
 [botão: Ver no mapa]
 ```
@@ -592,7 +596,7 @@ Os responsáveis podem acompanhar. Se precisar remarcar, é só responder esta m
 ```text
 Olá, [NOME]! Sentimos sua falta na aula de [DIA].
 
-Quer remarcar? Responda com o dia e o horário que funcionam melhor que a gente vê a vaga para vocês.
+Quer remarcar? Responda com o dia e o horário que funcionam melhor que a gente vê a vaga.
 ```
 
 Sem prometer data ou vaga na aprovação do template: o valor sai no envio e o texto
@@ -644,10 +648,10 @@ fora dela, precisa de template com valores fixos — se não houver, a conversa 
 sem card.
 
 ```text
-[NOME], para a [NOME DO ALUNO] eu recomendo o [PLANO 2], porque [MOTIVO DA RECOMENDAÇÃO].
+[NOME], para [NOME DO ALUNO] eu recomendo o [PLANO 2], porque [MOTIVO DA RECOMENDAÇÃO].
 
 • [PLANO 1] — [VALOR E CONDIÇÃO]
-• [PLANO 2] — [VALOR E CONDIÇÃO]  ← o que eu recomendo
+• [PLANO 2] — [VALOR E CONDIÇÃO]
 • [PLANO 3] — [VALOR E CONDIÇÃO]
 
 A matrícula na turma [TURMA] garante a vaga. Quer que eu já reserve?
@@ -655,7 +659,7 @@ A matrícula na turma [TURMA] garante a vaga. Quer que eu já reserve?
 Se quem decide for outra pessoa, me avisa que eu falo com ela junto.
 ```
 
-Máximo 3 planos, exatamente 1 em destaque: o sistema recusa o quarto.
+Máximo 3 planos, exatamente 1 em destaque — o que a primeira linha recomenda: o sistema recusa o quarto.
 
 Estes textos existem para o atendente enviar da inbox, pela biblioteca de mensagens
 aprovadas. O bot **nunca** os envia.
@@ -666,9 +670,9 @@ Gatilho: avaliação de adaptação não aprovada. Enviada pelo atendente, de pr
 no mesmo dia.
 
 ```text
-[NOME], obrigada por trazer a [NOME DO ALUNO] hoje 💛
+[NOME], agradecemos por trazer [NOME DO ALUNO] hoje 💛
 
-Nesta idade a gente observa muito a adaptação: se a criança já consegue acompanhar os comandos e a rotina da turma. Hoje ela ainda está nesse processo, e isso é comum — não é um problema.
+Nesta idade a gente observa muito a adaptação: se a criança já consegue acompanhar os comandos e a rotina da turma. Hoje ainda está nesse processo, e isso é comum — não é um problema.
 
 Nossa sugestão é tentar de novo em [MÊS]. Quer que eu te avise quando chegar a data?
 ```
@@ -683,9 +687,9 @@ então sai como template exato, não como texto livre.
 ```text
 Oi, [NOME]! Aqui é [ATENDENTE], da nossa escola 😊
 
-Quando a [NOME DO ALUNO] fez aula com a gente, combinamos de conversar de novo em [MÊS] — chegou a hora!
+Quando [NOME DO ALUNO] fez aula com a gente, combinamos de conversar de novo em [MÊS] — chegou a hora!
 
-Ela está com [IDADE] anos agora. Quer marcar uma nova aula ou já falar de matrícula?
+[NOME DO ALUNO] está com [IDADE] anos agora. Quer marcar uma nova aula ou já falar de matrícula?
 ```
 
 Se a idade já saiu da faixa de avaliação, o caminho é matrícula direta: trocar "nova
