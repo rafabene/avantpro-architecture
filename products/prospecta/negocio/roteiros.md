@@ -9,9 +9,8 @@ Marcadores: `[ESCOLA]` · `[NOME]` · `[NOME DO ALUNO]` · `[IDADE]` · `[MODALI
 `[ENDEREÇO]` · `[COMO CHEGAR / PORTARIA]` · `[DATA E HORA]` · `[DURAÇÃO]` ·
 `[FAIXA DE PREÇO]` · `[FORMAS DE PAGAMENTO]` · `[PLANO]` · `[VALOR E CONDIÇÃO]` ·
 `[MOTIVO DA RECOMENDAÇÃO]` · `[PROFESSORA]` · `[TURMA]` · `[DIFERENCIAL]` ·
-`[DIFERENCIAL DA ESCOLA]` · `[MÊS]` · `[ATENDENTE]` ·
-`[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]` ·
-`[INFORMAÇÃO DE ESTACIONAMENTO E ACESSO]` · `[SUGESTÃO DE ATIVIDADE]`.
+`[MÊS]` · `[ATENDENTE]` ·
+`[ORIENTAÇÃO DE VESTIMENTA PARA A PRIMEIRA AULA]` · `[INFORMAÇÃO DE ESTACIONAMENTO]`.
 
 Esta é a **lista completa** — é ela que a validação do servidor usa: um marcador fora dela
 não resolve para dado nenhum, e a mensagem é recusada (`MARCADOR_DESCONHECIDO`), porque
@@ -19,10 +18,8 @@ sairia com a lacuna que a [ADR-024](../adr/024-playbook-de-versao-unica.md) pro�
 **número no fim é a ocorrência**, não parte do nome: `[PLANO 2]` é `[PLANO]`.
 `[botão: Ver no mapa]` **não** é marcador — é anotação de quem lê o roteiro.
 
-**A consolidar** (decisão de produto tomada, renomeação pendente): `[DIFERENCIAL]` e
-`[DIFERENCIAL DA ESCOLA]`, e as duas formas de estacionamento, são **dois nomes para o mesmo
-dado**; e `[HORÁRIO]` (a aula) convive com `[HORÁRIO DE ATENDIMENTO]` (o expediente), que são
-coisas diferentes com nomes parecidos.
+Nomes parecidos que **não** são o mesmo dado: `[HORÁRIO]` (a aula) convive com
+`[HORÁRIO DE ATENDIMENTO]` (o expediente).
 
 `[NOME]` é o **responsável** (perfil do WhatsApp, quando for um nome de pessoa) e
 `[NOME DO ALUNO]` é quem dança — nunca o mesmo campo.
@@ -314,7 +311,7 @@ Cada aula dura cerca de [DURAÇÃO]. A aula experimental tem a mesma duração d
 #### `faq_estacionamento` — serviço
 
 ```text
-[INFORMAÇÃO DE ESTACIONAMENTO E ACESSO].
+[INFORMAÇÃO DE ESTACIONAMENTO].
 ```
 
 #### `faq_pagamento` — serviço
@@ -516,7 +513,7 @@ Gatilho: 4 dias após o `t0`. É o único toque da cadência que fala **da escol
 problema do lead.
 
 ```text
-[NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL DA ESCOLA].
+[NOME], queria te contar uma coisa que nem todo mundo sabe: [DIFERENCIAL].
 
 Se fizer sentido para a [NOME DO ALUNO], eu vejo a vaga e os horários para vocês.
 ```
@@ -662,9 +659,7 @@ no mesmo dia.
 
 Nesta idade a gente observa muito a adaptação: se a criança já consegue acompanhar os comandos e a rotina da turma. Hoje ela ainda está nesse processo, e isso é comum — não é um problema.
 
-Nossa sugestão é tentar de novo em [MÊS]. Nesse meio tempo, [SUGESTÃO DE ATIVIDADE] pode ajudar bastante.
-
-Quer que eu te avise quando chegar a data?
+Nossa sugestão é tentar de novo em [MÊS]. Quer que eu te avise quando chegar a data?
 ```
 
 Sem diagnóstico, sem rótulo de comportamento, sem prazo prometido além do combinado.
