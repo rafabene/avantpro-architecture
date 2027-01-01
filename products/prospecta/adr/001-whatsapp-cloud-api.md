@@ -38,6 +38,10 @@ Adotamos a **Cloud API oficial** com número dedicado à operação.
   assinatura.
 - Templates versionados no repositório de código e submetidos para aprovação; o
   status de aprovação é dado de plataforma, não presumido.
+  **Nota**: a regra dos templates foi revista pela
+  [ADR-025](./025-o-produto-submete-os-templates.md) — o template **nasce do
+  playbook**, e o produto o **submete**. O status continua sendo dado de
+  plataforma, e não presumido; o que muda é **de onde o conteúdo vem**.
 - Desenvolvimento usa o número de teste do app Meta; produção usa número dedicado,
   nunca o pessoal de alguém da equipe.
 
