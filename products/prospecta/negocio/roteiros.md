@@ -287,10 +287,14 @@ Gatilho: lead parou de responder no meio da qualificação, às 22h do último c
 dentro da janela de 24h, para não exigir template.
 
 ```text
-Oi! Fiquei com uma dúvida: qual a idade de quem vai dançar?
-
-Com isso eu já vejo as turmas com vaga e seguro um horário para vocês 😊
+Oi! Ficou alguma dúvida? Se eu puder ajudar com algo mais, é só me dizer 😊
 ```
+
+Não repete a pergunta da abertura. O gatilho cobre **qualquer** ponto em que a conversa parou —
+inclusive depois da idade —, e um texto fixo que pergunta o que a `boas_vindas` já perguntou faz o
+lead achar que o sistema não estava prestando atenção. Oferecer ajuda serve a todos os casos sem
+saber onde a conversa parou; quando a qualificação tiver progresso, a retomada pode voltar a
+perguntar — a **próxima** pendente, nunca a primeira.
 
 ### FAQ
 
