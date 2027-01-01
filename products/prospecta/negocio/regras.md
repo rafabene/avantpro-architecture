@@ -262,11 +262,12 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
 ## Voz e variantes
 
 1. **Uma pergunta por mensagem.** O bot nunca entrega lista de perguntas.
-2. **Nome do aluno é obrigatório** antes de qualquer mensagem que o cite; o nome do
-   perfil do WhatsApp é do responsável e não serve.
+2. **Nome do aluno é obrigatório** antes de qualquer mensagem que o cite. O nome do
+   perfil é de **quem escreve** — o responsável, ou o próprio aluno quando ele fala por
+   si —, e não serve como nome do aluno quando são **pessoas diferentes**.
 3. **Modalidade não se pergunta quando veio da entrada**: quem chegou pela palavra
    BALLET não ouve "Ballet ou Jazz?".
-4. **Variante por faixa**: acima de 12 anos, `confirmacao_teen`, `objecao_timidez_teen` e
+4. **Variante por faixa**: de 12 anos ou mais, `confirmacao_teen`, `objecao_timidez_teen` e
    `objecao_preco_teen`. A escolha é pela idade do aluno, não pelo tom.
 5. **Menor de 18: preço e plano sempre com o responsável.** O bot nunca discute
    orçamento com adolescente — pergunta quem decide e fala com essa pessoa.
