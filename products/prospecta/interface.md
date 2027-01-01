@@ -17,7 +17,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
 | v0.1 | **Política de atendimento** | escola | editar o horário de cada dia e o SLA |
 | v0.5 | **Turmas e vagas** | escola | abrir e fechar vaga, ver ocupação real |
-| v0.5 | **Playbook** | escola | editar perguntas, textos e categoria de template |
+| v0.5 | **Playbook** | escola | editar o roteiro: perguntas, mensagens, textos da escola, palavras-chave e ajustes |
 | v0.5 | **Lista de interesse** | atendente | consultar por faixa etária e modalidade |
 | v0.75 | **Agenda do dia** | professora e atendente | aulas de hoje, com alunos agendados, para marcar presença e avaliação |
 | v0.75 | **Fechamento** | atendente | registrar objeção e matrícula |
@@ -51,9 +51,60 @@ seguem sem tela até a v0.5 ([ADR-024](./adr/024-playbook-de-versao-unica.md)).
 
 ### Playbook
 
-- Editar perguntas, textos, opções e **categoria de template** de cada mensagem.
-- Cada edição é um **ato auditado**: quem mudou o quê aparece na trilha ([ADR-018](./adr/018-autenticacao-e-papeis.md)).
-- Ver quais mensagens exigem template aprovado e quais ainda não foram aprovados.
+O roteiro da escola como **dado**, editado no lugar e salvo **de uma vez** — o `PUT` do conjunto
+([ADR-024](./adr/024-playbook-de-versao-unica.md)). **Salvar vale na hora**: não há rascunho nem
+publicar, e a edição passa a valer na mensagem seguinte, **inclusive na conversa em andamento**. Cada
+edição é um **ato auditado** ([ADR-018](./adr/018-autenticacao-e-papeis.md)); a tela é do `admin`, e
+nem o `atendente` nem a `professora` a alcançam.
+
+- **O resumo no topo é o que a escola abre a tela para ver**: cada linha diz o que **falta** — textos
+  da escola em branco, perguntas sem texto, mensagens que ainda não saem, palavras-chave, números de
+  teste e ajustes — e leva à seção; a seção que o servidor recusou ganha o selo *corrija aqui*. A
+  conta é do **rascunho**, e não do banco: o que está na tela é o que será salvo.
+- **Mensagem com texto da escola em branco não sai** ([ADR-024](./adr/024-playbook-de-versao-unica.md),
+  regra 8): o valor que a escola ainda não escreveu **cancela** a mensagem que o usa, em vez de sair
+  com a lacuna. É por isso que o resumo conta quantas mensagens não saem hoje, e a linha de cada uma
+  diz o motivo pelo nome que a escola usa — *"falta o endereço"*, *"espera o WhatsApp aprovar"*.
+- **Os textos da escola são perguntas, e não rótulos de marcador**: a tela pede *"Qual o endereço da
+  escola?"* e guarda o valor no lugar de `[ENDEREÇO]`. O marcador e as mensagens que o usam ficam no
+  *detalhe técnico*; o campo ainda em branco diz **quantas** mensagens ele para.
+- **As mensagens vêm em grupos, com busca e filtro**: cada mensagem é agrupada pelo momento do
+  atendimento — nove grupos, da entrada à equipe —, e a que o produto ainda não conhece vai para
+  *"Outras mensagens"*. Cada linha diz quando a mensagem sai e se ela sai — *"pode sair"*, ou *"ainda
+  não sai"* com o que falta —, e o filtro *"Mostrar só as que precisam de atenção"* abre o que precisa.
+  Os grupos e as mensagens nascem **fechados** — a página abre curta —, e abrem no clique, no filtro,
+  ou sozinhos quando o servidor recusa um campo lá dentro.
+- **A ordem é a lista, e a chave é detalhe técnico**: a pergunta sobe e desce por `Para cima` e
+  `Para baixo` — o ordinal (`1ª`, `2ª`) é derivado, e ninguém digita posição. A **chave** (`q_nome`, o
+  nome do template) existe para o **envio** e para a aprovação do template no provedor
+  ([ADR-025](./adr/025-o-produto-submete-os-templates.md)), não para a escola: ela desce ao *detalhe
+  técnico*, junto do `escolha_id` de cada opção.
+- **Cada pergunta declara o que espera** ([ADR-024](./adr/024-playbook-de-versao-unica.md), regra 5):
+  aberta (texto livre) ou fechada, e a fechada diz de onde vêm as opções — da **lista que a escola
+  escreve** ou de um **derivado** do sistema (as turmas com vaga, as modalidades, os motivos de
+  objeção). O derivado não se copia: quem manda na vaga é a turma.
+- **O pin do mapa é um par**: o **link** do botão *"Ver no mapa"* e as **coordenadas** andam juntos —
+  as duas ou nenhuma. O link é o que o botão das mensagens lê; a coordenada vazia é *"sem pin"*, e não
+  zero.
+- **A língua da categoria é a da escola**: *Só dentro da conversa* (`service`, só na janela de 24h),
+  *Aviso que pode chegar depois* (`utility`) e *Oferta* (`marketing`). Fora da conversa, `utility` e
+  `marketing` só saem com o **template aprovado**; a tela diz quais esperam essa aprovação e quais
+  ainda não saem.
+- **"Como a conversa começa"** guarda as **palavras-chave** de entrada: o que a pessoa escreve no
+  primeiro contato e o bot reconhece como assunto. Duas palavras que casam a mesma entrada (caixa e
+  acento à parte) são recusadas — o bot não saberia por qual começar.
+- **O salvar fica no rodapé, colado**: diz o estado — *"Há alterações que ainda não foram salvas."* ou
+  *"As mudanças valem na hora, sem rascunho nem publicar — e ficam na auditoria."*
+- **O `422` do conjunto volta ao campo e reabre o grupo que o escondia**: o campo recusado pode estar
+  num grupo ou num cartão fechados — a tela reabre o grupo e o cartão, cola o motivo no campo, marca
+  *corrija aqui* na seção e na linha do resumo, e rola até o primeiro erro. A gravação é tudo ou
+  nada: nada é gravado nem auditado na violação.
+- **O `404` é estado, não falha**: sem playbook, a tela diz que ele ainda não foi configurado e
+  oferece *Configurar o playbook*, que começa um roteiro novo com os marcadores vazios. Salvar
+  **cria** o playbook; a edição seguinte o substitui.
+- **A tela é do roteiro, e não do cadastro**: turmas e vagas não se editam aqui — a tela de turmas é
+  a da v0.5 —, e o produto **não tem** planos nem catálogo comercial: os planos saíram do produto
+  ([ADR-024](./adr/024-playbook-de-versao-unica.md), nota).
 
 ### Política de atendimento
 
@@ -155,6 +206,8 @@ chamado de suporte.
 | Sobreposição entre faixas do mesmo dia | edição recusada, destacando a faixa em conflito |
 | Matrícula de criança não aprovada | fechamento bloqueado com "avaliação de adaptação não aprovada"; caminho é comunicação humana e lista com retorno |
 | Enviar preço exato na qualificação | não existe campo de texto livre no bot; o playbook é o único caminho |
+| Playbook salvo com campo inválido (palavra-chave que casa a mesma entrada, texto de mensagem vazio) | a recusa do **conjunto** volta ao campo e reabre o grupo que o escondia, com "corrija aqui" na seção e no resumo; o banco não fica meio-editado, e a violação não é auditada |
+| Mensagem que usa marcador sem valor escrito | a mensagem **não sai**; a linha diz "ainda não sai — falta o endereço", e o resumo do topo conta quantas não saem |
 | Contato sem opt-in | etiqueta "sem opt-in" e envio de marketing bloqueado |
 | Marketing para matriculado | etiqueta "aluno", automações desligadas, aviso de que quem responde é humano |
 | `perdido` sem motivo | modal exige motivo antes de confirmar |
