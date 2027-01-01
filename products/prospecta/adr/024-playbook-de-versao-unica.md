@@ -51,9 +51,10 @@ Regras:
 1. **Playbook como dado.** O roteiro é configuração em banco, editado pela escola sem
    deploy — a decisão de fundo da [ADR-008](./008-playbook-configuravel.md) continua. Ele
    reúne o que a escola decide sobre o próprio atendimento: palavras-chave de entrada,
-   perguntas de qualificação em ordem, textos com categoria, turmas com capacidade, planos,
-   horário de atendimento, faixa da avaliação de adaptação, prazo de retorno, números de
-   teste e as coordenadas com o link do mapa.
+   perguntas de qualificação em ordem, textos com categoria, **os textos da escola** (o dado
+   que cada marcador resolve), turmas com capacidade, planos, horário de atendimento, faixa
+   da avaliação de adaptação, prazo de retorno, números de teste e as coordenadas com o link
+   do mapa. O roteiro guarda o **marcador**; o valor dele é dado da escola.
 2. **Um playbook, uma linha.** Não há histórico de versões nem rascunho. A edição é o que a
    escola vê, e é o que a conversa usa no momento seguinte.
 3. **Cada edição é um ato auditado** ([ADR-018](./018-autenticacao-e-papeis.md)): quem
@@ -72,7 +73,9 @@ Regras:
    ([ADR-001](./001-whatsapp-cloud-api.md)).
 8. **Cada mensagem declara apenas o que é estável**: o texto agendado **não afirma fato
    volátil** (vaga, preço, lotação) — pergunta. E **marcador vazio não envia**: se o dado
-   não resolve, a mensagem é cancelada, não sai com lacuna.
+   não resolve, a mensagem é cancelada, não sai com lacuna. O vazio que cancela é o **valor
+   não escrito** do texto da escola; o **marcador** é vocabulário do produto — a escola
+   escreve o valor, não acrescenta marcador.
 
 ## Consequências
 
