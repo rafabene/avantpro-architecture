@@ -101,7 +101,9 @@ lead a faltar.
   de valores fixos.
 - A matrícula no v1 é **registro de status**. Não gera contrato, cobrança nem
   integração financeira.
-- Sem matrícula em 7 dias após a aula, o lead vai para `perdido` com motivo; não há
+- Sem matrícula, o lead vai para `perdido` com motivo: **depois do último convite**, se a
+  cadência começou; **7 dias após a aula**, se não começou. O prazo de 7 dias não vale com a
+  cadência ativa, porque o último convite sai em `t0 + 7d` ou depois. Não há
   reativação automática.
 - **A cadência nunca oferece segunda aula experimental gratuita** e **nunca promete
   vaga reservada** — a vaga só é garantida pela matrícula.

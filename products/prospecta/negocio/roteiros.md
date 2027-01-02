@@ -89,7 +89,7 @@ expediente, uma vez por conversa. A qualificação continua.
 
 ### `aviso_horario_aluno` — serviço
 
-Gatilho: aluno ou ex-aluno escreve fora do expediente. É a única mensagem automática
+Gatilho: aluno escreve fora do expediente. É a única mensagem automática
 que um matriculado recebe; o resto vai para humano.
 
 ```text

@@ -34,7 +34,7 @@ seguem sem tela até a v0.5 ([ADR-024](./adr/024-playbook-de-versao-unica.md)).
 - Ver a fila ordenada por **tempo de espera**, não por chegada da mensagem.
 - Assumir a conversa (operação atômica) e liberar. Quem tenta assumir a conversa de outro vê
   quem está com ela; a conversa aberta mantém a posse sozinha, e a abandonada volta à fila.
-- Ver o SLA correndo e, a partir da v0.5, o **papel do contato** (aluno, ex-aluno, lead, desconhecido).
+- Ver o SLA correndo e, a partir da v0.5, o **papel do contato** (aluno, lead, desconhecido).
 - Ver resumo do que já foi qualificado, gerado pela IA no handoff.
 - Enviar mensagem de texto livre.
 - Marcar presença ou falta, registrar avaliação e matrícula.
