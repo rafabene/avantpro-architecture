@@ -6,7 +6,7 @@ entrega a conversa para um humano e executa cadência de follow-up.
 - **Job principal**: nenhum lead fica sem resposta e nenhum follow-up fica esquecido.
 - **Uso**: interno, um cliente, single-tenant (não é SaaS).
 - **Canal**: WhatsApp Cloud API oficial (Meta).
-- **Repositório de código**: `avantpro-prospecta` (a criar — monorepo `apps/api` + `apps/web`).
+- **Repositório de código**: [`avantpro-prospecta`](https://github.com/rafabene/avantpro-prospecta) (monorepo `apps/api` + `apps/web`).
 
 ## Índice
 
@@ -100,8 +100,8 @@ acompanhando o [ROADMAP](./ROADMAP.md).
 
 ## Contratos
 
-Contrato de API e de eventos vivem no repositório de código, em `packages/contracts/`
-— ainda a criar. O comportamento que eles precisam respeitar está em
+Contrato de API e de eventos vivem no repositório de código, em
+`packages/contracts/`. O comportamento que eles precisam respeitar está em
 [arquitetura.md](./arquitetura.md) e nas ADRs.
 
 ## Links

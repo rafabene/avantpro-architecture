@@ -8,7 +8,7 @@ vive em repositórios separados, apontados pelo catálogo abaixo.
 
 | Produto | Código-fonte | Estado |
 | --- | --- | --- |
-| [Prospecta](./products/prospecta/README.md) — CRM conversacional (WhatsApp) | `avantpro-prospecta` (a criar) | Em definição |
+| [Prospecta](./products/prospecta/README.md) — CRM conversacional (WhatsApp) | [`avantpro-prospecta`](https://github.com/rafabene/avantpro-prospecta) | Em definição |
 
 Toda pasta em `products/` precisa de uma linha aqui. É este catálogo que permite
 mover, dividir ou fundir repositórios de código sem quebrar a documentação.
