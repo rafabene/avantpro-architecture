@@ -18,7 +18,7 @@ a conversa nova nasce aguardando humano.
 | Ambiente | número de teste da Meta, túnel, simulador de webhook |
 | Produção | ambiente do piloto, onde o número da escola é conectado, com backup e runbook de incidente |
 | Coexistência | onboarding do número da escola com o app, sync de histórico e consumo de `smb_message_echoes` (ADR-016) |
-| Retenção | apagar o que a ADR-019 manda, com prazo por dado — os dois de 30 dias (mídia não usada, data de nascimento) mordem no primeiro mês de uso real |
+| Retenção | apagar o que a ADR-019 manda, começando pelo que a v0.1 guarda: histórico de conversa, e nome e idade do aluno. Os outros prazos entram com o dado que os origina |
 
 ## v0.5 — Qualificação e agenda
 
@@ -27,15 +27,18 @@ O bot qualifica, oferece horário com vaga real e agenda.
 | Item | Entrega |
 | --- | --- |
 | Scheduler | fila durável com retry, dead letter e revalidação no envio (ADR-003): a retomada desta fase e os lembretes da próxima dependem dele |
-| Playbook | perguntas, textos e opções como configuração em banco (ADR-008) |
-| Bot | 3 perguntas (idade, modalidade, experiência) + oferta de 2 horários |
+| Playbook | perguntas, textos e opções como configuração em banco (ADR-024) |
+| Bot | 4 perguntas (idade, nome do aluno, modalidade, experiência) + oferta de 1 ou 2 horários; ligado em produção só no fim da fase |
+| Roteamento | papel do contato resolvido antes de responder: aluno vai para humano. Os alunos atuais entram por carga inicial (ADR-010, ADR-013) |
+| Opt-out | dois níveis (`SAIR` e `SEM OFERTAS`), processado antes do roteamento para qualquer papel, com evidência e cancelamento imediato |
 | Turmas | cadastro mínimo de turma com modalidade, faixa etária e capacidade |
 | Agendamento | reserva atômica de vaga, um agendamento ativo por aluno (ADR-007) |
 | Desvio | FAQ canônico, reencaminhamento único, escalonamento com motivo (ADR-011) |
 | Abandono | retomada às 22h e `perdido` por qualificação não concluída |
 | Lista de interesse | quem não tem turma ou vaga fica registrado, com motivo e faixa (ADR-012) |
 | Mídia | mídia recebida baixada para o nosso storage e exibida na inbox (ADR-017, ADR-019) |
-| Pendências | interesse aguardando vaga, follow-up cancelado sem substituto |
+| Pendências | interesse aguardando vaga, follow-up cancelado sem substituto, reconciliação semanal |
+| Operação | métricas e alertas da fila e do envio, com quality rating e taxa de opt-out, e leitura do `circuitOpen` |
 
 ## v0.75 — Aula e fechamento
 
@@ -43,13 +46,12 @@ A aula acontece, é avaliada e o fechamento tem contexto.
 
 | Item | Entrega |
 | --- | --- |
-| Roteamento | papel do contato resolvido antes de responder: aluno vai para humano. O papel `aluno` vem da matrícula, por isso entra aqui (ADR-010) |
 | Lembretes | D-1 às 18h e D-0 2h antes da aula, com piso às 8h, como templates `utility` |
 | Presença | agenda do dia; atendente marca compareceu ou faltou; reoferta única em 48h |
 | Avaliação | adaptação aprovada ou não apta (3 a 5 anos), com turma recomendada |
 | Fechamento | conduzido pelo atendente: registrar objeção e matrícula |
 | Matrícula | registro de status; cadência encerrada e jobs cancelados (ADR-010) |
-| Pendências | fechamento pendente, presença não marcada, não aprovada aguardando comunicação, retorno de criança não apta, reconciliação semanal |
+| Pendências | fechamento pendente, presença não marcada, não aprovada aguardando comunicação, retorno de criança não apta |
 
 ## v1.0 — Cadência e IA de apoio
 
@@ -60,8 +62,8 @@ Follow-up acontece sem ninguém lembrar, e o bot entende melhor o texto livre.
 | Follow-up | 20h, 4 dias e 7 dias com script por objeção; pergunta de objeção com botões |
 | Aniversário | aula-presente com job de até 12 meses e template `marketing` |
 | IA | extração de campos, classificação de objeção e resumo de handoff (ADR-009) |
-| Opt-out | dois níveis (`SAIR` e `SEM OFERTAS`), processado antes do roteamento para qualquer papel, com evidência e cancelamento imediato |
-| Operação | monitorar quality rating, taxa de opt-out e taxa de fora do roteiro |
+| Opt-in | evidência por contato; sem ela, marketing não sai |
+| Operação | monitorar a taxa de fora do roteiro |
 
 ## Depois do v1.0
 
