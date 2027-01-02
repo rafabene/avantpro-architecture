@@ -127,7 +127,7 @@ stateDiagram-v2
   aguardando_humano --> humano: atendente assume
   bot --> encerrada: opt-out ou abandono
   humano --> encerrada: atendente encerra
-  aguardando_humano --> bot: SLA estourado sem atendente
+  aguardando_humano --> aguardando_humano: SLA estourado, alerta o administrativo
 ```
 
 Regra dura: **só o dono atual envia**. Se `estado = humano`, o bot não produz

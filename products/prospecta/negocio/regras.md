@@ -146,7 +146,7 @@ Duas mensagens automáticas dependem de um registro humano, e só dele:
 | registra avaliação **aprovada** (3 a 5 anos) | nada: a professora comunica na hora, presencialmente |
 | registra presença sem avaliação (acima da faixa) | pós-aula com a turma da idade |
 | registra avaliação **não aprovada** | nada: humano comunica e lead vai para lista com retorno |
-| encerra o fechamento sem matrícula | cadência de follow-up (objeção, 20h, 7d) |
+| encerra o fechamento sem matrícula | cadência de follow-up (objeção, 20h, 4d, 7d) |
 | registra matrícula | nada: cancela cadência e aniversário |
 
 Enquanto não há integração com o sistema de gestão ([ADR-013](../adr/013-fronteira-com-sisdanca.md)),
@@ -335,8 +335,8 @@ Duas regras de encerramento:
 2. **Objeção declarada é respondida no mesmo minuto**, com o script correspondente.
 3. **Um script por objeção, uma vez por conversa.** Se ela insistir, ou pedir desconto,
    o bot **escala** — repetir não convence.
-4. Não existe contato automático no 3º dia: a cadência é retomada em 20h e despedida no
-   7º dia.
+4. Não existe contato automático no 3º dia: a cadência é retomada em 20h, toque de
+   valor no 4º dia e despedida no 7º dia.
 5. O campo `objection` guarda a **mais recente**; cada declaração anterior fica em
    histórico de auditoria, para medir qual objeção realmente mata a matrícula.
 6. **O bot nunca cita valor**, nem depois da aula. Faixa de preço na qualificação;

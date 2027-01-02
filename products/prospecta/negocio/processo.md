@@ -58,7 +58,7 @@ flowchart TD
   G -- sim --> I["AGENDAMENTO<br/>vaga reservada"]
   I --> I2["BOT · localização com pin<br/>logo após a confirmação"]
   I2 --> J["BOT · lembrete D-1 às 18h"]
-  J --> K["BOT · lembrete D-0 às 8h"]
+  J --> K["BOT · lembrete D-0<br/>2h antes da aula, piso às 8h"]
   K --> L{"Compareceu?"}
   L -- faltou --> M["BOT · reoferta em 48h"]
   M -- "1 reoferta" --> J
