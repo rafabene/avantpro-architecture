@@ -13,7 +13,6 @@ pode ser:
 
 - responsável por aluno **matriculado** ("vou chegar atrasada", "a aula de amanhã
   acontece?", "esqueci a sapatilha");
-- ex-aluno;
 - lead em andamento, que já respondeu metade das perguntas;
 - desconhecido.
 
@@ -36,8 +35,7 @@ O webhook resolve o **papel do contato antes de qualquer resposta**:
 
 | Papel | Como é reconhecido | Roteamento |
 | --- | --- | --- |
-| `aluno` | contato com lead em estágio `matriculado` | conversa criada direto em `humano`, etiqueta "aluno"; bot só envia o aviso de horário, se for fora do expediente |
-| `ex_aluno` | matrícula encerrada no histórico | `humano`, fila de retorno |
+| `aluno` | contato com lead em estágio `matriculado` | conversa criada em `aguardando_humano`, sem passar pelo bot, etiqueta "aluno"; bot só envia o aviso de horário, se for fora do expediente |
 | `lead` | conversa ou lead ativo não matriculado | continua o playbook de onde parou |
 | `desconhecido` | sem registro (por telefone ou BSUID) | playbook de captação |
 
@@ -59,6 +57,13 @@ Regras:
 5. **Atendimento pós-matrícula está fora do produto.** Frequência, reposição de aula,
    cobrança e comunicação com aluno matriculado não são escopo — não há cadastro de
    presença de turma regular.
+6. **A conversa do aluno entra na fila.** Ela nasce em `aguardando_humano`
+   ([ADR-005](./005-handoff-bot-humano.md)), com espera e SLA contando como os de qualquer
+   outra. A versão anterior desta ADR a criava em `humano`; sem dono, ela ficaria fora da
+   contagem de espera, da pendência e do alerta de SLA, e ninguém seria avisado.
+7. **Não existe papel `ex_aluno` no v1.** A versão anterior o reconhecia por "matrícula
+   encerrada", mas `matriculado` é terminal e nenhuma operação encerra matrícula: o papel
+   nunca aconteceria. Quem já foi aluno continua `aluno` e vai para humano do mesmo jeito.
 
 ## Consequências
 

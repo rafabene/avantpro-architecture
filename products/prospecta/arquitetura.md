@@ -106,11 +106,11 @@ conversa para o handoff.
 1. Meta entrega `POST /webhooks/whatsapp` com a mensagem.
 2. A API deduplica pelo `wamid`. Já processado → `200` e fim.
 3. Cria ou atualiza o `Contato` pela chave E.164.
-4. **Resolve o papel do contato** (`aluno`, `ex_aluno`, `lead`, `desconhecido`) antes
+4. **Resolve o papel do contato** (`aluno`, `lead`, `desconhecido`) antes
    de qualquer resposta ([ADR-010](./adr/010-roteamento-por-papel.md)).
 5. Palavra de descadastro é processada aqui, para qualquer papel, e encerra o
    processamento automático.
-6. Papel `aluno` ou `ex_aluno` → conversa em `humano`; o bot só envia o aviso de
+6. Papel `aluno` → conversa em `aguardando_humano`, na fila; o bot só envia o aviso de
    horário, se a mensagem chegar fora do expediente.
 7. Se o payload trouxer `referral` (click-to-WhatsApp), grava origem e campanha no
    contato e no primeiro lead.

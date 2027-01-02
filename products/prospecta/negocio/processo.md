@@ -20,8 +20,7 @@ Antes de qualquer resposta, o sistema resolve o papel do contato
 
 | Papel | Reconhecido por | Destino |
 | --- | --- | --- |
-| **aluno** | contato com lead em estágio `matriculado` | atendente, direto; bot só envia o aviso de horário, se for fora do expediente |
-| **ex-aluno** | matrícula encerrada no histórico | atendente, fila de retorno |
+| **aluno** | contato com lead em estágio `matriculado` | atendente, direto na fila; bot só envia o aviso de horário, se for fora do expediente |
 | **lead** | conversa ou lead ativo não matriculado | continua o playbook de onde parou |
 | **desconhecido** | sem registro | captação normal |
 
@@ -36,7 +35,7 @@ Duas exceções que acontecem **antes** do roteamento:
 ```mermaid
 flowchart TD
   A0["Mensagem recebida"] --> R{"Quem está falando?"}
-  R -- "aluno ou ex-aluno" --> H0["ATENDENTE · atendimento de aluno<br/>bot não responde"]
+  R -- "aluno" --> H0["ATENDENTE · atendimento de aluno<br/>bot não responde"]
   R -- "lead ou desconhecido" --> A["Captação · palavra BALLET<br/>ou anúncio click-to-WhatsApp"]
   A --> B["BOT · boas-vindas"]
   B --> C["BOT · uma pergunta por vez<br/>idade → nome → modalidade → experiência"]
@@ -92,7 +91,7 @@ flowchart TD
 | `em_fechamento` | registro da aula concluído | matrícula ou início do follow-up |
 | `matriculado` | atendente marca matrícula | — |
 | `aguardando_retorno` | avaliação de adaptação não aprovada | retorno trabalhado: matrícula, nova avaliação ou `perdido` |
-| `perdido` | horário, no-show, 7 dias sem fechar ou qualificação não concluída | nova conversa do mesmo contato |
+| `perdido` | horário, no-show, fim do fluxo sem matrícula ou qualificação não concluída | nova conversa do mesmo contato |
 
 `aluno` não é estado de lead: é papel do contato, resolvido antes do fluxo
 ([ADR-010](../adr/010-roteamento-por-papel.md)). `lista_interesse` também não: a espera de vaga
@@ -116,7 +115,7 @@ flowchart TD
 | Follow-up 20h | 20h após a **última mensagem do lead** | só com janela aberta; fechada, não envia nem abre pendência |
 | Follow-up 4d | `t0 + 4d` | marketing: diferencial da escola |
 | Follow-up 7d | maior entre `t0 + 7d` e 3 dias após a última interação | marketing: último convite |
-| Fim do fluxo | 7 dias sem fechar | `perdido`, sem automação de reativação |
+| Fim do fluxo | com cadência, depois do último convite; sem cadência, 7 dias após a aula | `perdido`, sem automação de reativação |
 
 ## Mensagens e categoria
 
@@ -249,7 +248,7 @@ playbook — não a dificuldade do lead.
 1. **Oferecer vaga é o que existe, não o que se promete.** O bot oferece **um ou dois**
    horários, conforme a vaga real; nunca inventa a segunda opção. Se todas as turmas
    compatíveis estiverem lotadas, registra interesse com motivo `sem_vaga`.
-2. **Quem já é aluno não entra no playbook.** Mensagem de aluno ou ex-aluno vai direto
+2. **Quem já é aluno não entra no playbook.** Mensagem de aluno vai direto
    para atendente; o bot só envia o aviso de horário, se for fora do expediente.
 3. **Uma aula experimental gratuita por aluno.** Quem já fez não recebe segunda; vai
    para atendente com o histórico, mesmo que escreva de número novo.
