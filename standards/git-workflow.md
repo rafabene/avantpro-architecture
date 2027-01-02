@@ -96,27 +96,23 @@ Regras:
 - Todo commit é assinado (`git commit -S`), inclusive os gerados pelo release-it: configure
   `git.commitArgs`/`sign` na ferramenta, senão o release quebra a regra.
 - Sem `Co-Authored-By` e sem atribuição de ferramenta ou IA no commit, no código ou no PR.
-- **Atualizar a branch tem dois caminhos, e só um perde a assinatura.** O ruleset exige
-  `required_signatures` **e** status atualizado, então atualizar é obrigatório quando a `main`
-  anda. Pelo **merge** (`gh pr update-branch`, sem `--rebase`; na UI é *Update with merge commit*,
-  que ela esconde quando `required_linear_history` está ligado, mas a API aceita) quem cria o
-  commit é o GitHub, **assinado**, e os seus não são tocados — o squash achata o merge depois, e a
-  `main` continua linear. Pelo **rebase** — a variante que a UI põe na frente — os commits são
-  **reescritos sem assinatura**, e o merge fica bloqueado pelo ruleset que a atualização existia
-  para permitir. Quando o rebase for inevitável (conflito, ou histórico que precisa mudar), ele é
-  **local**, com a chave, e o push é `--force-with-lease`. O check `signature` avisa cedo, na PR,
-  em vez de no botão de merge.
+- **Atualizar a branch não é obrigatório** (`strict` desligado, ver
+  [git-repository](./git-repository.md)); só é preciso quando há conflito. Aí o rebase é
+  **local**, com a chave, e o push é `--force-with-lease`. O rebase feito no servidor (*Update
+  branch*, `gh pr update-branch --rebase`) reescreve os commits **sem assinatura**, e o
+  `required_signatures` bloqueia o merge. O check `signature` avisa cedo, na PR, em vez de no
+  botão de merge.
 
 ## Pull request
 
 - **O título do PR segue Conventional Commits**, porque o merge é **squash** e o título vira
   a mensagem do commit — é dele que o release-it lê o changelog.
-- **Os métodos de merge do repositório são só squash** (merge e rebase desligados): é essa
-  configuração que faz o título virar a mensagem do commit, e é ela que tira da UI a variante de
-  `Update branch` que reescreve os commits **sem assinatura**. Configuração que contradiz o
+- **O merge é só squash, com o título e o corpo da PR como mensagem** (`PR_TITLE` e `PR_BODY`, em
+  [git-repository](./git-repository.md)). Desligar merge e rebase não basta: sem essas duas
+  opções, o GitHub usa as mensagens dos commits da branch. Configuração que contradiz o
   padrão não dá erro na hora — aparece no merge seguinte, quando a mensagem do commit vem de
   outro lugar (ou quando o merge é bloqueado por `required_signatures`).
-- Descrição com: o que mudou e como testar.
+- Descrição com: o que mudou e como testar. Ela vai inteira para o `git log`.
 - **Vincule a issue no corpo do PR**, com a palavra-chave certa:
 
   | Situação | Sintaxe | Efeito |

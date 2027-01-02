@@ -11,16 +11,18 @@ jobs:
       - name: Validar Conventional Commits
         env:
           TITLE: ${{ github.event.pull_request.title }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
           set -euo pipefail
           echo "Título: $TITLE"
 
-          if [ "${#TITLE}" -gt 72 ]; then
+          # O título do Dependabot é gerado, e passa de 72 quando o nome do pacote é longo.
+          if [ "$AUTOR" != "dependabot[bot]" ] && [ "${#TITLE}" -gt 72 ]; then
             echo "::error::Título com ${#TITLE} caracteres; o limite é 72."
             exit 1
           fi
 
-          pattern='^(feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style)(\([A-Za-z0-9._/-]+\))?!?: [a-z][^.]*$'
+          pattern='^(feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style)(\([A-Za-z0-9._/-]+\))?!?: [a-z](.*[^.])?$'
 
           if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
             echo "::error::Título fora do padrão. Use 'tipo(escopo): descrição' em minúsculas, imperativo e sem ponto final."

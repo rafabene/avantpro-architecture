@@ -58,12 +58,11 @@ A separação por build tag existe para que o teste rápido não dependa de Dock
 
 1. build + `go vet` + `staticcheck`;
 2. unitário;
-3. integração (serviço de Postgres);
+3. integração (Postgres via testcontainers), com as migrações (`up` e `down`);
 4. lint do front + `tsc --noEmit`;
 5. contrato (spec × rota);
 6. e2e — em **todo** PR: check obrigatório que não reporta trava o merge
-   ([git-repository](./git-repository.md));
-7. verificação de migração (up e down).
+   ([git-repository](./git-repository.md)).
 
 ## Isolamento do ambiente
 

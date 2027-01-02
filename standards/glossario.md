@@ -57,7 +57,7 @@ glossário do produto, ele é mecanismo.
 | --- | --- | --- |
 | Rota | `/<recurso>/{id}/<acao>` | `/login`, `/health/ready` |
 | Campo JSON | `<campo_do_dominio>` | `page`, `per_page`, `type`, `detail` |
-| Enum | `<valor_do_dominio>` | `ok`, `falha` |
+| Enum | `<valor_do_dominio>` | `ok`, `fail` |
 | Código de erro | `<DOMINIO>_<MOTIVO>` | `UNAUTHENTICATED`, `INVALID_SIGNATURE` |
 | Tabela/coluna | `<tabela_de_negocio>` | `session`, `audit_log`, `created_at` |
 | Métrica | `fila_pendentes` | `http_requests_total`, `circuit_open` |

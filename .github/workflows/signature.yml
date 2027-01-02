@@ -4,8 +4,8 @@ name: Signature
 # a CI passar. Este check dá o aviso na PR: commit sem assinatura verificada deixa o check vermelho.
 #
 # Ele **não** é obrigatório de propósito: quem garante é o ruleset, e este job só antecipa o aviso.
-# E o ruleset exige status atualizado, então a branch precisa ser atualizada antes de mergear — é
-# aí que a armadilha mora: rebase feito fora do ambiente com a chave não assina. O rebase é local.
+# A armadilha mora na atualização da branch, quando há conflito: rebase feito fora do ambiente com a
+# chave não assina. O rebase é local.
 on:
   pull_request:
 

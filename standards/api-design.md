@@ -80,8 +80,14 @@ declarada não existe.
 
 ## Paginação
 
-`page` e `per_page` (máximo 100, padrão 20), com `meta.page`, `meta.per_page`,
-`meta.total`. Cursor fica para quando houver volume que justifique.
+Sempre com `per_page` (máximo 100, padrão 20) e `meta.per_page`. Há duas formas:
+
+- **por chave (cursor)**: lista que recebe linha nova enquanto alguém a lê — mensagens,
+  pendências, auditoria. Com deslocamento, a linha que entra no meio faz outra se repetir ou sumir.
+- **por página** (`page`, `meta.page`, `meta.total`): lista estável, em que ir direto a uma página
+  faz sentido.
+
+O nome do parâmetro do cursor é do contrato.
 
 ## Ordenação e filtro
 

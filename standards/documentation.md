@@ -37,7 +37,8 @@ explicação começa com "optamos por", ela pertence a uma ADR.
 - Numeração sequencial de três dígitos, por produto, nunca reaproveitada.
 - Nome do arquivo: `NNN-titulo-em-kebab-case.md`.
 - O `000-template.md` do produto é copiado, nunca editado.
-- ADR aceita não é editada: correção vira nova ADR que substitui a anterior.
+- ADR `Proposta` pode ser emendada no lugar, e o texto diz o que mudou e por quê. ADR `Aceita` não
+  é editada: correção vira nova ADR que substitui a anterior.
 - Sem chave de ticket no texto.
 
 ## O que o documento não carrega
