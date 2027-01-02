@@ -7,7 +7,8 @@ v0.1.
 ## v0.1 — Fundação
 
 Uma conversa real entra, chega à fila e alguém consegue responder. Ainda não há bot:
-a conversa nova nasce aguardando humano.
+a conversa nova nasce aguardando humano. A fase é validada em desenvolvimento, e o provedor real, com o
+número de teste por um túnel; a escola começa a usar no fim da v0.5.
 
 | Item | Entrega |
 | --- | --- |
@@ -16,8 +17,7 @@ a conversa nova nasce aguardando humano.
 | Inbox | assumir conversa com posse atômica, fila por tempo de espera, alerta de SLA; sem bot, a conversa nova nasce aguardando humano (ADR-005) |
 | Pendências | a lista derivada, com o único tipo que a v0.1 tem de onde derivar: SLA estourando. Os outros tipos chegam com a fase que os origina |
 | Ambiente | número de teste da Meta, túnel, simulador de webhook |
-| Produção | ambiente do piloto, onde o número da escola é conectado, com backup e runbook de incidente |
-| Coexistência | onboarding do número da escola com o app, sync de histórico e consumo de `smb_message_echoes` (ADR-016) |
+| Coexistência | consumo de `smb_message_echoes` (ADR-016); o número da escola só é conectado no fim da v0.5 |
 | Retenção | apagar o que a ADR-019 manda, começando pelo que a v0.1 guarda: histórico de conversa, e nome e idade do aluno. Os outros prazos entram com o dado que os origina |
 
 ## v0.5 — Qualificação e agenda
@@ -39,6 +39,7 @@ O bot qualifica, oferece horário com vaga real e agenda.
 | Mídia | mídia recebida baixada para o nosso storage e exibida na inbox (ADR-017, ADR-019) |
 | Pendências | interesse aguardando vaga, follow-up cancelado sem substituto, reconciliação semanal |
 | Operação | métricas e alertas da fila e do envio, com quality rating e taxa de opt-out, e leitura do `circuitOpen` |
+| Homologação e produção | no fim da fase, antes de ligar o bot: hospedagem, deploy por tag, backup e runbook de incidente; em produção, o onboarding do número da escola com o app e o sync de histórico (ADR-016) |
 
 ## v0.75 — Aula e fechamento
 
