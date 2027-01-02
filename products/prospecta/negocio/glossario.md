@@ -31,7 +31,7 @@ que é decisão do produto.
 | janela de 24h | `janela` | — | duração, não dia de calendário |
 | número de teste | `numero_teste` | sandbox | responde sem persistir |
 | playbook | `playbook` | roteiro, script | o roteiro da escola **como dado**, editado no lugar (ADR-024); empréstimo naturalizado, como `lead` |
-| palavra-chave | `palavra_chave` | gatilho, keyword | a entrada que o bot reconhece; sem ambiguidade na mesma versão |
+| palavra-chave | `palavra_chave` | gatilho, keyword | a **primeira mensagem** de uma conversa nova que o bot reconhece como assunto; casa **por igualdade** — a mensagem inteira, caixa e acento à parte —, não por aparição na frase; sem ambiguidade na mesma versão |
 | pergunta de qualificação | `pergunta` | question, etapa | o fluxo linear guarda a posição (`ordem`), não o grafo |
 | tipo de resposta | `tipo_resposta` | — | `aberta` (texto livre) ou `fechada`; a fechada traz alternativas, a aberta não |
 | fonte das alternativas | `fonte_alternativas` | — | de onde vêm as alternativas de uma fechada: `lista_fixa` (dado, editável) ou `turmas`, `modalidades` e `objecoes` (derivado — **não se copia**) |

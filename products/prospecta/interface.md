@@ -91,8 +91,10 @@ nem o `atendente` nem a `professora` a alcançam.
   `marketing` só saem com o **template aprovado**; a tela diz quais esperam essa aprovação e quais
   ainda não saem.
 - **"Como a conversa começa"** guarda as **palavras-chave** de entrada: o que a pessoa escreve no
-  primeiro contato e o bot reconhece como assunto. Duas palavras que casam a mesma entrada (caixa e
-  acento à parte) são recusadas — o bot não saberia por qual começar.
+  primeiro contato e o bot reconhece como assunto. O bot compara a palavra só com a **primeira
+  mensagem** da conversa, e a reconhece quando a mensagem **é** a palavra (igualdade, caixa e acento
+  à parte) — quem escreve "quanto custa a aula?" não chega pela palavra AULA. Duas palavras que casam
+  a mesma entrada são recusadas — o bot não saberia por qual começar.
 - **O salvar fica no rodapé, colado**: diz o estado — *"Há alterações que ainda não foram salvas."* ou
   *"As mudanças valem na hora, sem rascunho nem publicar — e ficam na auditoria."*
 - **O `422` do conjunto volta ao campo e reabre o grupo que o escondia**: o campo recusado pode estar
