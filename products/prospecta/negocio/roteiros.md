@@ -35,6 +35,15 @@ exigem template aprovado na Meta ([ADR-001](../adr/001-whatsapp-cloud-api.md)).
 
 ## Entrada
 
+A **entrada** é a primeira mensagem de uma conversa nova: a palavra-chave que a escola
+cadastrou, ou a palavra `[PALAVRA DA CAMPANHA]` e o `referral` do anúncio. A palavra-chave
+casa a entrada **por igualdade** — a mensagem inteira, na forma canônica (caixa e acento à
+parte) —, e é só nessa janela: a mesma palavra numa pergunta posterior não muda a
+modalidade nem escolhe a saudação. Por isso `AULA` cadastrada como palavra-chave **não**
+casa "quanto custa a aula?", e a modalidade continua sendo perguntada; "quero fazer
+ballet" também não casa `BALLET`, pela mesma razão — casar demais calaria uma pergunta
+que a entrada não respondeu.
+
 ### `boas_vindas` — serviço
 
 Gatilho: primeira mensagem, palavra-chave ou anúncio.

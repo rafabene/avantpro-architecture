@@ -266,7 +266,13 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
    perfil é de **quem escreve** — o responsável, ou o próprio aluno quando ele fala por
    si —, e não serve como nome do aluno quando são **pessoas diferentes**.
 3. **Modalidade não se pergunta quando veio da entrada**: quem chegou pela palavra
-   BALLET não ouve "Ballet ou Jazz?".
+   BALLET não ouve "Ballet ou Jazz?". A **entrada** é a primeira mensagem da conversa
+   nova — a palavra-chave, ou a palavra da campanha e o `referral` do anúncio —, e a
+   palavra-chave casa **por igualdade**: a mensagem inteira, na forma canônica (caixa e
+   acento à parte), e não a palavra solta no meio de outra frase. `AULA` não casa
+   "quanto custa a aula?", e "quero fazer ballet" não casa `BALLET`: nos dois, a
+   pergunta de modalidade **sai**. Fora da entrada, a palavra não move nada — o texto
+   segue o desvio do roteiro ([ADR-011](../adr/011-desvio-do-roteiro.md)).
 4. **Variante por faixa**: de 12 anos ou mais, `confirmacao_teen`, `objecao_timidez_teen` e
    `objecao_preco_teen`. A escolha é pela idade do aluno, não pelo tom.
 5. **O bot não negocia preço: a faixa é ideia, e desconto, plano e condição são do humano.**
