@@ -93,6 +93,23 @@ flowchart TD
 | `aguardando_retorno` | avaliação de adaptação não aprovada | retorno trabalhado: matrícula, nova avaliação ou `perdido` |
 | `perdido` | horário, no-show, fim do fluxo sem matrícula ou qualificação não concluída | nova conversa do mesmo contato |
 
+### Transições permitidas
+
+O que não está na tabela é recusado, e toda mudança grava autor e horário.
+
+| De | Para |
+| --- | --- |
+| `novo` | `qualificado`, `perdido` |
+| `qualificado` | `aula_agendada`, `perdido` |
+| `aula_agendada` | `compareceu`, `perdido`, e `qualificado` quando a aula é cancelada ou na primeira falta |
+| `compareceu` | `em_fechamento`, ou `aguardando_retorno` quando a avaliação não aprova |
+| `em_fechamento` | `matriculado`, `perdido` |
+| `aguardando_retorno` | `aula_agendada` (nova avaliação), `matriculado`, `perdido` |
+| `perdido` | `novo`, quando o contato volta a escrever |
+| `matriculado` | nenhuma: é terminal |
+
+`matriculado` só por ação humana ([ADR-010](../adr/010-roteamento-por-papel.md)).
+
 `aluno` não é estado de lead: é papel do contato, resolvido antes do fluxo
 ([ADR-010](../adr/010-roteamento-por-papel.md)). `lista_interesse` também não: a espera de vaga
 é a entidade `interesse` — motivo, faixa etária e `retorno_em`
