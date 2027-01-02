@@ -11,7 +11,7 @@ está definido no [padrão de documentação](../../standards/documentation.md).
 | Versão | Tela | Usuário | Para quê |
 | --- | --- | --- | --- |
 | v0.1 | **Acessos** | todos | login, troca de senha no primeiro acesso |
-| v0.1 | **Inbox** | atendente | ver conversas, assumir, responder; o papel do contato aparece na v0.75 |
+| v0.1 | **Inbox** | atendente | ver conversas, assumir, responder; o papel do contato aparece na v0.5 |
 | v0.1 | **Usuários** | admin | criar, conceder papel, redefinir senha e desativar usuário |
 | v0.1 | **Auditoria** | admin | ver as ações auditadas, filtrando por ator e por ação |
 | v0.1 | **Pendências** | atendente | o que o sistema espera de alguém; na v0.1, só SLA estourando |
@@ -34,7 +34,7 @@ seguem sem tela até a v0.5 ([ADR-024](./adr/024-playbook-de-versao-unica.md)).
 - Ver a fila ordenada por **tempo de espera**, não por chegada da mensagem.
 - Assumir a conversa (operação atômica) e liberar. Quem tenta assumir a conversa de outro vê
   quem está com ela; a conversa aberta mantém a posse sozinha, e a abandonada volta à fila.
-- Ver o SLA correndo e, a partir da v0.75, o **papel do contato** (aluno, ex-aluno, lead, desconhecido).
+- Ver o SLA correndo e, a partir da v0.5, o **papel do contato** (aluno, ex-aluno, lead, desconhecido).
 - Ver resumo do que já foi qualificado, gerado pela IA no handoff.
 - Enviar mensagem de texto livre.
 - Marcar presença ou falta, registrar avaliação e matrícula.
@@ -163,7 +163,7 @@ Lista derivada de eventos, **sem criação manual de tarefa**:
 | Interesse aguardando vaga | turma aberta para faixa que tem gente na lista | v0.5 |
 | Retorno de criança não apta | chegou a data de `retorno_em`; o atendente decide se chama a família — e, se já saiu da faixa, o caminho é matrícula direta | v0.75 |
 | Follow-up cancelado sem substituto | job morreu por falta de vaga, elegibilidade ou variável; alguém precisa decidir o próximo passo | v0.5 |
-| Reconciliação semanal | desde a última conferência matriculados × leads | v0.75 |
+| Reconciliação semanal | desde a última conferência matriculados × leads | v0.5 |
 
 Não existe "criar tarefa" livre: o que já tem data vive na cadência, e o que depende de
 alguém vira pendência sozinho.
