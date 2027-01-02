@@ -9,7 +9,7 @@ Complementa [logging](./logging.md): aqui ficam métricas, saúde e alerta.
 | `/health/live` | o processo está vivo | `200` com `{"status":"ok"}` |
 | `/health/ready` | pode receber tráfego | banco, fila e presença de credencial |
 
-`ready` devolve só `ok`/`falha` por dependência — nunca versão de banco, host ou erro
+`ready` devolve só `ok`/`fail` por dependência — nunca versão de banco, host ou erro
 interno:
 
 ```json

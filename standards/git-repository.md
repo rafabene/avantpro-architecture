@@ -9,6 +9,8 @@ repositório no GitHub.
 | Configuração | Valor | Motivo |
 | --- | --- | --- |
 | Squash merge | **habilitado** | histórico linear, um commit por PR, e o **corpo da PR** no `git log` — a razão da mudança fica na história; é o que o `release-it` lê |
+| Título do commit de squash | **título da PR** (`PR_TITLE`) | com uma branch de um commit só, o padrão do GitHub usa a mensagem do commit, e o título validado na PR não chega à `main` |
+| Corpo do commit de squash | **corpo da PR** (`PR_BODY`) | é o que põe a razão da mudança no `git log`; por isso o template da PR é curto, sem comentário nem checklist |
 | Merge commit | **desabilitado** | polui o histórico e quebra o changelog |
 | Rebase merge | **desabilitado** | cada commit da branch entraria solto no changelog, e o **corpo da PR** — a razão — não entraria na história |
 | Atualização da branch | **rebase local, assinado** | não é exigida (`strict` desligado); quando há conflito, o rebase é local, e não o do servidor |
@@ -53,10 +55,12 @@ há revisão a preservar quando o commit nem assina.
 | Bloquear exclusão da branch | sim |
 | Exigir commits assinados | sim |
 | Checks obrigatórios | sim; **sem** exigir branch atualizada (`strict` desligado) |
-| Bypass | apenas administrador do repositório, para incidente |
+| Métodos de merge aceitos | só `squash` |
+| Bypass | administrador do repositório, para incidente, e **só por PR** (`pull_request`): push direto na `main` é recusado até para ele |
 
 Sem bypass de admin, um check quebrado deixa o repositório sem saída de emergência. Com
-bypass, o caminho normal continua sendo PR.
+bypass, o administrador mergeia a PR apesar do check; a mudança continua passando por PR, e
+fica registrada. No modo `always`, um `git push` distraído entraria na `main` sem PR e sem CI.
 
 **Aprovação obrigatória em repositório solo não funciona**: o GitHub não permite aprovar o
 próprio PR, então todo merge exigiria bypass — e bypass em todo merge é o mesmo que não ter
@@ -80,6 +84,9 @@ O contexto do check é o **nome do job**, não `<workflow> / <job>`. Duas conseq
 
 Os três rodam em **todo PR**, sem filtro de caminho: check que não reporta bloqueia merge.
 
+Nos dois repositórios roda também o `signature` (`signature.yml`), que **não** é obrigatório de
+propósito: quem garante a assinatura é o `required_signatures`, e o check só antecipa o aviso.
+
 ### Repositório de código
 
 O **contexto** é o que a proteção referencia, e continua sendo o nome do job: a coluna
@@ -96,6 +103,7 @@ ambígua.
 | Contract | `spec` | o gerado em dia com o contrato (a validação da spec roda no `Lint`) |
 | Secrets | `secrets` | segredo vazado no diff |
 | E2E | `e2e` | Playwright com a stack inteira |
+| PR Title | `pr-title` | Conventional Commits no título do PR, que vira o commit na `main` |
 
 Pontos em que a implementação corrigiu o que esta tabela prescrevia, registrados para
 não voltarem:
@@ -127,7 +135,7 @@ greater than maximum supported version ...". `go vet` não tem esse acoplamento 
 | Dependabot alerts | habilitado |
 | Dependabot security updates | habilitado |
 | CodeQL | quando houver código; para documentação não faz sentido |
-| Tags `v*` | protegidas contra exclusão e force |
+| Tags `v*` | protegidas contra exclusão e force, no repositório que versiona |
 
 ## CODEOWNERS
 
@@ -148,7 +156,8 @@ Um owner por área:
 gh api -X PATCH repos/rafabene/avantpro-architecture \
   -F allow_squash_merge=true -F allow_merge_commit=false \
   -F allow_rebase_merge=false -F delete_branch_on_merge=true \
-  -F allow_auto_merge=true
+  -F allow_auto_merge=true \
+  -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
 ```
 
 ### Ruleset da `main`
@@ -165,7 +174,7 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
   "bypass_actors": [
-    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request" }
   ],
   "rules": [
     { "type": "deletion" },
@@ -175,11 +184,12 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
-        "require_code_owner_review": true,
+        "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": true
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash"]
       }
     },
     {
@@ -197,6 +207,23 @@ gh api -X POST repos/rafabene/avantpro-architecture/rulesets \
 }
 ```
 
+O JSON é o do repositório **solo**. Com a segunda pessoa, `required_approving_review_count` vai
+para `1` e `require_code_owner_review` para `true`. No repositório de código, os contextos são os
+da tabela dele.
+
+### Ruleset das tags
+
+```json
+{
+  "name": "tags de release",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
+  "bypass_actors": [],
+  "rules": [{ "type": "deletion" }, { "type": "update" }]
+}
+```
+
 ## Ordem de aplicação (importa)
 
 1. Fazer o push dos workflows novos.
@@ -209,8 +236,9 @@ sempre um status que nunca aparece.
 ## Checklist de repositório novo
 
 - [ ] merge só por squash; merge commit e rebase merge desligados
+- [ ] commit de squash com o título e o corpo da PR (`PR_TITLE`, `PR_BODY`)
 - [ ] auto-delete da branch e auto-merge ligados
-- [ ] ruleset da `main` ativo, com bypass de admin
+- [ ] ruleset da `main` ativo, com bypass de admin só por PR
 - [ ] checks obrigatórios com nome conferido em um PR real
 - [ ] CODEOWNERS com owner por área
 - [ ] secret scanning + push protection

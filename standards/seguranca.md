@@ -90,7 +90,8 @@ CORS: allowlist explícita de origem. **Nunca** origem curinga com credenciais.
 ## Webhooks
 
 - HMAC-SHA256 do **corpo cru**, comparação em tempo constante.
-- Janela de tempo contra replay + dedupe por id estável.
+- Dedupe por id estável; janela de tempo contra replay quando o provedor manda timestamp
+  ([integração](./integracao-provedor.md)).
 - Corpo inválido não vira erro 5xx (evita retry infinito); corpo não autenticado não é
   processado.
 
