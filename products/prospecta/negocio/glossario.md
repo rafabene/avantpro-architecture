@@ -24,6 +24,11 @@ que é decisão do produto.
 | lead | `lead` | interessado, prospect, cliente | empréstimo aceito; não é aluno |
 | lista de interesse | `interesse`, `/interesses` | waitlist, fila | motivo: `faixa_inexistente`, `sem_vaga`, `nao_apta` |
 | etapa do funil | `etapa` | stage, fase | `novo`, `qualificado`, `aula_agendada`, `compareceu`, `em_fechamento`, `matriculado`, `aguardando_retorno`, `perdido` |
+| mudança de etapa | `lead_etapa` | log, evento | o histórico: de, para, autor e horário; só recebe inclusão |
+| autor da mudança | `autor`, `autor_id` | ator, origem | `bot` (toda mudança automática, inclusive a de prazo) ou `usuario` |
+| origem do lead | `origem` | source, canal | `anuncio` (veio com `referral`), `palavra_chave`, `qr`, `direto`; nula quando não se sabe |
+| campanha | `campanha` | anúncio, campaign | a campanha do anúncio que trouxe o lead |
+| dono do lead | `dono_id` no `lead` | responsável, vendedor | quem da equipe cuida do lead; não expira — o `dono_id` da `conversa` é a posse, e expira |
 | objeção | `objecao` | motivo de não-fechamento | `preco`, `horario`, `timidez`, `transporte` |
 | follow-up | `follow_up`, `/follow-ups` | seguimento, cadência | empréstimo aceito |
 | conversa | `conversa` | chat, thread, atendimento | posse por um atendente |
