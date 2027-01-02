@@ -6,7 +6,8 @@
   **VPS + Traefik (Hostinger)** e com os preços **cotados também em BRL** (câmbio PTAX e IOF de
   **2026-12-28** — ver "Como os preços foram convertidos para BRL").
 - **Revisão**: **2027-01-02** — medição do processo, custo dos dois ambientes, região dos
-  fornecedores e a resposta sobre residência de dados. A recomendação mudou.
+  fornecedores, a resposta sobre residência de dados, o Lightsail como VPS e o momento de contratar.
+  A recomendação mudou.
 - **Estado**: evidência levantada e recomendação proposta. A **decisão** vive na ADR de hospedagem
   ([#134](https://github.com/rafabene/avantpro-architecture/issues/134)), que este spike alimenta;
   este documento registra o que foi medido e por quê.
@@ -194,6 +195,8 @@ link de cada linha. Não são cotação nem promessa de fatura. O BRL usa a PTAX
 | PaaS | **Fly.io** | 1 Machine `shared-cpu-1x` 512 MB + Managed Postgres Developer | ≈ US$ 9,39/mês | **53,23 · 55,10** | <https://fly.io/docs/about/pricing/> |
 | Container gerenciado | **DigitalOcean App Platform** | container 1 vCPU/1 GB + Development Database 512 MiB | US$ 12 + US$ 7 ≈ US$ 19/mês | **107,71 · 111,48** | <https://www.digitalocean.com/pricing/app-platform> |
 | Container gerenciado | **AWS Lightsail** | container Nano + Load Balancer + Managed DB 1 GB | US$ 7 + US$ 18 + US$ 15 = US$ 40/mês | **226,76 · 234,70** | <https://aws.amazon.com/lightsail/pricing/> |
+| VPS (BR) | **AWS Lightsail** (lido em 2027-01-02) | 2 vCPU com rajada/1 GB/40 GB + disco adicional de 8 GB para o banco | US$ 7 + US$ 0,80 = US$ 7,80/mês | **44,22 · 45,77** | <https://aws.amazon.com/lightsail/pricing/> |
+| VPS (BR) | **AWS Lightsail** (lido em 2027-01-02) | 2 vCPU com rajada/2 GB/60 GB + disco adicional de 8 GB | US$ 12 + US$ 0,80 = US$ 12,80/mês | **72,56 · 75,10** | <https://aws.amazon.com/lightsail/pricing/> |
 | VPS | **Hetzner Cloud** | 2 vCPU/4 GB/40 GB (EUR) | € 5,49–5,99/mês (excl. IVA) | **33,23–36,26 · 34,39–37,53** | <https://www.hetzner.com/cloud/> |
 | VPS | **DigitalOcean Droplet** | 1 GiB/1 vCPU/25 GiB | US$ 6/mês | **34,01 · 35,20** | <https://www.digitalocean.com/pricing/droplets> |
 | VPS (BR) | **Hostinger KVM 1** | 1 vCPU/4 GB/50 GB/4 TB | 1º ciclo US$ 6,49/mês (24 meses adiantados) → renova US$ 11,99 | **36,79 · 38,08** → renova **67,97 · 70,35** | <https://www.hostinger.com/vps/servers/brazil> |
@@ -216,6 +219,12 @@ link de cada linha. Não são cotação nem promessa de fatura. O BRL usa a PTAX
   (<https://fly.io/changelog/highly-available-managed-postgres-for-4-a-month.md>). O plano seguinte,
   Basic, custa **US$ 38/mês** mais armazenamento (<https://docs.fly.io/mpg/overview>).
 
+- **Lightsail como VPS tem região em São Paulo**, cobra por hora até o teto mensal, sem adiantamento,
+  e cifra em repouso o **disco adicional** e os snapshots dele; a documentação não diz o mesmo do
+  disco do sistema. Por isso o Postgres fica no disco adicional
+  (<https://aws.amazon.com/lightsail/faq/>). Instância **parada continua cobrando**: para não pagar, é
+  preciso apagá-la.
+
 ### Custo dos dois ambientes
 
 A tabela acima é de **um** ambiente. A produção tem banco e segredo separados da homologação
@@ -224,6 +233,8 @@ de dois:
 
 | Opção | Composição | **R$/mês com IOF** |
 | --- | --- | --- |
+| **Lightsail 1 GB**, homologação só durante o teste de versão | US$ 7,80 + horas de homologação | **45,77** + cerca de 8 a cada 5 dias ligada |
+| Lightsail 1 GB, os dois sempre ligados | 2 × US$ 7,80 | **91,53** |
 | Hostinger KVM 1, uma máquina para os dois | US$ 6,49 → renova US$ 11,99 | 38,08 → **70,35** |
 | Hostinger KVM 1, uma máquina para cada | 2 × o valor acima | 76,16 → **140,70** |
 | **Render** | 2 × US$ 14,50 | **170,16** |
@@ -231,7 +242,8 @@ de dois:
 | Magalu Cloud VM + DBaaS (sem IOF) | 2 × R$ 149,21 | **298,42** |
 
 Com uma máquina só, a homologação disputa CPU e memória com a produção, e uma falha da máquina
-derruba as duas. O VPS ainda paga à parte o **destino do backup fora da máquina**, não cotado.
+derruba as duas. O VPS ainda paga à parte o **destino do backup fora da máquina**: no
+Lightsail, o snapshot custa US$ 0,05 por GB por mês, e a cópia fora da conta não foi cotada.
 
 Um aviso de honestidade sobre a linha "Nuvem BR (par)": o **DBaaS** da Magalu é gerenciado, mas a
 **VM** é IaaS — você continua operando o SO. Então "ficar no Brasil sem operar" é relativo: a Magalu
@@ -353,14 +365,16 @@ com a infraestrutura na nossa mão.
   R$ 330/mês na Magalu Cloud; um cluster para **uma instância** e **uma escola** é custo e
   operação sem contrapartida. K8s passa a fazer sentido a partir de multi-instância, multi-tenant
   ou vários ambientes simultâneos — nenhum é o piloto.
-- **VPS + Traefik** — **viável e mais barato, mas não recomendado para o piloto**. A economia sobre o
-  PaaS é de R$ 30 a R$ 100 por mês com os dois ambientes, na renovação, e em troca C3–C9 viram trabalho nosso, de
-  uma pessoa só: Postgres, deploy por tag, migração antes do restart, rollback, segredos, **backup
-  cifrado** e a receita reproduzível. O disco da Hostinger não é cifrado em repouso, e o preço do
+- **VPS na Hostinger** — perde para o Lightsail: o disco não é cifrado em repouso, e o preço do
   1º ciclo exige 24 meses adiantados, prazo maior que o de um piloto.
+- **VPS na DigitalOcean ou na Hetzner** — custa cerca de R$ 10 a menos por mês, sem região no Brasil. A
+  diferença não paga o registro de transferência internacional nem a latência.
+- **PaaS (Render)** — é o que menos dá trabalho, e custa R$ 85,08 por mês por ambiente, quase o dobro
+  do Lightsail. O dono do produto considerou caro para o piloto em 2027-01-02. Fica como alternativa
+  se operar a máquina pesar demais.
 - **Fly.io em São Paulo** — viável, e a primeira alternativa se os dados tiverem de ficar no Brasil.
   Não é o default porque o banco barato é de desenvolvimento, e o seguinte custa US$ 38/mês.
-- **Container gerenciado "puro" (AWS Lightsail, ECS Fargate)** — rejeitado. É viável, mas o piso
+- **Container gerenciado "puro" (Lightsail *containers*, ECS Fargate)** — rejeitado. É viável, mas o piso
   do Lightsail é **US$ 40/mês (R$ 234,70 com IOF)** com Load Balancer obrigatório e um Postgres gerenciado cujo
   **degrau de 1 GB não tem criptografia em repouso** (a criptografia começa na faixa de
   US$ 30/mês) — atrito direto com o C8. ECS Fargate + RDS custa e configura mais para o mesmo
@@ -376,30 +390,41 @@ com a infraestrutura na nossa mão.
 
 ## Recomendação
 
-**PaaS, com o Render como fornecedor e cobrança mensal**: R$ 85,08/mês na homologação e
-R$ 170,16/mês com a produção.
+**VPS: AWS Lightsail de 1 GB em São Paulo, contratado só no fim da v0.5.** Custa cerca de
+R$ 46/mês, com o Postgres na mesma máquina, em disco adicional cifrado.
 
-- **Os dados podem sair do Brasil** — respondido pelo dono do produto em 2027-01-02. Era a condição
-  que tirava o Render, que não tem região aqui.
-- **Entrega o que o VPS deixaria conosco**: TLS, Postgres gerenciado e cifrado, pré-deploy para a
-  migração, rollback, segredos e restauração a um ponto no tempo.
-- **Sem compromisso de prazo**: se o piloto não seguir, a conta para no mês.
-- **O que ele não entrega**: o ensaio de restore (C8) continua nosso, e 3 dias de restauração não
-  substituem o backup com retenção definida da
-  [#117](https://github.com/rafabene/avantpro-architecture/issues/117).
+- **Produção fica ligada; homologação só existe durante o teste de uma versão.** Ela é criada pela
+  mesma receita, usada e apagada. Isso corta o segundo ambiente da conta, e cada versão ensaia a
+  reconstrução (C9).
+- **Mensal e sem adiantamento**: se o piloto não seguir, a conta para.
+- **O preço da escolha é o trabalho**: C3–C9 ficam conosco — Postgres, deploy por tag, migração antes do
+  restart, rollback, segredos, backup e atualização do sistema.
 
-Duas condições acompanham a escolha:
+Três condições acompanham a escolha:
 
-1. **Transferência internacional**: a [ADR-019](../adr/019-lgpd-retencao-e-eliminacao.md) hoje pede o
-   registro (art. 33 da LGPD) para o provedor do canal. Com o banco fora do país, a hospedagem entra
-   como operador, com o mesmo registro.
-2. **512 MB bastam só depois de limitar os logins simultâneos.** Antes disso, oito tentativas ao
-   mesmo tempo derrubam a API.
+1. **Limitar os logins simultâneos antes de o ambiente ficar público.** Com 1 GB dividido com o
+   Postgres e o Traefik, poucas tentativas ao mesmo tempo derrubam a API.
+2. **O aperto de 1 GB é medido na homologação.** Se não couber, o degrau é o de 2 GB, R$ 75,10/mês.
+3. **O backup sai da máquina.** O snapshot do Lightsail não substitui o backup com retenção definida da
+   [#117](https://github.com/rafabene/avantpro-architecture/issues/117).
 
-A versão anterior recomendava o VPS para quem aceitasse operar. Ela comparava **um** ambiente e
-supunha que residência no Brasil exigia VPS ou Magalu; as duas premissas caíram.
+Os dados **podem** sair do Brasil (respondido pelo dono do produto em 2027-01-02); São Paulo foi
+escolhido porque no Lightsail a tabela é a mesma (muda só a banda incluída, pela metade) e evita incluir a hospedagem no registro de transferência internacional
+da [ADR-019](../adr/019-lgpd-retencao-e-eliminacao.md).
 
-**Por que o Render entre os PaaS:** a documentação confirma, explicitamente, os três pontos
+### Quando contratar
+
+**No fim da v0.5, antes de ligar o bot**, e não agora. Até lá o produto se desenvolve contra o
+provedor falso, e nenhum ticket do bot exige ambiente público. Pagar antes seria pagar por máquina
+parada.
+
+- **O que se abre mão**: a escola só começa a usar a inbox junto com o bot.
+- **O risco**: descobrir tarde uma diferença entre o provedor falso e o real. Ele é coberto cedo por um
+  teste do número de teste contra a máquina de desenvolvimento, por um túnel HTTPS, sem servidor.
+
+### Por que o Render, se a escolha voltar a ser PaaS
+
+A documentação confirma, explicitamente, os três pontos
 que o épico exige e são raros de achar de graça — **deploy de imagem pré-construída com tag**,
 **comando de pré-deploy** ("ideal para migrações de banco") e **rollback instantâneo** que reaproveita
 o artefato anterior.
@@ -411,24 +436,20 @@ O Render mantém a instância antiga atendendo até a nova responder ao health c
 manda o `SIGTERM`, com 30 s de prazo por padrão. O encerramento de 10 s com SSE cabe aí, mas sai com
 erro.
 
-Alternativas: Fly.io em São Paulo, se a residência voltar a ser exigida; DigitalOcean App Platform,
-se o Render falhar no teste de fumaça; VPS + Traefik, se o custo mensal passar a mandar.
-
 ### O câmbio e o IOF mudam a conclusão?
 
 **Não.** Três checagens, todas com a PTAX e o IOF de 2026-12-28:
 
 1. **A ordem é robusta ao câmbio.** Todas as opções de fora são multiplicadas pelo mesmo dólar (ou
-   euro), então o câmbio **não muda a ordem entre elas**. A ordem de hoje é **Hostinger BR
-   (R$ 38–70) < Render (R$ 85) < Magalu (R$ 149)**. Para o **Render** empatar com a **Magalu**, o dólar
-   teria de ir a **≈ R$ 9,94** (hoje R$ 5,67 — **+75%**); para a **renovação da Hostinger** empatar com
+   euro), então o câmbio **não muda a ordem entre elas**. A ordem de hoje, por ambiente, é
+   **Lightsail (R$ 46) < Hostinger BR na renovação (R$ 70) < Render (R$ 85) < Magalu (R$ 149)**.
+   Para o **Render** empatar com a **Magalu**, o dólar teria de ir a **≈ R$ 9,94** (hoje R$ 5,67 — **+75%**); para a **renovação da Hostinger** empatar com
    a Magalu, a **≈ R$ 12,02**. Nenhum desses cenários é plausível para uma decisão de piloto.
 2. **O IOF não muda a ordem — só aproxima a Magalu.** Os 3,5% incidem **igualmente** sobre todas as
    opções em moeda estrangeira; encarecem as três na mesma proporção e reduzem a distância até a
    Magalu (que não paga IOF), **sem** torná-la a mais barata.
-3. **O que decide é o trabalho de operar, não o câmbio.** O VPS BR fica abaixo do PaaS mesmo na
-   renovação, e continua exigindo C3–C9 na nossa mão. Dólar mais alto encarece os dois na mesma
-   proporção.
+3. **Dólar mais alto favorece o VPS.** Ele encarece todos na mesma proporção, e a diferença em reais
+   para o PaaS aumenta.
 
 **Conclusão:** a recomendação é robusta ao câmbio e ao IOF na faixa plausível. O câmbio move o
 **tamanho** da diferença, não a **ordem**.
@@ -452,9 +473,9 @@ se o Render falhar no teste de fumaça; VPS + Traefik, se o custo mensal passar 
 
 ## Critério de revisão (o que me faria mudar de ideia)
 
-1. **O custo mensal passar a mandar**, com alguém disposto a operar banco, backup e deploy → VPS.
-2. **Residência de dados no Brasil** voltar a ser exigida (contrato com a escola ou leitura da LGPD) →
-   Fly.io em São Paulo, depois de confirmar preço e plano do banco lá.
+1. **Operar a máquina pesar demais** — incidente repetido, restore que não funciona ou atualização
+   atrasada → PaaS (Render), ou Fly.io se os dados precisarem ficar no Brasil.
+2. **A escola precisar da inbox antes do bot** → contratar antes do fim da v0.5.
 3. **SSE ou webhook incompatível** na plataforma escolhida (timeout de conexão longa, limite de
    requisição) → trocar de categoria/plano. Só o teste de fumaça (#20/#24) fecha isso.
 4. **Provedor já contratado** pelo usuário/escola → a categoria recomendada continua, só muda o
@@ -463,18 +484,22 @@ se o Render falhar no teste de fumaça; VPS + Traefik, se o custo mensal passar 
 ## Perguntas que são do usuário (não do spike)
 
 1. **Os dados podem sair do Brasil?** **Respondida em 2027-01-02: podem.**
-2. **Custo mensal aceitável** — R$ 85,08 na homologação e R$ 170,16 com a produção, no Render, mais o
-   spread do emissor do cartão.
+2. **Custo mensal aceitável** — **respondida em parte**: o PaaS, a R$ 85,08 por ambiente, é caro para o
+   piloto. A proposta é R$ 45,77, mais as horas de homologação e o spread do emissor do cartão.
 3. **Preferência de provedor / conta existente.**
-4. **Forma de pagamento/moeda.** O Render cobra em **USD** no cartão; PIX, boleto ou nota em BRL é
+4. **Forma de pagamento/moeda.** O Lightsail tem preço em **USD**; PIX, boleto ou nota em BRL é
    restrição que empurraria para um provedor brasileiro.
 
 ## O que este spike não conseguiu apurar
 
 - **Memória sob uso prolongado.** A medição é de picos curtos, em `arm64` e com banco vazio; falta
   repetir na homologação, em `amd64`.
+- **Créditos e impostos da AWS.** Conta nova recebe até US$ 200 em créditos
+  (<https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan/>); se
+  valem para o Lightsail, e que imposto a AWS cobra no Brasil, não foi confirmado.
+- **O aperto de 1 GB** com Postgres, Traefik e a API na mesma máquina.
 - **Pré-deploy com imagem pronta no Render.** A documentação o oferece em web service pago, e não diz
-  se vale para serviço criado de imagem. Confirmar antes de fechar a #21.
+  se vale para serviço criado de imagem. Só importa se a escolha voltar a ser PaaS.
 - **Preço e plano do banco do Fly.io em São Paulo**, e o custo do destino do backup fora da máquina
   no VPS.
 - **O VPS + Traefik não foi posto de pé.** Não subi box nem testei o desenho de zero downtime com
@@ -520,6 +545,8 @@ atualizar a estrutura do produto no README), ou `docs/` na raiz do repositório.
 - Fly.io, Managed Postgres (2027-01-02): <https://docs.fly.io/mpg/overview>
 - DigitalOcean App Platform, preços: <https://www.digitalocean.com/pricing/app-platform>
 - DigitalOcean Droplets, preços: <https://www.digitalocean.com/pricing/droplets>
+- AWS Lightsail, regiões (2027-01-02): <https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-regions-and-availability-zones-in-amazon-lightsail.html>
+- AWS Lightsail, cobrança e cifra (2027-01-02): <https://aws.amazon.com/lightsail/faq/>
 - AWS Lightsail, preços (containers, bancos, load balancer): <https://aws.amazon.com/lightsail/pricing/>
 - Hetzner Cloud, preços: <https://www.hetzner.com/cloud/>
 - Magalu Cloud, preços de VM: <https://docs.magalu.cloud/docs/computing/virtual-machine/instance-types-and-pricing/pricing>
@@ -538,7 +565,7 @@ atualizar a estrutura do produto no README), ou `docs/` na raiz do repositório.
 
 ## Próximo passo
 
-Escrever a **ADR de hospedagem** ([#134](https://github.com/rafabene/avantpro-architecture/issues/134)),
-com a categoria, o fornecedor e a região, a alternativa descartada e o motivo, cobrindo TLS e migração
-no deploy. As filhas #20 a #24 e #112 a #117 dependem dela: no PaaS, boa parte é configuração; no VPS,
-seria código e runbook nossos.
+Agora: o teste do provedor real pelo túnel. No fim da v0.5: reler os preços e escrever a **ADR de
+hospedagem** ([#134](https://github.com/rafabene/avantpro-architecture/issues/134)), com a categoria, o
+fornecedor e a região, a alternativa descartada e o motivo, cobrindo TLS e migração no deploy. As
+filhas #20 a #24 e #112 a #117 dependem dela e são, na maior parte, código e runbook nossos.
