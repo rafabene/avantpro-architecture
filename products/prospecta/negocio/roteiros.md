@@ -493,8 +493,11 @@ Se quiser, eu vejo a vaga e os horários disponíveis.
 ```text
 [NOME], sobre o valor: o que a gente viu na aula continua valendo.
 
-Se o investimento for o ponto agora, me conta o que caberia no orçamento de vocês. Condição especial quem cuida é a direção, então eu levo seu caso e te respondo com o que existir.
+Se o investimento for o ponto agora, eu levo seu caso para a direção — ela te responde com o que existir.
 ```
+
+Vale a **regra 5** ([`regras.md`](./regras.md#voz-e-variantes)): o bot dá a **faixa** e **encaminha**; o
+resto do preço é do humano. Esta mensagem não pede orçamento — acolhe e leva o caso à direção.
 
 ### `objecao_horario` — serviço
 
@@ -638,8 +641,8 @@ A turma [TURMA] é de [IDADE] anos e a professora acompanha de perto. Quer que e
 Se quem cuida disso não for você, me diga que eu falo com essa pessoa — assim você não precisa resolver isso sozinha(o).
 ```
 
-Regra que vale para menor de 18: **preço e plano sempre com o responsável**. O bot
-nunca discute orçamento com adolescente.
+A mesma **regra 5** ([`regras.md`](./regras.md#voz-e-variantes)): a faixa vale para o adolescente, e a
+`_teen` só encaminha quem decide o valor — quem paga decide, e o menor não contrata.
 
 ## Variantes para quando o aluno fala por si
 

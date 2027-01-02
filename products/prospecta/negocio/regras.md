@@ -269,8 +269,12 @@ A IA é apoio, não atendente ([ADR-009](../adr/009-bot-deterministico-com-ia-de
    BALLET não ouve "Ballet ou Jazz?".
 4. **Variante por faixa**: de 12 anos ou mais, `confirmacao_teen`, `objecao_timidez_teen` e
    `objecao_preco_teen`. A escolha é pela idade do aluno, não pelo tom.
-5. **Menor de 18: preço e plano sempre com o responsável.** O bot nunca discute
-   orçamento com adolescente — pergunta quem decide e fala com essa pessoa.
+5. **O bot não negocia preço: a faixa é ideia, e desconto, plano e condição são do humano.**
+   Ele pode dar uma **ideia de faixa de valores** — é o que a `preco` faz —, mas **desconto,
+   plano e condição** quem trata é a pessoa, e para **todos**, não só para o menor: o bot
+   acolhe e **encaminha**. **Menor de 18: plano e condição sempre com o responsável**, por
+   dois motivos — a regra do bot **e** a decisão de quem paga, porque o menor não contrata;
+   o bot pergunta quem cuida disso e fala com essa pessoa.
 6. Emoji com moderação: 😊 e 💛 cabem na conversa com responsável; a variante teen usa
    menos, porque excesso de carinha faz a escola parecer de criança.
 7. **O nome da escola leva o artigo que combina com ele** ("o Ballet Exemplo"),
